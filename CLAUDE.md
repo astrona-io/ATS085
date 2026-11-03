@@ -223,19 +223,28 @@ The outline is a starting point. Split broad objectives into several modules
 when writing content. Keep every objective covered and update the manifest and
 curriculum map together.
 
-### Preparation status
+### Build status
 
-This is the first preparation commit. The introduction and section files are
-placeholders. Technical sections carry `draft: true` until their material is
-written and reviewed. There are no runnable playgrounds, graded labs, quizzes,
-or tested reference solutions yet. Do not claim that any environment has been
-installed or verified.
+The maintainer lifted the earlier reading-only limit. Playgrounds, graded labs,
+capstones and quizzes are in scope. Every module has landing page, two reading
+parts, a summary, a playground and a graded lab. Every section has a capstone
+lab and a quiz, and the course has a final domain quiz. Everything is
+**UNTESTED**: it passed static checks only (`astrona validate`, `bash -n`, a
+YAML parse). Do not claim that any environment has been run or verified.
 
 CKNE is under development. Its published domains are provisional. Recheck the development page before building content, and keep this course outside the 16 current Golden Kubestronaut requirements.
 
 ### Environment plans and terminology
 
-Plan Linux network tools, Kubernetes, CNI plugins and Gateway API. Multiple interfaces and cross-cluster exercises may need additional nodes or clusters. The exam is under development; verify its format and versions before authoring.
+Pinned stack, one kind cluster (Kubernetes v1.35.0) per lab unless stated:
+
+- Section 010: Envoy Gateway with Gateway API and the Gateway API Inference Extension, with simulated model servers (no GPU).
+- Section 020: Cilium (network plugin, Gateway API, LB IPAM and L2 announcements).
+- Section 030: Cilium egress policy and the Cilium egress gateway.
+- Section 040: Cilium Cluster Mesh across two kind clusters (`runtime.kind.clusters`).
+
+Record exact versions in each `bootstrap/` script. Verify tool syntax against
+official documentation before use.
 
 Define acronyms and use the technology's own terms. Example workload names may
 use `bridge`, `scout`, `shuttle`, `probe`, `starfleet` and `outpost` when an
@@ -297,5 +306,4 @@ author research; learner pages follow the shared rules for outside links.
 Plan the domain, refine its outline, build one module at a time, then write and
 check its labs, playground, quiz and assessment. The `astrona-course-*` skills
 may support these jobs when installed. Preparation does not imply they have
-been run. Keep lessons and environments as placeholders until the maintainer
-starts content authoring.
+been run. Build state is tracked in `.astrona/build-state.yaml`.

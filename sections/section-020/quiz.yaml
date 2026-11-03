@@ -1,0 +1,288 @@
+# Knowledge check for section 020. Listed in astrona.yaml as a `type: quiz` entry after the capstone lab.
+schema_version: 1
+kind: question_bank
+id: ats085-020
+course_id: ATS085
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: "Local Addresses And Gateway API With Cilium"
+questions:
+  - id: ats085-020-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the prerequisites for the Cilium Gateway API"
+    source_readings:
+      - sections/section-020/module-01/course-01-how-cilium-serves-the-gateway-api.md
+    prompt: "Which two settings does the Cilium Gateway API need?"
+    options:
+      - id: a
+        text: "`l2announcements.enabled=true` and `egressGateway.enabled=true`."
+        explanation: "These are other features."
+      - id: b
+        text: "`kubeProxyReplacement=true` and `gatewayAPI.enabled=true`."
+        explanation: "Correct. Cilium handles the traffic in its datapath, and the Gateway API is switched on."
+      - id: c
+        text: "`hubble.enabled=true` and `ipam.mode=cluster-pool`."
+        explanation: "These do not enable the Gateway API."
+      - id: d
+        text: "`bgp.enabled=true` and `ingressController.enabled=true`."
+        explanation: "These are not the requirements."
+    correct_option: b
+    explanation: "Correct. Cilium handles the traffic in its datapath, and the Gateway API is switched on."
+
+  - id: ats085-020-q02
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Find the class name"
+    source_readings:
+      - sections/section-020/module-01/course-01-how-cilium-serves-the-gateway-api.md
+    prompt: "What is the `gatewayClassName` that Cilium provides?"
+    options:
+      - id: a
+        text: "`envoy`."
+        explanation: "That is not the Cilium class name."
+      - id: b
+        text: "`istio`."
+        explanation: "That belongs to another project."
+      - id: c
+        text: "`default`."
+        explanation: "There is no class with that name."
+      - id: d
+        text: "`cilium`."
+        explanation: "Correct. The class is created when the Gateway API is enabled."
+    correct_option: d
+    explanation: "Correct. The class is created when the Gateway API is enabled."
+
+  - id: ats085-020-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Describe what Cilium creates for a Gateway"
+    source_readings:
+      - sections/section-020/module-01/course-01-how-cilium-serves-the-gateway-api.md
+    prompt: "What does Cilium create when you apply a `Gateway`?"
+    options:
+      - id: a
+        text: "A Service of type `LoadBalancer` and an Envoy configuration for the listeners."
+        explanation: "Correct. The Service carries the address and the configuration tells the proxy what to do."
+      - id: b
+        text: "A new node for each Gateway."
+        explanation: "No node is created."
+      - id: c
+        text: "A `Deployment` of the proxy in the namespace of the Gateway."
+        explanation: "Cilium uses the Envoy it already runs on each node."
+      - id: d
+        text: "A DNS zone for the host names."
+        explanation: "No DNS zone is created."
+    correct_option: a
+    explanation: "Correct. The Service carries the address and the configuration tells the proxy what to do."
+
+  - id: ats085-020-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain a pending Gateway"
+    source_readings:
+      - sections/section-020/module-01/course-01-how-cilium-serves-the-gateway-api.md
+    prompt: "A Gateway has no address, and the Service of the Gateway shows `<pending>`. What is the most likely cause?"
+    options:
+      - id: a
+        text: "The `HTTPRoute` is missing."
+        explanation: "A route is not needed for an address."
+      - id: b
+        text: "The Deployments have too few replicas."
+        explanation: "Replicas of the backends do not give the Gateway its address."
+      - id: c
+        text: "No load balancer IP pool matches the Service."
+        explanation: "Correct. LB IPAM needs a pool that serves the Service."
+      - id: d
+        text: "The Gateway uses port 80."
+        explanation: "The port does not matter."
+    correct_option: c
+    explanation: "Correct. LB IPAM needs a pool that serves the Service."
+
+  - id: ats085-020-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Predict a weighted split"
+    source_readings:
+      - sections/section-020/module-01/course-02-httproute-matches-weights-and-status.md
+    prompt: "A rule has two backends with weights 90 and 10. What share of requests goes to the second one?"
+    options:
+      - id: a
+        text: "90 percent."
+        explanation: "That is the weight of the first backend."
+      - id: b
+        text: "10 percent of the total weight of 100."
+        explanation: "Correct. The share is the weight divided by the sum."
+      - id: c
+        text: "50 percent."
+        explanation: "Weights decide the split."
+      - id: d
+        text: "None of the requests until the first fails."
+        explanation: "Weights are used all the time."
+    correct_option: b
+    explanation: "Correct. The share is the weight divided by the sum."
+
+  - id: ats085-020-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose a match type"
+    source_readings:
+      - sections/section-020/module-01/course-02-httproute-matches-weights-and-status.md
+    prompt: "Which path match type sends `/v2/items` and `/v2` to the same backend?"
+    options:
+      - id: a
+        text: "`PathPrefix` with the value `/v2`."
+        explanation: "Correct. It matches on path segments, so both paths match."
+      - id: b
+        text: "`Exact` with the value `/v2`."
+        explanation: "An exact match accepts only `/v2`."
+      - id: c
+        text: "`RegularExpression` with the value `/v2`."
+        explanation: "This is implementation specific and does not describe the intent."
+      - id: d
+        text: "A `Host` match."
+        explanation: "A host match does not look at the path."
+    correct_option: a
+    explanation: "Correct. It matches on path segments, so both paths match."
+
+  - id: ats085-020-q07
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Read route status"
+    source_readings:
+      - sections/section-020/module-01/course-02-httproute-matches-weights-and-status.md
+    prompt: "Which condition tells you that the route found every Service it names?"
+    options:
+      - id: a
+        text: "`Accepted`."
+        explanation: "It says that a Gateway accepted the route."
+      - id: b
+        text: "`Programmed`."
+        explanation: "It belongs to the Gateway."
+      - id: c
+        text: "`Ready`."
+        explanation: "It is not a route condition."
+      - id: d
+        text: "`ResolvedRefs`."
+        explanation: "Correct. It is `True` when the backend references resolve."
+    correct_option: d
+    explanation: "Correct. It is `True` when the backend references resolve."
+
+  - id: ats085-020-q08
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the object that holds addresses"
+    source_readings:
+      - sections/section-020/module-02/course-01-load-balancer-ip-pools.md
+    prompt: "Which object lists the address ranges that LB IPAM hands out?"
+    options:
+      - id: a
+        text: "`CiliumL2AnnouncementPolicy`."
+        explanation: "It announces addresses and does not list them."
+      - id: b
+        text: "`CiliumNetworkPolicy`."
+        explanation: "It controls traffic."
+      - id: c
+        text: "`CiliumLoadBalancerIPPool`."
+        explanation: "Correct. Its blocks define the ranges."
+      - id: d
+        text: "`GatewayClass`."
+        explanation: "It names a controller."
+    correct_option: c
+    explanation: "Correct. Its blocks define the ranges."
+
+  - id: ats085-020-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Write a valid block"
+    source_readings:
+      - sections/section-020/module-02/course-01-load-balancer-ip-pools.md
+    prompt: "How must a range from 192.168.250.200 to 192.168.250.220 be written in `spec.blocks`?"
+    options:
+      - id: a
+        text: "As two list items, one with `start` and one with `stop`."
+        explanation: "Each item is then incomplete and invalid."
+      - id: b
+        text: "As one list item with `start` and `stop`."
+        explanation: "Correct. Both keys belong to the same block."
+      - id: c
+        text: "As the string `192.168.250.200-192.168.250.220`."
+        explanation: "A block takes a `cidr` or a `start` and `stop`."
+      - id: d
+        text: "As an annotation on the Service."
+        explanation: "Ranges belong in the pool."
+    correct_option: b
+    explanation: "Correct. Both keys belong to the same block."
+
+  - id: ats085-020-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read the allocation result"
+    source_readings:
+      - sections/section-020/module-02/course-01-load-balancer-ip-pools.md
+    prompt: "Which Service condition shows whether LB IPAM satisfied the address request?"
+    options:
+      - id: a
+        text: "`io.cilium/lb-ipam-request-satisfied`."
+        explanation: "Correct. Its reason `no_pool` says that no pool matches."
+      - id: b
+        text: "`Ready`."
+        explanation: "It is not set by LB IPAM."
+      - id: c
+        text: "`Programmed`."
+        explanation: "It belongs to a Gateway."
+      - id: d
+        text: "`Available`."
+        explanation: "It belongs to Deployments."
+    correct_option: a
+    explanation: "Correct. Its reason `no_pool` says that no pool matches."
+
+  - id: ats085-020-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the role of the policy"
+    source_readings:
+      - sections/section-020/module-02/course-02-layer-2-announcements.md
+    prompt: "A pool works and the Service has an address, but a machine on the network cannot reach it. What is missing?"
+    options:
+      - id: a
+        text: "A larger pool."
+        explanation: "The address is already given."
+      - id: b
+        text: "A second Service."
+        explanation: "Another Service does not announce the address."
+      - id: c
+        text: "A `NetworkPolicy`."
+        explanation: "A network policy filters traffic and does not announce addresses."
+      - id: d
+        text: "A `CiliumL2AnnouncementPolicy` that selects the Service."
+        explanation: "Correct. Without it no node answers ARP for the address."
+    correct_option: d
+    explanation: "Correct. Without it no node answers ARP for the address."
+
+  - id: ats085-020-q12
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Describe the lease"
+    source_readings:
+      - sections/section-020/module-02/course-02-layer-2-announcements.md
+    prompt: "What does the Kubernetes `Lease` do for L2 announcements?"
+    options:
+      - id: a
+        text: "It stores the address of the Service."
+        explanation: "The Service status stores the address."
+      - id: b
+        text: "It limits the bandwidth of the node."
+        explanation: "A lease does not limit bandwidth."
+      - id: c
+        text: "It elects one node that answers ARP, and another node takes over if it fails."
+        explanation: "Correct. Only one node must answer for an address."
+      - id: d
+        text: "It spreads requests over all nodes."
+        explanation: "One node holds the lease at a time."
+    correct_option: c
+    explanation: "Correct. Only one node must answer for an address."

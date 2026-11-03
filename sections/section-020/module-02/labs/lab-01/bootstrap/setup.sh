@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Removes kube-proxy, installs Cilium 1.20.4 with Helm and creates the starting state.
+# UNTESTED: static checks only.
+set -euo pipefail
+if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-lab-020-02-01" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl -n kube-system delete daemonset kube-proxy --ignore-not-found
+kubectl -n kube-system delete configmap kube-proxy --ignore-not-found
+chart_path="$(mktemp)"
+trap 'rm -f "$chart_path"' EXIT
+curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.4.tgz -o "$chart_path"
+echo "505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed  $chart_path" | shasum -a 256 -c -
+helm upgrade --install cilium "$chart_path" --namespace kube-system --values "$bootstrap_directory/values.yaml" --wait --timeout 300s
+kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
+kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s
+kubectl wait --for=condition=Ready nodes --all --timeout=180s
+kubectl apply -f "$bootstrap_directory/manifests/"
+kubectl -n starfleet rollout status deployment/bridge --timeout=180s
+kubectl -n starfleet wait --for=condition=Ready pod/shuttle --timeout=120s

@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Serve Two Models And A Pool Through One Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-010-cap-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+
+bootstrap:
+  init:
+  - name: start-state
+    description: "The route knows only starfleet-small. model-large has no AIServiceBackend. The InferencePool llama-pool has no route."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: large-backend-exists
+    description: "An AIServiceBackend model-large with the OpenAI schema points at the Backend model-large"
+    type: file
+    source: validation/validate-large-backend-exists.sh
+    hint: "Create kind AIServiceBackend named model-large with schema.name OpenAI."
+  - name: models-route-has-both-rules
+    description: "The AIGatewayRoute routes both models by the x-ai-eg-model header"
+    type: file
+    source: validation/validate-models-route-has-both-rules.sh
+    hint: "Keep the small rule and add a rule with value starfleet-large."
+  - name: pool-route-spec
+    description: "The HTTPRoute pool-route matches pool.starfleet.test, targets the InferencePool and sets a 120s timeout"
+    type: file
+    source: validation/validate-pool-route-spec.sh
+    hint: "Use hostnames, group inference.networking.k8s.io, kind InferencePool and timeouts.request."
+  - name: pool-route-accepted
+    description: "The pool route is Accepted and its references are resolved"
+    type: file
+    source: validation/validate-pool-route-accepted.sh
+    hint: "Check the route conditions and the backend reference."
+  - name: small-and-large-answer
+    description: "shuttle receives HTTP 200 for starfleet-small and starfleet-large"
+    type: file
+    source: validation/validate-small-and-large-answer.sh
+    hint: "Wait a few seconds after applying the route."
+  - name: pool-answers
+    description: "shuttle receives HTTP 200 for the pool host name"
+    type: file
+    source: validation/validate-pool-answers.sh
+    hint: "Send the request with the Host header pool.starfleet.test."
+  - name: unknown-model-refused
+    description: "A request for a model without a rule does not return 200"
+    type: file
+    source: validation/validate-unknown-model-refused.sh
+    hint: "Do not add a catch-all rule."
+teardown:
+  keepCluster: false

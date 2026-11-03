@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Installs Gateway API Inference Extension CRDs, Envoy AI Gateway and Envoy Gateway,
+# then creates the starting state. Versions: GAIE CRDs v1.6.2, AI Gateway v1.2.0, Envoy Gateway v1.9.2.
+# UNTESTED: static checks only.
+set -euo pipefail
+if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-playground-010-02" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.6.2/manifests.yaml
+helm upgrade --install aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.2.0 --namespace envoy-ai-gateway-system --create-namespace
+helm upgrade --install aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.2.0 --namespace envoy-ai-gateway-system --create-namespace
+kubectl wait --timeout=3m -n envoy-ai-gateway-system deployment/ai-gateway-controller --for=condition=Available
+helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.2 --namespace envoy-gateway-system --create-namespace \
+  -f "$bootstrap_directory/eg-values.yaml" -f "$bootstrap_directory/eg-addon.yaml"
+kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
+kubectl apply -f "$bootstrap_directory/manifests/"
+kubectl -n starfleet rollout status deployment/llama-pool --timeout=180s
+kubectl -n starfleet rollout status deployment/llama-pool-epp --timeout=180s
+kubectl -n starfleet wait --for=condition=Ready pod/shuttle --timeout=120s
+kubectl -n starfleet wait --for=condition=Programmed gateway/starfleet-gateway --timeout=180s

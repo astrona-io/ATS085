@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# A Stable Source Address With An Egress Gateway (PLAYGROUND). Ungraded sandbox: no task, no submit. UNTESTED: static checks only.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-playground-030-01
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 2
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - curlimages/curl:8.22.0
+bootstrap:
+  init:
+  - name: start-state
+    description: "Three-node kind cluster with Cilium 1.20.4 and the egress gateway enabled. The worker ...-worker is labelled egress-node=true, and the Pods shuttle and decoy run on ...-worker2. No policy exists."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

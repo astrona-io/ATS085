@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Publish A Gateway On A Local Address (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-020-cap-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - hashicorp/http-echo:1.0
+      - curlimages/curl:8.22.0
+      - registry.k8s.io/e2e-test-images/agnhost:2.66.1
+bootstrap:
+  init:
+  - name: start-state
+    description: "The Gateway has no address. No pool, no announcement policy and no route exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: pool-spec
+    description: "The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220"
+    type: file
+    source: validation/validate-pool-spec.sh
+    hint: "Put start and stop in one block."
+  - name: gateway-has-address
+    description: "The Gateway has an address inside the range"
+    type: file
+    source: validation/validate-gateway-has-address.sh
+    hint: "Create the pool and wait for the Service of the Gateway."
+  - name: policy-spec
+    description: "The policy announces load balancer addresses on ^eth[0-9]+"
+    type: file
+    source: validation/validate-policy-spec.sh
+    hint: "Set loadBalancerIPs to true and add the interfaces list."
+  - name: lease-exists
+    description: "A lease with the prefix cilium-l2announce- exists"
+    type: file
+    source: validation/validate-lease-exists.sh
+    hint: "The lease appears a few seconds after the policy."
+  - name: route-accepted
+    description: "The route scout-route is Accepted and its references are resolved"
+    type: file
+    source: validation/validate-route-accepted.sh
+    hint: "Attach the route to starfleet-gateway and use the Service names and port 80."
+  - name: default-goes-to-v1
+    description: "A request for / returns scout v1"
+    type: file
+    source: validation/validate-default-goes-to-v1.sh
+    hint: "The last rule has no match and catches the rest."
+  - name: v2-path-goes-to-v2
+    description: "A request for /v2 returns scout v2"
+    type: file
+    source: validation/validate-v2-path-goes-to-v2.sh
+    hint: "Use a PathPrefix match with the value /v2."
+teardown:
+  keepCluster: false

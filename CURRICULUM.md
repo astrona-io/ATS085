@@ -2,24 +2,28 @@
 
 Exam: Certified Kubernetes Network Engineer (CKNE). Domain: Advanced Traffic Management (20%).
 Source: [official curriculum](https://training.linuxfoundation.org/kubernetes-network-engineer-program/), checked 2026-10-10.
-Objectives are attributed to The Linux Foundation and CNCF.
+Objectives are attributed to The Linux Foundation and CNCF. The exam is under development, so the curriculum is provisional.
 
-Under development; curriculum is provisional.
-
-| Section | Official objective | Authoring status |
+| Section | Official objective | Modules |
 | --- | --- | --- |
-| 010 | Optimizing LLM Traffic | Planned |
-| 020 | Implementing Routing to Expose Networks | Planned |
-| 030 | Configuring Egress Gateways for Cluster Exit Traffic | Planned |
-| 040 | Implementing Cross Cluster Service Discovery and Load Balancing | Planned |
+| 010 | Optimizing LLM Traffic | 2 |
+| 020 | Implementing Routing to Expose Networks | 2 |
+| 030 | Configuring Egress Gateways for Cluster Exit Traffic | 2 |
+| 040 | Implementing Cross Cluster Service Discovery and Load Balancing | 2 |
 
-Before building content:
+| Section / module | Module | Lab |
+| --- | --- | --- |
+| 010 / 01 | LLM Traffic And Model-Based Routing | Route LLM Requests By Model Name |
+| 010 / 02 | Inference-Aware Load Balancing | Serve A Model Through An InferencePool |
+| 010 / cap | Capstone | LLM Traffic Capstone |
+| 020 / 01 | Exposing Services With Gateway API | Publish Two Services Through One Gateway |
+| 020 / 02 | LoadBalancer Addresses And Layer 2 Announcements | Assign An Address From An IP Pool |
+| 020 / cap | Capstone | Routing To Expose Networks Capstone |
+| 030 / 01 | Controlling What Leaves The Cluster | Allow Egress Only To Approved Destinations |
+| 030 / 02 | Egress Gateway With A Fixed Source Address | Send Pod Traffic Out Through The Egress Node |
+| 030 / cap | Capstone | Egress Gateways Capstone |
+| 040 / 01 | Service Discovery Across Clusters | Share A Service Across Two Clusters |
+| 040 / 02 | Load Balancing And Failover Across Clusters | Prefer Local Backends With Remote Failover |
+| 040 / cap | Capstone | Cross Cluster Capstone |
 
-- Recheck the curriculum and refine broad objectives into teachable modules.
-- Choose and record the environment versions and any image dependencies.
-- Write the introduction and remove placeholder notices only when it is ready.
-- Build short parts and runnable playgrounds; add graded labs where appropriate.
-- Add quizzes and a capstone when the completed domain needs them.
-- Check real outputs and reference solutions, and update `astrona.yaml`.
-- Remove `draft: true` from completed technical pages after review.
-- Publish the course only after the maintainer approves the completed content.
+Authoring status: all modules, playgrounds, labs, capstones and quizzes are written and marked draft. Labs are UNTESTED (static checks only). Before publishing, run every lab with `astrona test`, check real outputs, recheck the curriculum, and get maintainer approval.

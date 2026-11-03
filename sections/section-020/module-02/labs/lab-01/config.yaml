@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Give A Service An Address And Announce It (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-020-02-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - hashicorp/http-echo:1.0
+      - curlimages/curl:8.22.0
+      - registry.k8s.io/e2e-test-images/agnhost:2.66.1
+bootstrap:
+  init:
+  - name: start-state
+    description: "The Service bridge is of type LoadBalancer and its address is pending. No pool and no announcement policy exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: pool-spec
+    description: "The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220 and selects pool=starfleet"
+    type: file
+    source: validation/validate-pool-spec.sh
+    hint: "Put start and stop in one block and add a serviceSelector with matchLabels."
+  - name: service-has-address
+    description: "The Service bridge has an address inside the range"
+    type: file
+    source: validation/validate-service-has-address.sh
+    hint: "Read the Service condition io.cilium/lb-ipam-request-satisfied."
+  - name: policy-spec
+    description: "The announcement policy announces load balancer addresses of Services with pool=starfleet"
+    type: file
+    source: validation/validate-policy-spec.sh
+    hint: "Set loadBalancerIPs to true and add a serviceSelector and interfaces."
+  - name: lease-exists
+    description: "A lease for the Service exists with the prefix cilium-l2announce-"
+    type: file
+    source: validation/validate-lease-exists.sh
+    hint: "The lease appears a few seconds after the policy. Check the selector and the node selector."
+  - name: service-answers
+    description: "shuttle receives the answer bridge from the address of the Service"
+    type: file
+    source: validation/validate-service-answers.sh
+    hint: "Read the address from the Service status and send a request to it."
+teardown:
+  keepCluster: false

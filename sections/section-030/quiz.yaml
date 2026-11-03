@@ -1,0 +1,288 @@
+# Knowledge check for section 030. Listed in astrona.yaml as a `type: quiz` entry after the capstone lab.
+schema_version: 1
+kind: question_bank
+id: ats085-030
+course_id: ATS085
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: "Egress Gateways For Cluster Exit Traffic"
+questions:
+  - id: ats085-030-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain the source address of Pod traffic"
+    source_readings:
+      - sections/section-030/module-01/course-01-why-the-source-address-matters.md
+    prompt: "With default settings, what source address does an external system see for traffic from a Pod?"
+    options:
+      - id: a
+        text: "The address of the Pod."
+        explanation: "The Pod network is not routable outside the cluster, so the node rewrites it."
+      - id: b
+        text: "The address of the control-plane node."
+        explanation: "The node that runs the Pod rewrites the address."
+      - id: c
+        text: "The address of the node that runs the Pod."
+        explanation: "Correct. The node masquerades the Pod address with its own."
+      - id: d
+        text: "A random address from the cluster CIDR."
+        explanation: "No random address is used."
+    correct_option: c
+    explanation: "Correct. The node masquerades the Pod address with its own."
+
+  - id: ats085-030-q02
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the settings"
+    source_readings:
+      - sections/section-030/module-01/course-01-why-the-source-address-matters.md
+    prompt: "Which Helm values does the egress gateway need?"
+    options:
+      - id: a
+        text: "`egressGateway.enabled=true` and `bpf.masquerade=true`, with kube-proxy replacement on."
+        explanation: "Correct. The feature uses eBPF masquerading and the eBPF Service handling."
+      - id: b
+        text: "`l2announcements.enabled=true` and `gatewayAPI.enabled=true`."
+        explanation: "These belong to other features."
+      - id: c
+        text: "`hubble.enabled=true` only."
+        explanation: "Hubble is for observability."
+      - id: d
+        text: "`clustermesh.useAPIServer=true`."
+        explanation: "The feature is not compatible with Cluster Mesh."
+    correct_option: a
+    explanation: "Correct. The feature uses eBPF masquerading and the eBPF Service handling."
+
+  - id: ats085-030-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Predict a missing gateway node"
+    source_readings:
+      - sections/section-030/module-01/course-01-why-the-source-address-matters.md
+    prompt: "A policy selects a Pod, but no node matches the gateway node selector. What happens to the traffic of the Pod to the destination range?"
+    options:
+      - id: a
+        text: "It leaves from the node of the Pod."
+        explanation: "There is no such fallback."
+      - id: b
+        text: "It goes through the control-plane node."
+        explanation: "The control plane is not a fallback gateway."
+      - id: c
+        text: "It is queued until a gateway exists."
+        explanation: "It is not queued."
+      - id: d
+        text: "It is dropped."
+        explanation: "Correct. Cilium drops it so the traffic never leaves with an unexpected address."
+    correct_option: d
+    explanation: "Correct. Cilium drops it so the traffic never leaves with an unexpected address."
+
+  - id: ats085-030-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose the source address field"
+    source_readings:
+      - sections/section-030/module-01/course-02-the-egress-gateway-policy.md
+    prompt: "Which `egressGateway` field fixes the egress address to a specific IPv4 address that the gateway node owns?"
+    options:
+      - id: a
+        text: "`interface`."
+        explanation: "It uses the first address of an interface."
+      - id: b
+        text: "`egressIP`."
+        explanation: "Correct. Use one of `egressIP` or `interface`, not both."
+      - id: c
+        text: "`nodeSelector`."
+        explanation: "It chooses the node, not the address."
+      - id: d
+        text: "`destinationCIDRs`."
+        explanation: "It lists the destinations."
+    correct_option: b
+    explanation: "Correct. Use one of `egressIP` or `interface`, not both."
+
+  - id: ats085-030-q05
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the scope of the policy object"
+    source_readings:
+      - sections/section-030/module-01/course-02-the-egress-gateway-policy.md
+    prompt: "What is the scope of a `CiliumEgressGatewayPolicy`?"
+    options:
+      - id: a
+        text: "It is cluster-scoped and has no namespace."
+        explanation: "Correct. Select namespaces with the label `io.kubernetes.pod.namespace`."
+      - id: b
+        text: "It is namespaced and applies to its namespace only."
+        explanation: "The object has no namespace."
+      - id: c
+        text: "It is a node annotation."
+        explanation: "It is a custom resource."
+      - id: d
+        text: "It is part of the Service object."
+        explanation: "It is a separate resource."
+    correct_option: a
+    explanation: "Correct. Select namespaces with the label `io.kubernetes.pod.namespace`."
+
+  - id: ats085-030-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read the egress column"
+    source_readings:
+      - sections/section-030/module-01/course-02-the-egress-gateway-policy.md
+    prompt: "In `cilium-dbg bpf egress list`, where is the Egress IP different from `0.0.0.0`?"
+    options:
+      - id: a
+        text: "On every node."
+        explanation: "Only the gateway applies the address."
+      - id: b
+        text: "On the node of the Pod."
+        explanation: "That node forwards the traffic, so it shows `0.0.0.0`."
+      - id: c
+        text: "On the gateway node."
+        explanation: "Correct. The gateway node applies the source address."
+      - id: d
+        text: "On the control-plane node only."
+        explanation: "The role of the node does not matter."
+    correct_option: c
+    explanation: "Correct. The gateway node applies the source address."
+
+  - id: ats085-030-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain what the table proves"
+    source_readings:
+      - sections/section-030/module-01/course-02-the-egress-gateway-policy.md
+    prompt: "What does an entry in the egress table prove?"
+    options:
+      - id: a
+        text: "That the external system saw the egress address."
+        explanation: "The table does not show what an outside host saw."
+      - id: b
+        text: "That the datapath chose the gateway and the destination for the Pod."
+        explanation: "Correct. Only an external host proves the address that was seen."
+      - id: c
+        text: "That the external firewall allows the gateway."
+        explanation: "The firewall is outside the cluster."
+      - id: d
+        text: "That the Pod can reach the destination."
+        explanation: "Reachability needs more than a table entry."
+    correct_option: b
+    explanation: "Correct. Only an external host proves the address that was seen."
+
+  - id: ats085-030-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Find the label trap"
+    source_readings:
+      - sections/section-030/module-02/course-01-choosing-pods-destinations-and-gateways.md
+    prompt: "Why should a `podSelector` include `io.kubernetes.pod.namespace`?"
+    options:
+      - id: a
+        text: "Cilium requires it for every policy."
+        explanation: "It is optional."
+      - id: b
+        text: "It makes the policy faster."
+        explanation: "It does not change the speed."
+      - id: c
+        text: "It chooses the gateway node."
+        explanation: "The node selector does that."
+      - id: d
+        text: "Without it, Pods with the same label in other namespaces are also selected."
+        explanation: "Correct. Labels are not unique across namespaces."
+    correct_option: d
+    explanation: "Correct. Labels are not unique across namespaces."
+
+  - id: ats085-030-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use excludedCIDRs"
+    source_readings:
+      - sections/section-030/module-02/course-01-choosing-pods-destinations-and-gateways.md
+    prompt: "A policy sends `198.51.100.0/24` through the gateway. Traffic to `198.51.100.0/28` must leave from the node of the Pod. What do you add?"
+    options:
+      - id: a
+        text: "`excludedCIDRs` with `198.51.100.0/28`."
+        explanation: "Correct. The excluded range lies inside the destination range."
+      - id: b
+        text: "A second destination `198.51.100.0/28`."
+        explanation: "That adds it to the gateway path, not removes it."
+      - id: c
+        text: "A label on the Pod."
+        explanation: "Labels do not remove a destination."
+      - id: d
+        text: "`excludedCIDRs` with `10.0.0.0/8`."
+        explanation: "An excluded range outside the destination range has no effect."
+    correct_option: a
+    explanation: "Correct. The excluded range lies inside the destination range."
+
+  - id: ats085-030-q10
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Diagnose a silent miss"
+    source_readings:
+      - sections/section-030/module-02/course-02-verifying-limits-and-failure-modes.md
+    prompt: "A firewall refuses a Pod that should use the gateway. The egress table has no line for the Pod. What is the likely cause?"
+    options:
+      - id: a
+        text: "The gateway node has too little memory."
+        explanation: "This would not remove the line."
+      - id: b
+        text: "The firewall is down."
+        explanation: "The missing line is on the cluster side."
+      - id: c
+        text: "The selector or the destination does not match, so the Pod leaves with the node address."
+        explanation: "Correct. The traffic still works, which is why only the firewall notices."
+      - id: d
+        text: "The feature drops all traffic."
+        explanation: "The traffic is not dropped when no policy selects the Pod."
+    correct_option: c
+    explanation: "Correct. The traffic still works, which is why only the firewall notices."
+
+  - id: ats085-030-q11
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Explain pinning"
+    source_readings:
+      - sections/section-030/module-02/course-02-verifying-limits-and-failure-modes.md
+    prompt: "How many gateway nodes does one selected Pod use at a time?"
+    options:
+      - id: a
+        text: "All matching nodes, in turn."
+        explanation: "Cilium does not spread one Pod over gateways."
+      - id: b
+        text: "One."
+        explanation: "Correct. To spread load, use several policies that select different Pods."
+      - id: c
+        text: "Two, for fail-over."
+        explanation: "There is no automatic second gateway."
+      - id: d
+        text: "None, the traffic stays on the node."
+        explanation: "Then the policy would have no effect."
+    correct_option: b
+    explanation: "Correct. To spread load, use several policies that select different Pods."
+
+  - id: ats085-030-q12
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Choose a test method"
+    source_readings:
+      - sections/section-030/module-02/course-02-verifying-limits-and-failure-modes.md
+    prompt: "Why can you not prove the source address by calling another Pod or node from a selected Pod?"
+    options:
+      - id: a
+        text: "Pods cannot call each other."
+        explanation: "Pods can call each other."
+      - id: b
+        text: "The gateway only handles IPv6."
+        explanation: "It handles IPv4 here."
+      - id: c
+        text: "The destination must be a Service."
+        explanation: "A Service destination is also internal."
+      - id: d
+        text: "Cilium does not use the gateway for destinations inside the cluster."
+        explanation: "Correct. Only an external host proves the address."
+    correct_option: d
+    explanation: "Correct. Only an external host proves the address."

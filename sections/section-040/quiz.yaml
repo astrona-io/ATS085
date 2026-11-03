@@ -1,0 +1,288 @@
+# Knowledge check for section 040. Listed in astrona.yaml as a `type: quiz` entry after the capstone lab.
+schema_version: 1
+kind: question_bank
+id: ats085-040
+course_id: ATS085
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: "Cross-Cluster Service Discovery And Load Balancing"
+questions:
+  - id: ats085-040-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the Cluster Mesh requirements"
+    source_readings:
+      - sections/section-040/module-01/course-01-how-cluster-mesh-connects-clusters.md
+    prompt: "Which set of conditions must clusters in a Cilium Cluster Mesh meet?"
+    options:
+      - id: a
+        text: "The same cluster name and ID, and overlapping Pod CIDRs."
+        explanation: "Names and IDs must be unique and Pod CIDRs must not overlap."
+      - id: b
+        text: "A unique name and ID, non-overlapping Pod CIDRs, a shared certificate authority and the same datapath mode."
+        explanation: "Correct. These make remote Pods unambiguous and let the agents trust each other."
+      - id: c
+        text: "The same Kubernetes API server address."
+        explanation: "Each cluster keeps its own API server."
+      - id: d
+        text: "A shared etcd and a shared Pod CIDR."
+        explanation: "Clusters do not share one etcd or one Pod range."
+    correct_option: b
+    explanation: "Correct. These make remote Pods unambiguous and let the agents trust each other."
+
+  - id: ats085-040-q02
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain what the apiserver publishes"
+    source_readings:
+      - sections/section-040/module-01/course-01-how-cluster-mesh-connects-clusters.md
+    prompt: "What does the `clustermesh-apiserver` of a cluster do?"
+    options:
+      - id: a
+        text: "It replaces the Kubernetes API server."
+        explanation: "It runs next to the API server."
+      - id: b
+        text: "It schedules Pods in the other cluster."
+        explanation: "It does not schedule Pods."
+      - id: c
+        text: "It publishes the state of the cluster, which the agents of the other clusters read."
+        explanation: "Correct. Each cluster reads the state of the others from it."
+      - id: d
+        text: "It balances requests between clusters."
+        explanation: "The datapath on each node does that."
+    correct_option: c
+    explanation: "Correct. Each cluster reads the state of the others from it."
+
+  - id: ats085-040-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the connect command"
+    source_readings:
+      - sections/section-040/module-01/course-01-how-cluster-mesh-connects-clusters.md
+    prompt: "What does `cilium clustermesh connect --context west --destination-context east` do?"
+    options:
+      - id: a
+        text: "It exchanges the connection details and certificates so that both clusters can read each other."
+        explanation: "Correct. It works in both directions."
+      - id: b
+        text: "It copies all Deployments from west to east."
+        explanation: "It does not copy workloads."
+      - id: c
+        text: "It merges the two Kubernetes API servers."
+        explanation: "The API servers stay separate."
+      - id: d
+        text: "It makes every Service global."
+        explanation: "Services need the annotation."
+    correct_option: a
+    explanation: "Correct. It works in both directions."
+
+  - id: ats085-040-q04
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the annotation"
+    source_readings:
+      - sections/section-040/module-01/course-02-global-services.md
+    prompt: "Which annotation makes a Service global?"
+    options:
+      - id: a
+        text: "`service.cilium.io/shared: \"true\"`."
+        explanation: "That controls offering backends and is true by default."
+      - id: b
+        text: "`service.cilium.io/affinity: global`."
+        explanation: "Affinity takes local, remote or none."
+      - id: c
+        text: "`clustermesh/global: yes`."
+        explanation: "That is not a Cilium annotation."
+      - id: d
+        text: "`service.cilium.io/global: \"true\"`."
+        explanation: "Correct. Set it in every cluster that takes part."
+    correct_option: d
+    explanation: "Correct. Set it in every cluster that takes part."
+
+  - id: ats085-040-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Predict a one-sided annotation"
+    source_readings:
+      - sections/section-040/module-01/course-02-global-services.md
+    prompt: "The Service `probe` has the global annotation in `west` only. What do clients in `west` see?"
+    options:
+      - id: a
+        text: "Backends from both clusters."
+        explanation: "The other cluster does not export its backends without the annotation."
+      - id: b
+        text: "No backends at all."
+        explanation: "The local backends stay."
+      - id: c
+        text: "Only the local backends, because `east` does not take part."
+        explanation: "Correct. Both sides must opt in."
+      - id: d
+        text: "An error from the API server."
+        explanation: "There is no error; the Service stays local."
+    correct_option: c
+    explanation: "Correct. Both sides must opt in."
+
+  - id: ats085-040-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "State the merge rule"
+    source_readings:
+      - sections/section-040/module-01/course-02-global-services.md
+    prompt: "Which attributes must match for two Services to merge into one global Service?"
+    options:
+      - id: a
+        text: "The Pod labels and the image."
+        explanation: "Selectors and images are not part of the rule."
+      - id: b
+        text: "The name and the namespace."
+        explanation: "Correct. Cilium shares the backends, not the Service object."
+      - id: c
+        text: "The cluster IP address."
+        explanation: "Each cluster has its own cluster IP."
+      - id: d
+        text: "The node names."
+        explanation: "Nodes are not part of the rule."
+    correct_option: b
+    explanation: "Correct. Cilium shares the backends, not the Service object."
+
+  - id: ats085-040-q07
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain local affinity"
+    source_readings:
+      - sections/section-040/module-02/course-01-affinity-and-failover.md
+    prompt: "What does `service.cilium.io/affinity: local` do for the clients of that cluster?"
+    options:
+      - id: a
+        text: "They use local backends first, and remote backends only when no local backend is available."
+        explanation: "Correct. It is a preference with failover."
+      - id: b
+        text: "They can never use remote backends."
+        explanation: "Remote backends are used when the local ones fail."
+      - id: c
+        text: "They use remote backends first."
+        explanation: "That is the value `remote`."
+      - id: d
+        text: "They use all backends equally."
+        explanation: "That is the value `none`."
+    correct_option: a
+    explanation: "Correct. It is a preference with failover."
+
+  - id: ats085-040-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Predict failover"
+    source_readings:
+      - sections/section-040/module-02/course-01-affinity-and-failover.md
+    prompt: "With local affinity in `west`, you scale the local Deployment to zero. What happens to requests from `west`?"
+    options:
+      - id: a
+        text: "They fail until a local Pod returns."
+        explanation: "Remote backends take over."
+      - id: b
+        text: "They wait in a queue."
+        explanation: "They are not queued."
+      - id: c
+        text: "They are dropped by the mesh."
+        explanation: "They are not dropped."
+      - id: d
+        text: "They are answered by backends in `east`."
+        explanation: "Correct. The datapath uses remote backends when no local backend exists."
+    correct_option: d
+    explanation: "Correct. The datapath uses remote backends when no local backend exists."
+
+  - id: ats085-040-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Find which clients are affected"
+    source_readings:
+      - sections/section-040/module-02/course-01-affinity-and-failover.md
+    prompt: "You set the affinity annotation on the Service in `west` only. Whose choice of backends changes?"
+    options:
+      - id: a
+        text: "The clients in both clusters."
+        explanation: "`east` keeps its own setting."
+      - id: b
+        text: "The clients in `east` only."
+        explanation: "The clients of the cluster that has the annotation are affected."
+      - id: c
+        text: "The clients in `west`."
+        explanation: "Correct. Each cluster decides for its own clients."
+      - id: d
+        text: "Nobody, until the Deployment restarts."
+        explanation: "The change takes effect without a restart."
+    correct_option: c
+    explanation: "Correct. Each cluster decides for its own clients."
+
+  - id: ats085-040-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain shared false"
+    source_readings:
+      - sections/section-040/module-02/course-02-shared-services-and-remote-state.md
+    prompt: "In `west`, a global Service has `service.cilium.io/shared: \"false\"`. What is the effect?"
+    options:
+      - id: a
+        text: "The Service becomes local to `west`."
+        explanation: "It stays global."
+      - id: b
+        text: "`west` stops offering its backends to the other clusters, but its clients can still use remote backends."
+        explanation: "Correct. The effect is one-way."
+      - id: c
+        text: "`east` can no longer use its own backends."
+        explanation: "Its own backends are not affected."
+      - id: d
+        text: "The Service is deleted in `east`."
+        explanation: "No Service is deleted."
+    correct_option: b
+    explanation: "Correct. The effect is one-way."
+
+  - id: ats085-040-q11
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Choose the remote-consumer setting"
+    source_readings:
+      - sections/section-040/module-02/course-02-shared-services-and-remote-state.md
+    prompt: "A cluster should use a service that runs elsewhere, offer none of its own backends, and keep a local copy as a fallback. Which annotations fit?"
+    options:
+      - id: a
+        text: "`global: \"true\"`, `shared: \"false\"` and `affinity: remote`."
+        explanation: "Correct. It offers nothing, prefers remote backends and falls back to local ones."
+      - id: b
+        text: "`global: \"false\"` and `affinity: local`."
+        explanation: "The Service would not be global."
+      - id: c
+        text: "`shared: \"true\"` and `affinity: none`."
+        explanation: "That offers backends and has no preference."
+      - id: d
+        text: "`affinity: remote` alone."
+        explanation: "Without the global annotation the Service is local."
+    correct_option: a
+    explanation: "Correct. It offers nothing, prefers remote backends and falls back to local ones."
+
+  - id: ats085-040-q12
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Explain the cache time"
+    source_readings:
+      - sections/section-040/module-02/course-02-shared-services-and-remote-state.md
+    prompt: "What does the default `clustermesh.cacheTTL` of `0s` mean when the connection to a remote cluster breaks?"
+    options:
+      - id: a
+        text: "The agents drop all remote backends at once."
+        explanation: "A value of zero does not drop them."
+      - id: b
+        text: "The agents restart."
+        explanation: "They do not restart."
+      - id: c
+        text: "The Service is deleted."
+        explanation: "The Service is not deleted."
+      - id: d
+        text: "The agents keep the last known remote state without a time limit."
+        explanation: "Correct. A positive value limits how long stale remote backends are used."
+    correct_option: d
+    explanation: "Correct. A positive value limits how long stale remote backends are used."

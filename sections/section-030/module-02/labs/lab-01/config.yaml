@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Narrow An Egress Policy (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-030-02-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 2
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - curlimages/curl:8.22.0
+bootstrap:
+  init:
+  - name: start-state
+    description: "The policy starfleet-egress is too wide: it selects every Pod in starfleet and every destination."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: policy-selector
+    description: "The policy selects egress=required in the namespace starfleet"
+    type: file
+    source: validation/validate-policy-selector.sh
+    hint: "Use podSelector.matchLabels with egress and io.kubernetes.pod.namespace."
+  - name: policy-destination
+    description: "The destination is only 198.51.100.0/24"
+    type: file
+    source: validation/validate-policy-destination.sh
+    hint: "Replace 0.0.0.0/0."
+  - name: policy-excluded
+    description: "The range 198.51.100.0/28 is excluded"
+    type: file
+    source: validation/validate-policy-excluded.sh
+    hint: "Add excludedCIDRs."
+  - name: policy-gateway-kept
+    description: "The gateway selector and the interface are unchanged"
+    type: file
+    source: validation/validate-policy-gateway-kept.sh
+    hint: "Keep egress-node=true and eth0."
+  - name: shuttle-has-entry
+    description: "The agent lists an entry for shuttle with the destination 198.51.100.0/24"
+    type: file
+    source: validation/validate-shuttle-has-entry.sh
+    hint: "Wait a few seconds after applying."
+  - name: decoy-has-no-entry
+    description: "The Pod decoy has no egress entry"
+    type: file
+    source: validation/validate-decoy-has-no-entry.sh
+    hint: "Select only egress=required."
+teardown:
+  keepCluster: false

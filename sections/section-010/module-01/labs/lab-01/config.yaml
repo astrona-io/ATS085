@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Route LLM Requests By Model Name (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-010-01-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+
+bootstrap:
+  init:
+  - name: start-state
+    description: "The route has a rule for the model starfleet-small only. The model-large server and its Backend exist, but it has no AIServiceBackend and no rule."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: large-backend-exists
+    description: "An AIServiceBackend model-large with the OpenAI schema points at the Backend model-large"
+    type: file
+    source: validation/validate-large-backend-exists.sh
+    hint: "Create kind AIServiceBackend named model-large in starfleet with schema.name OpenAI and backendRef kind Backend."
+  - name: route-has-both-rules
+    description: "The AIGatewayRoute has a rule for each model and a header match on x-ai-eg-model"
+    type: file
+    source: validation/validate-route-has-both-rules.sh
+    hint: "Keep the small rule and add a second rule with value starfleet-large."
+  - name: small-model-answers
+    description: "shuttle receives HTTP 200 for the model starfleet-small"
+    type: file
+    source: validation/validate-small-model-answers.sh
+    hint: "Check that the first rule is still in the route."
+  - name: large-model-answers
+    description: "shuttle receives HTTP 200 for the model starfleet-large"
+    type: file
+    source: validation/validate-large-model-answers.sh
+    hint: "Add the AIServiceBackend and the second rule, then wait a few seconds."
+  - name: unknown-model-refused
+    description: "A request for a model without a rule does not return 200"
+    type: file
+    source: validation/validate-unknown-model-refused.sh
+    hint: "Do not add a catch-all rule."
+teardown:
+  keepCluster: false
