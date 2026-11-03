@@ -286,3 +286,187 @@ questions:
         explanation: "Correct. Only an external host proves the address."
     correct_option: d
     explanation: "Correct. Only an external host proves the address."
+
+  - id: ats085-030-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use excludedCIDRs"
+    source_readings:
+      - sections/section-030/module-01/course-03-excluded-destinations-and-overlapping-policies.md
+    prompt: "A policy sends `0.0.0.0/0` through the gateway. Which networks must it exclude?"
+    options:
+      - id: a
+        text: "Only the internet."
+        explanation: "The internet is the destination."
+      - id: b
+        text: "The Pod network, the Service network and the node network."
+        explanation: "Correct. Internal traffic must not go to the gateway."
+      - id: c
+        text: "Only the gateway node."
+        explanation: "The networks are excluded, not one node."
+      - id: d
+        text: "No network. The datapath skips them."
+        explanation: "The policy matches them unless excluded."
+    correct_option: b
+    explanation: "Correct. Internal traffic must not go to the gateway."
+
+  - id: ats085-030-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Resolve overlapping policies"
+    source_readings:
+      - sections/section-030/module-01/course-03-excluded-destinations-and-overlapping-policies.md
+    prompt: "Two policies match one Pod, with the destinations `0.0.0.0/0` and `198.51.100.0/24`. A request goes to `198.51.100.10`. Which policy applies?"
+    options:
+      - id: a
+        text: "The policy with `0.0.0.0/0`."
+        explanation: "It is less specific."
+      - id: b
+        text: "Both policies, one after the other."
+        explanation: "One gateway applies."
+      - id: c
+        text: "The policy with `198.51.100.0/24`, because the most specific destination wins."
+        explanation: "Correct. The longest prefix decides."
+      - id: d
+        text: "Neither. The choice is random."
+        explanation: "The result is defined for different destinations."
+    correct_option: c
+    explanation: "Correct. The longest prefix decides."
+
+  - id: ats085-030-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Combine policies"
+    source_readings:
+      - sections/section-030/module-01/course-04-network-policy-alongside-the-egress-policy.md
+    prompt: "What does the network policy decide, next to the egress gateway policy?"
+    options:
+      - id: a
+        text: "The source address."
+        explanation: "The egress gateway policy decides it."
+      - id: b
+        text: "The gateway node."
+        explanation: "The egress gateway policy decides it."
+      - id: c
+        text: "The interface name."
+        explanation: "The gateway policy sets it."
+      - id: d
+        text: "Whether a connection is allowed."
+        explanation: "Correct. The gateway policy decides the gateway and the source address."
+    correct_option: d
+    explanation: "Correct. The gateway policy decides the gateway and the source address."
+
+  - id: ats085-030-q16
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Place name rules"
+    source_readings:
+      - sections/section-030/module-01/course-04-network-policy-alongside-the-egress-policy.md
+    prompt: "Where do rules by DNS name belong?"
+    options:
+      - id: a
+        text: "In the network policy, because the gateway policy cannot use names."
+        explanation: "Correct. The gateway policy uses CIDRs."
+      - id: b
+        text: "In the gateway policy."
+        explanation: "It cannot match names."
+      - id: c
+        text: "In the node labels."
+        explanation: "Labels do not hold DNS rules."
+      - id: d
+        text: "In the pool."
+        explanation: "Pools hold addresses."
+    correct_option: a
+    explanation: "Correct. The gateway policy uses CIDRs."
+
+  - id: ats085-030-q17
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Rotate a gateway"
+    source_readings:
+      - sections/section-030/module-02/course-03-gateway-node-changes-over-time.md
+    prompt: "How do you move the gateway role to another node?"
+    options:
+      - id: a
+        text: "Drain the old node."
+        explanation: "A drain does not move the gateway."
+      - id: b
+        text: "Label the new node, check the table, then remove the label from the old node."
+        explanation: "Correct. This keeps a matching gateway at all times."
+      - id: c
+        text: "Delete the policy and create it again."
+        explanation: "The label is enough."
+      - id: d
+        text: "Restart the agent on the Pod's node."
+        explanation: "The label decides the gateway."
+    correct_option: b
+    explanation: "Correct. This keeps a matching gateway at all times."
+
+  - id: ats085-030-q18
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Know what a drain does"
+    source_readings:
+      - sections/section-030/module-02/course-03-gateway-node-changes-over-time.md
+    prompt: "You drain the gateway node. What happens to the gateway role?"
+    options:
+      - id: a
+        text: "The role moves to the next node."
+        explanation: "Only labels move the role."
+      - id: b
+        text: "The policy is deleted."
+        explanation: "Policies are not deleted."
+      - id: c
+        text: "Nothing. The node stays the gateway while its label stays."
+        explanation: "Correct. A drain does not change labels."
+      - id: d
+        text: "All Pods lose network."
+        explanation: "Only traffic that uses the gateway is affected if the node stops."
+    correct_option: c
+    explanation: "Correct. A drain does not change labels."
+
+  - id: ats085-030-q19
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Prove the source address"
+    source_readings:
+      - sections/section-030/module-02/course-04-observing-the-source-address-on-an-external-server.md
+    prompt: "Which check proves that traffic leaves with the gateway address?"
+    options:
+      - id: a
+        text: "The egress table of the agent."
+        explanation: "It shows the intent only."
+      - id: b
+        text: "The policy status."
+        explanation: "The policy status does not show packets."
+      - id: c
+        text: "The Pod IP."
+        explanation: "The Pod IP is internal."
+      - id: d
+        text: "The access log of a server outside the cluster."
+        explanation: "Correct. It records the address that it sees."
+    correct_option: d
+    explanation: "Correct. It records the address that it sees."
+
+  - id: ats085-030-q20
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compare logs"
+    source_readings:
+      - sections/section-030/module-02/course-04-observing-the-source-address-on-an-external-server.md
+    prompt: "The server log shows the node address of the Pod. What does this mean?"
+    options:
+      - id: a
+        text: "The Pod is not selected by an egress policy, or no policy matches the destination."
+        explanation: "Correct. A selected Pod shows the gateway node."
+      - id: b
+        text: "The gateway works."
+        explanation: "The log shows the gateway address then."
+      - id: c
+        text: "The server is wrong."
+        explanation: "The server records what it sees."
+      - id: d
+        text: "The pool is empty."
+        explanation: "Pools do not affect egress."
+    correct_option: a
+    explanation: "Correct. A selected Pod shows the gateway node."

@@ -38,7 +38,7 @@ An egress gateway is a node that sends traffic out on behalf of other nodes. Cil
 
 ```mermaid
 flowchart LR
-    P["Pod on worker2<br/>10.244.2.7"] -->|"forwarded by eBPF"| G["gateway node<br/>192.168.8.10"]
+    P["Pod on worker2"] -->|"forwarded by eBPF"| G["gateway node"]
     G -->|"source address is the gateway address"| E["external system"]
     O["other Pod on worker2"] -->|"source address is worker2 address"| E
 ```

@@ -275,3 +275,279 @@ questions:
         explanation: "No Service is deleted."
     correct_option: b
     explanation: "Correct. The effect is one-way."
+
+  - id: ats085-final-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the token budget field"
+    source_readings:
+      - sections/section-010/module-01/course-03-counting-tokens-and-limiting-usage.md
+    prompt: "Which field of an `AIGatewayRoute` turns token counts into metadata for a rate limit?"
+    options:
+      - id: a
+        text: "`modelNameOverride`."
+        explanation: "This field maps model names."
+      - id: b
+        text: "`llmRequestCosts`."
+        explanation: "Correct. A `BackendTrafficPolicy` reads the metadata as the cost."
+      - id: c
+        text: "`parentRefs`."
+        explanation: "This field attaches the route."
+      - id: d
+        text: "`priority`."
+        explanation: "This field defines a fallback order."
+    correct_option: b
+    explanation: "Correct. A `BackendTrafficPolicy` reads the metadata as the cost."
+
+  - id: ats085-final-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Shed by priority"
+    source_readings:
+      - sections/section-010/module-02/course-04-request-priority-with-inferenceobjective.md
+    prompt: "A full inference pool gets requests of two classes. Which does the picker shed first?"
+    options:
+      - id: a
+        text: "The class with the higher number."
+        explanation: "This class is protected."
+      - id: b
+        text: "The oldest class."
+        explanation: "Priority decides."
+      - id: c
+        text: "The class with the lower priority number."
+        explanation: "Correct. An `InferenceObjective` sets the priority."
+      - id: d
+        text: "Neither. The pool queues both."
+        explanation: "Low priorities are shed."
+    correct_option: c
+    explanation: "Correct. An `InferenceObjective` sets the priority."
+
+  - id: ats085-final-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Pick the TLS mode"
+    source_readings:
+      - sections/section-020/module-01/course-03-tls-on-a-gateway-listener.md
+    prompt: "Which listener setting ends TLS at the gateway?"
+    options:
+      - id: a
+        text: "`tls.mode: Passthrough`."
+        explanation: "The gateway forwards encrypted bytes."
+      - id: b
+        text: "`protocol: HTTP`."
+        explanation: "HTTP has no TLS."
+      - id: c
+        text: "A `RequestRedirect` filter."
+        explanation: "A redirect answers requests."
+      - id: d
+        text: "`tls.mode: Terminate` with a `certificateRefs` Secret."
+        explanation: "Correct. The gateway then sends plain HTTP to the backend."
+    correct_option: d
+    explanation: "Correct. The gateway then sends plain HTTP to the backend."
+
+  - id: ats085-final-q16
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Share an address"
+    source_readings:
+      - sections/section-020/module-02/course-03-selecting-services-and-sharing-addresses.md
+    prompt: "Which annotation lets two Services with different ports use one address?"
+    options:
+      - id: a
+        text: "`lbipam.cilium.io/sharing-key` with the same value."
+        explanation: "Correct. The pool gives both the same address."
+      - id: b
+        text: "`lbipam.cilium.io/ips` with different values."
+        explanation: "This requests fixed addresses."
+      - id: c
+        text: "`ingress.cilium.io/loadbalancer-mode`."
+        explanation: "This is for Ingress."
+      - id: d
+        text: "`service.cilium.io/global`."
+        explanation: "This is for Cluster Mesh."
+    correct_option: a
+    explanation: "Correct. The pool gives both the same address."
+
+  - id: ats085-final-q17
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Compare BGP and L2"
+    source_readings:
+      - sections/section-020/module-03/course-01-bgp-and-service-addresses.md
+    prompt: "What does the Cilium BGP control plane give that layer 2 announcements do not?"
+    options:
+      - id: a
+        text: "A pool of addresses."
+        explanation: "LB IPAM gives addresses."
+      - id: b
+        text: "Routes to Service addresses on a routed network, with traffic spread over several nodes."
+        explanation: "Correct. Layer 2 needs one flat network."
+      - id: c
+        text: "A TLS certificate."
+        explanation: "BGP carries routes."
+      - id: d
+        text: "A DNS name."
+        explanation: "BGP carries routes."
+    correct_option: b
+    explanation: "Correct. Layer 2 needs one flat network."
+
+  - id: ats085-final-q18
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read a BGP route"
+    source_readings:
+      - sections/section-020/module-03/course-03-advertising-services-and-pod-networks.md
+    prompt: "A Service has the address 192.168.250.200. Which route does the router learn after the advertisement?"
+    options:
+      - id: a
+        text: "192.168.250.0/24 with the pool as next hop."
+        explanation: "The address is announced."
+      - id: b
+        text: "10.244.0.0/16 only."
+        explanation: "This is a Pod network."
+      - id: c
+        text: "192.168.250.200/32 with a node as next hop."
+        explanation: "Correct. The agent announces a host route."
+      - id: d
+        text: "No route."
+        explanation: "The advertisement selects the Service."
+    correct_option: c
+    explanation: "Correct. The agent announces a host route."
+
+  - id: ats085-final-q19
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Pick the Ingress class"
+    source_readings:
+      - sections/section-020/module-04/course-01-how-cilium-serves-an-ingress.md
+    prompt: "Which class name makes Cilium serve an Ingress?"
+    options:
+      - id: a
+        text: "`envoy`."
+        explanation: "Not a Cilium class."
+      - id: b
+        text: "`nginx`."
+        explanation: "Another controller."
+      - id: c
+        text: "`gateway`."
+        explanation: "Not an IngressClass."
+      - id: d
+        text: "`cilium`."
+        explanation: "Correct. The operator watches Ingresses of this class."
+    correct_option: d
+    explanation: "Correct. The operator watches Ingresses of this class."
+
+  - id: ats085-final-q20
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Exclude networks"
+    source_readings:
+      - sections/section-030/module-01/course-03-excluded-destinations-and-overlapping-policies.md
+    prompt: "A policy for `0.0.0.0/0` must exclude which networks?"
+    options:
+      - id: a
+        text: "The Pod network, the Service network and the node network."
+        explanation: "Correct. Internal traffic must not use the gateway."
+      - id: b
+        text: "Only the node network."
+        explanation: "Pod and Service traffic would use the gateway."
+      - id: c
+        text: "Only the Pod network."
+        explanation: "Service and node traffic would use the gateway."
+      - id: d
+        text: "None."
+        explanation: "Internal traffic would break."
+    correct_option: a
+    explanation: "Correct. Internal traffic must not use the gateway."
+
+  - id: ats085-final-q21
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Move the gateway"
+    source_readings:
+      - sections/section-030/module-02/course-03-gateway-node-changes-over-time.md
+    prompt: "How do you move the gateway role to another node?"
+    options:
+      - id: a
+        text: "Drain the old node."
+        explanation: "A drain does not move labels."
+      - id: b
+        text: "Label the new node first, then remove the label from the old node."
+        explanation: "Correct. A matching gateway exists at all times."
+      - id: c
+        text: "Delete the policy."
+        explanation: "The label decides."
+      - id: d
+        text: "Restart Cilium."
+        explanation: "No restart is needed."
+    correct_option: b
+    explanation: "Correct. A matching gateway exists at all times."
+
+  - id: ats085-final-q22
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use the cluster label"
+    source_readings:
+      - sections/section-040/module-01/course-03-network-policy-across-clusters.md
+    prompt: "Which label lets a policy allow only the Pods of one cluster?"
+    options:
+      - id: a
+        text: "`io.cilium.k8s.policy.name`."
+        explanation: "This names the policy."
+      - id: b
+        text: "`topology.kubernetes.io/region`."
+        explanation: "This names a region."
+      - id: c
+        text: "`io.cilium.k8s.policy.cluster`."
+        explanation: "Correct. It carries the cluster name."
+      - id: d
+        text: "`app`."
+        explanation: "Application labels do not identify a cluster."
+    correct_option: c
+    explanation: "Correct. It carries the cluster name."
+
+  - id: ats085-final-q23
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the cluster set name"
+    source_readings:
+      - sections/section-040/module-03/course-03-calling-the-cluster-set-name.md
+    prompt: "Which name reaches `probe` in `starfleet` in all exporting clusters?"
+    options:
+      - id: a
+        text: "`probe.starfleet.svc.cluster.local`."
+        explanation: "This stays local."
+      - id: b
+        text: "`probe.starfleet`."
+        explanation: "This resolves locally."
+      - id: c
+        text: "`probe.clusterset`."
+        explanation: "Not a valid name."
+      - id: d
+        text: "`probe.starfleet.svc.clusterset.local`."
+        explanation: "Correct. It uses the zone `clusterset.local`."
+    correct_option: d
+    explanation: "Correct. It uses the zone `clusterset.local`."
+
+  - id: ats085-final-q24
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read a conflict"
+    source_readings:
+      - sections/section-040/module-03/course-04-conflicts-removal-and-choosing-an-approach.md
+    prompt: "Two clusters export `probe` with different ports. What shows it?"
+    options:
+      - id: a
+        text: "A conflict condition on an export."
+        explanation: "Correct. Exports must agree on ports and type."
+      - id: b
+        text: "A failed Helm release."
+        explanation: "Helm is not involved."
+      - id: c
+        text: "A node taint."
+        explanation: "Taints are unrelated."
+      - id: d
+        text: "A deleted `ServiceImport`."
+        explanation: "The import stays."
+    correct_option: a
+    explanation: "Correct. Exports must agree on ports and type."

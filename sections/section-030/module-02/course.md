@@ -9,7 +9,7 @@ A working egress policy is easy to write and easy to write too wide. A selector 
 
 Keep one sentence in mind: **the table in the agent is the truth, and the policy is only the request.** If the table does not match what you meant, the policy does not say what you meant.
 
-The module has two parts. The first part explains how to choose Pods, destinations and gateway nodes, including excluded ranges and several selectors. The second part explains how to verify a policy, the limits of the feature and the failure modes.
+The module has four parts. The first part explains how to choose Pods, destinations and gateway nodes, including excluded ranges and several selectors. The second part explains how to verify a policy, the limits of the feature and the failure modes. The third part changes the gateway node over time by moving a label. The fourth part proves the source address with a server outside the cluster.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Choose between `interface` and `egressIP` and say what each needs on the node.
 - Read the egress table and spot a policy that is too wide.
 - Name the failure modes: no gateway node, one pinned gateway and unsupported setups.
+- Move the gateway role to another node in an order that keeps a matching gateway.
+- Prove the source address with an external server and its access log.
 
 ## Before you start
 

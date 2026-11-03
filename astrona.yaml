@@ -2,7 +2,9 @@
 training:
   id: ATS085
   title: 'CKNE: Advanced Traffic Management'
-  description: 'Reading material, labs, playgrounds and knowledge checks for CKNE: Advanced Traffic Management. Technical content is draft, and the labs have not been run yet.'
+  description: 'Reading material, labs, playgrounds and knowledge checks for CKNE:
+    Advanced Traffic Management. Technical content is draft, and the labs have not
+    been run yet.'
   certification:
     name: Certified Kubernetes Network Engineer
     code: CKNE
@@ -32,140 +34,208 @@ modules:
     title: How This Course Is Made
     path: sections/intro/course-03-how-this-course-is-made.md
 - id: module-010
-  title: "Optimizing LLM Traffic"
-  description: "Routes traffic to large language models with Envoy AI Gateway and balances it over model servers with the Gateway API Inference Extension."
+  title: Optimizing LLM Traffic
+  description: Routes traffic to large language models with Envoy AI Gateway and balances
+    it over model servers with the Gateway API Inference Extension.
   status: alpha
   content:
   - type: reading
-    title: "Optimizing LLM Traffic"
+    title: Optimizing LLM Traffic
     path: sections/section-010/README.md
   - type: reading
-    title: "LLM Traffic And Model-Based Routing"
+    title: LLM Traffic And Model-Based Routing
     path: sections/section-010/module-01/course.md
   - type: reading
-    title: "What Makes LLM Traffic Different"
+    title: What Makes LLM Traffic Different
     path: sections/section-010/module-01/course-01-what-makes-llm-traffic-different.md
   - type: reading
-    title: "Routing By Model Name"
+    title: Routing By Model Name
     path: sections/section-010/module-01/course-02-routing-by-model-name.md
   - type: reading
-    title: "Route LLM Requests By Model Name - Task"
+    title: Route LLM Requests By Model Name - Task
     path: sections/section-010/module-01/labs/lab-01/question.md
   - type: lab
-    title: "Route LLM Requests By Model Name"
+    title: Route LLM Requests By Model Name
     path: sections/section-010/module-01/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - "An AIServiceBackend model-large with the OpenAI schema points at the Backend model-large"
-    - "The AIGatewayRoute has a rule for each model and a header match on x-ai-eg-model"
-    - "shuttle receives HTTP 200 for the model starfleet-small"
+    - An AIServiceBackend model-large with the OpenAI schema points at the Backend
+      model-large
+    - The AIGatewayRoute has a rule for each model and a header match on x-ai-eg-model
+    - shuttle receives HTTP 200 for the model starfleet-small
     tags:
     - ckne
     - advanced-traffic-management
     - envoy-ai-gateway
     - llm
     resources:
-    - name: "Envoy AI Gateway documentation"
+    - name: Envoy AI Gateway documentation
       url: https://aigateway.envoyproxy.io/docs/
   - type: reading
-    title: "Summary"
-    path: sections/section-010/module-01/course-03-summary.md
+    title: Counting Tokens And Limiting Usage
+    path: sections/section-010/module-01/course-03-counting-tokens-and-limiting-usage.md
   - type: reading
-    title: "Inference-Aware Load Balancing"
+    title: Provider Credentials And Backend Priority
+    path: sections/section-010/module-01/course-04-provider-credentials-and-backend-priority.md
+  - type: reading
+    title: Add Token Costs And A Provider Credential - Task
+    path: sections/section-010/module-01/labs/lab-02/question.md
+  - type: lab
+    title: Add Token Costs And A Provider Credential
+    path: sections/section-010/module-01/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: optimizing-llm-traffic
+    task_kind: build
+    learning_goals:
+    - Count total tokens with llmRequestCosts and use them as a rate limit cost
+    - Attach a provider key with a BackendSecurityPolicy of type APIKey
+    - Keep routing for both models
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - envoy-ai-gateway
+    - llm
+    - llmrequestcosts
+    - backendsecuritypolicy
+    - apikey
+    resources:
+    - name: Envoy AI Gateway documentation
+      url: https://aigateway.envoyproxy.io/docs/
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-01/course-05-summary.md
+  - type: reading
+    title: Inference-Aware Load Balancing
     path: sections/section-010/module-02/course.md
   - type: reading
-    title: "Why Inference Needs Its Own Balancing"
+    title: Why Inference Needs Its Own Balancing
     path: sections/section-010/module-02/course-01-why-inference-needs-its-own-balancing.md
   - type: reading
-    title: "HTTPRoute To An InferencePool"
+    title: HTTPRoute To An InferencePool
     path: sections/section-010/module-02/course-02-httproute-to-an-inferencepool.md
   - type: reading
-    title: "Serve A Model Through An InferencePool - Task"
+    title: Serve A Model Through An InferencePool - Task
     path: sections/section-010/module-02/labs/lab-01/question.md
   - type: lab
-    title: "Serve A Model Through An InferencePool"
+    title: Serve A Model Through An InferencePool
     path: sections/section-010/module-02/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - "The HTTPRoute llama-route sends all paths to the InferencePool llama-pool"
-    - "The rule has a request timeout of 120 seconds"
-    - "The route is Accepted and its references are resolved"
+    - The HTTPRoute llama-route sends all paths to the InferencePool llama-pool
+    - The rule has a request timeout of 120 seconds
+    - The route is Accepted and its references are resolved
     tags:
     - ckne
     - advanced-traffic-management
     - envoy-ai-gateway
     - llm
     resources:
-    - name: "Gateway API Inference Extension"
+    - name: Gateway API Inference Extension
       url: https://gateway-api-inference-extension.sigs.k8s.io/
   - type: reading
-    title: "Summary"
-    path: sections/section-010/module-02/course-03-summary.md
+    title: How The Endpoint Picker Scores Pods
+    path: sections/section-010/module-02/course-03-how-the-endpoint-picker-scores-pods.md
   - type: reading
-    title: "Serve Two Models And A Pool Through One Gateway - Task"
+    title: Request Priority With InferenceObjective
+    path: sections/section-010/module-02/course-04-request-priority-with-inferenceobjective.md
+  - type: reading
+    title: Set Request Priority With InferenceObjective - Task
+    path: sections/section-010/module-02/labs/lab-02/question.md
+  - type: lab
+    title: Set Request Priority With InferenceObjective
+    path: sections/section-010/module-02/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: optimizing-llm-traffic
+    task_kind: build
+    learning_goals:
+    - Create InferenceObjective objects with different priorities
+    - Attach each objective to the InferencePool with poolRef
+    - Route requests to the pool with an HTTPRoute
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - inference-extension
+    - inferencepool
+    - inferenceobjective
+    - llm
+    - priority
+    resources:
+    - name: Gateway API Inference Extension
+      url: https://gateway-api-inference-extension.sigs.k8s.io/
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-02/course-05-summary.md
+  - type: reading
+    title: Serve Two Models And A Pool Through One Gateway - Task
     path: sections/section-010/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Serve Two Models And A Pool Through One Gateway"
+    title: Serve Two Models And A Pool Through One Gateway
     path: sections/section-010/capstone/labs/lab-01
     difficulty: advanced
     estimated_duration: 60m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - "An AIServiceBackend model-large with the OpenAI schema points at the Backend model-large"
-    - "The AIGatewayRoute routes both models by the x-ai-eg-model header"
-    - "The HTTPRoute pool-route matches pool.starfleet.test, targets the InferencePool and sets a 120s timeout"
+    - An AIServiceBackend model-large with the OpenAI schema points at the Backend
+      model-large
+    - The AIGatewayRoute routes both models by the x-ai-eg-model header
+    - The HTTPRoute pool-route matches pool.starfleet.test, targets the InferencePool
+      and sets a 120s timeout
     tags:
     - ckne
     - advanced-traffic-management
     - envoy-ai-gateway
     - llm
     resources:
-    - name: "Envoy AI Gateway documentation"
+    - name: Envoy AI Gateway documentation
       url: https://aigateway.envoyproxy.io/docs/
-    - name: "Gateway API Inference Extension"
+    - name: Gateway API Inference Extension
       url: https://gateway-api-inference-extension.sigs.k8s.io/
   - type: quiz
-    title: "Knowledge Check: Optimizing LLM Traffic"
+    title: 'Knowledge Check: Optimizing LLM Traffic'
     path: sections/section-010/quiz.yaml
     pass_score: 70
 - id: module-020
-  title: "Implementing Routing to Expose Networks"
-  description: "Exposes services from clusters without a cloud provider: the Cilium Gateway API, LB IPAM address pools and L2 announcements."
+  title: Implementing Routing to Expose Networks
+  description: 'Exposes services from clusters without a cloud provider: the Cilium
+    Gateway API, LB IPAM address pools, L2 announcements, BGP and the Cilium Ingress
+    controller.'
   status: alpha
   content:
   - type: reading
-    title: "Implementing Routing to Expose Networks"
+    title: Implementing Routing to Expose Networks
     path: sections/section-020/README.md
   - type: reading
-    title: "Gateway API Routing With Cilium"
+    title: Gateway API Routing With Cilium
     path: sections/section-020/module-01/course.md
   - type: reading
-    title: "How Cilium Serves The Gateway API"
+    title: How Cilium Serves The Gateway API
     path: sections/section-020/module-01/course-01-how-cilium-serves-the-gateway-api.md
   - type: reading
-    title: "HTTPRoute Matches, Weights And Status"
+    title: HTTPRoute Matches, Weights And Status
     path: sections/section-020/module-01/course-02-httproute-matches-weights-and-status.md
   - type: reading
-    title: "Route Requests With An HTTPRoute - Task"
+    title: Route Requests With An HTTPRoute - Task
     path: sections/section-020/module-01/labs/lab-01/question.md
   - type: lab
-    title: "Route Requests With An HTTPRoute"
+    title: Route Requests With An HTTPRoute
     path: sections/section-020/module-01/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - "The HTTPRoute scout-route is Accepted and its references are resolved"
-    - "The route attaches to starfleet-gateway and has a path rule and a header rule"
-    - "A request for / is answered by scout v1"
+    - The HTTPRoute scout-route is Accepted and its references are resolved
+    - The route attaches to starfleet-gateway and has a path rule and a header rule
+    - A request for / is answered by scout v1
     tags:
     - ckne
     - advanced-traffic-management
@@ -173,34 +243,66 @@ modules:
     - gateway-api
     - lb-ipam
     resources:
-    - name: "Cilium Gateway API"
+    - name: Cilium Gateway API
       url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
   - type: reading
-    title: "Summary"
-    path: sections/section-020/module-01/course-03-summary.md
+    title: TLS On A Gateway Listener
+    path: sections/section-020/module-01/course-03-tls-on-a-gateway-listener.md
   - type: reading
-    title: "Addresses For Services: LB IPAM And L2 Announcements"
+    title: Header, Redirect And Rewrite Filters
+    path: sections/section-020/module-01/course-04-header-redirect-and-rewrite-filters.md
+  - type: reading
+    title: Serve HTTPS And Redirect HTTP On A Gateway - Task
+    path: sections/section-020/module-01/labs/lab-02/question.md
+  - type: lab
+    title: Serve HTTPS And Redirect HTTP On A Gateway
+    path: sections/section-020/module-01/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: gateway-api-and-lb-ipam
+    task_kind: build
+    learning_goals:
+    - Add an HTTPS listener with TLS terminate and a certificate Secret
+    - Redirect HTTP requests to HTTPS with a RequestRedirect filter
+    - Verify the redirect status and the HTTPS answer
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - gateway-api
+    - tls
+    - httproute
+    - requestredirect
+    resources:
+    - name: Cilium Gateway API
+      url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-01/course-05-summary.md
+  - type: reading
+    title: 'Addresses For Services: LB IPAM And L2 Announcements'
     path: sections/section-020/module-02/course.md
   - type: reading
-    title: "Load Balancer IP Pools"
+    title: Load Balancer IP Pools
     path: sections/section-020/module-02/course-01-load-balancer-ip-pools.md
   - type: reading
-    title: "Layer 2 Announcements"
+    title: Layer 2 Announcements
     path: sections/section-020/module-02/course-02-layer-2-announcements.md
   - type: reading
-    title: "Give A Service An Address And Announce It - Task"
+    title: Give A Service An Address And Announce It - Task
     path: sections/section-020/module-02/labs/lab-01/question.md
   - type: lab
-    title: "Give A Service An Address And Announce It"
+    title: Give A Service An Address And Announce It
     path: sections/section-020/module-02/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - "The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220 and selects pool=starfleet"
-    - "The Service bridge has an address inside the range"
-    - "The announcement policy announces load balancer addresses of Services with pool=starfleet"
+    - The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220 and
+      selects pool=starfleet
+    - The Service bridge has an address inside the range
+    - The announcement policy announces load balancer addresses of Services with pool=starfleet
     tags:
     - ckne
     - advanced-traffic-management
@@ -208,27 +310,144 @@ modules:
     - gateway-api
     - lb-ipam
     resources:
-    - name: "Cilium LB IPAM"
+    - name: Cilium LB IPAM
       url: https://docs.cilium.io/en/stable/network/lb-ipam/
-    - name: "Cilium L2 announcements"
+    - name: Cilium L2 announcements
       url: https://docs.cilium.io/en/stable/network/l2-announcements/
   - type: reading
-    title: "Summary"
-    path: sections/section-020/module-02/course-03-summary.md
+    title: Selecting Services And Sharing Addresses
+    path: sections/section-020/module-02/course-03-selecting-services-and-sharing-addresses.md
   - type: reading
-    title: "Publish A Gateway On A Local Address - Task"
+    title: Diagnosing Pools And Announcements
+    path: sections/section-020/module-02/course-04-diagnosing-pools-and-announcements.md
+  - type: reading
+    title: Select Services And Share An Address - Task
+    path: sections/section-020/module-02/labs/lab-02/question.md
+  - type: lab
+    title: Select Services And Share An Address
+    path: sections/section-020/module-02/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: gateway-api-and-lb-ipam
+    task_kind: build
+    learning_goals:
+    - Select Services for a pool with a serviceSelector
+    - Share one address between Services with a sharing key
+    - Verify that both Services show the same address
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - lb-ipam
+    - loadbalancer
+    - sharing-key
+    - service
+    resources:
+    - name: Cilium LB IPAM
+      url: https://docs.cilium.io/en/stable/network/lb-ipam/
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-02/course-05-summary.md
+  - type: reading
+    title: BGP Routing With The Cilium BGP Control Plane
+    path: sections/section-020/module-03/course.md
+  - type: reading
+    title: BGP And Service Addresses
+    path: sections/section-020/module-03/course-01-bgp-and-service-addresses.md
+  - type: reading
+    title: Cluster And Peer Configuration
+    path: sections/section-020/module-03/course-02-cluster-and-peer-configuration.md
+  - type: reading
+    title: Advertising Services And Pod Networks
+    path: sections/section-020/module-03/course-03-advertising-services-and-pod-networks.md
+  - type: reading
+    title: Verifying Sessions And Routes
+    path: sections/section-020/module-03/course-04-verifying-sessions-and-routes.md
+  - type: reading
+    title: Peer A Cluster With A BGP Router And Advertise A Service - Task
+    path: sections/section-020/module-03/labs/lab-01/question.md
+  - type: lab
+    title: Peer A Cluster With A BGP Router And Advertise A Service
+    path: sections/section-020/module-03/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: gateway-api-and-lb-ipam
+    task_kind: build
+    learning_goals:
+    - Write a peer configuration and a cluster configuration for a BGP session
+    - Advertise LoadBalancer addresses with a CiliumBGPAdvertisement
+    - Verify the session and the learned route on the router
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - bgp
+    - bgp-control-plane
+    - frr
+    - loadbalancer
+    resources:
+    - name: Cilium BGP Control Plane
+      url: https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-03/course-05-summary.md
+  - type: reading
+    title: Ingress With Cilium And The Move To Gateway API
+    path: sections/section-020/module-04/course.md
+  - type: reading
+    title: How Cilium Serves An Ingress
+    path: sections/section-020/module-04/course-01-how-cilium-serves-an-ingress.md
+  - type: reading
+    title: Host And Path Rules
+    path: sections/section-020/module-04/course-02-host-and-path-rules.md
+  - type: reading
+    title: Route Requests With An Ingress - Task
+    path: sections/section-020/module-04/labs/lab-01/question.md
+  - type: lab
+    title: Route Requests With An Ingress
+    path: sections/section-020/module-04/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: gateway-api-and-lb-ipam
+    task_kind: build
+    learning_goals:
+    - Create an Ingress of the class cilium with host and path rules
+    - Set a default backend
+    - Verify each rule with requests
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - ingress
+    - ingressclass
+    - host-rules
+    - path-rules
+    resources:
+    - name: Cilium Ingress
+      url: https://docs.cilium.io/en/stable/network/servicemesh/ingress/
+  - type: reading
+    title: TLS And Load Balancer Annotations
+    path: sections/section-020/module-04/course-03-tls-and-load-balancer-annotations.md
+  - type: reading
+    title: Moving From Ingress To Gateway API
+    path: sections/section-020/module-04/course-04-moving-from-ingress-to-gateway-api.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-04/course-05-summary.md
+  - type: reading
+    title: Publish A Gateway On A Local Address - Task
     path: sections/section-020/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Publish A Gateway On A Local Address"
+    title: Publish A Gateway On A Local Address
     path: sections/section-020/capstone/labs/lab-01
     difficulty: advanced
     estimated_duration: 60m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - "The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220"
-    - "The Gateway has an address inside the range"
-    - "The policy announces load balancer addresses on ^eth[0-9]+"
+    - The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220
+    - The Gateway has an address inside the range
+    - The policy announces load balancer addresses on ^eth[0-9]+
     tags:
     - ckne
     - advanced-traffic-management
@@ -236,227 +455,398 @@ modules:
     - gateway-api
     - lb-ipam
     resources:
-    - name: "Cilium Gateway API"
+    - name: Cilium Gateway API
       url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
-    - name: "Cilium LB IPAM"
+    - name: Cilium LB IPAM
       url: https://docs.cilium.io/en/stable/network/lb-ipam/
-    - name: "Cilium L2 announcements"
+    - name: Cilium L2 announcements
       url: https://docs.cilium.io/en/stable/network/l2-announcements/
   - type: quiz
-    title: "Knowledge Check: Implementing Routing to Expose Networks"
+    title: 'Knowledge Check: Implementing Routing to Expose Networks'
     path: sections/section-020/quiz.yaml
     pass_score: 70
 - id: module-030
-  title: "Configuring Egress Gateways for Cluster Exit Traffic"
-  description: "Gives selected Pods a stable source address for traffic that leaves the cluster with the Cilium egress gateway."
+  title: Configuring Egress Gateways for Cluster Exit Traffic
+  description: Gives selected Pods a stable source address for traffic that leaves
+    the cluster with the Cilium egress gateway.
   status: alpha
   content:
   - type: reading
-    title: "Configuring Egress Gateways for Cluster Exit Traffic"
+    title: Configuring Egress Gateways for Cluster Exit Traffic
     path: sections/section-030/README.md
   - type: reading
-    title: "A Stable Source Address With An Egress Gateway"
+    title: A Stable Source Address With An Egress Gateway
     path: sections/section-030/module-01/course.md
   - type: reading
-    title: "Why The Source Address Matters"
+    title: Why The Source Address Matters
     path: sections/section-030/module-01/course-01-why-the-source-address-matters.md
   - type: reading
-    title: "The Egress Gateway Policy"
+    title: The Egress Gateway Policy
     path: sections/section-030/module-01/course-02-the-egress-gateway-policy.md
   - type: reading
-    title: "Send A Pod Through The Egress Gateway - Task"
+    title: Send A Pod Through The Egress Gateway - Task
     path: sections/section-030/module-01/labs/lab-01/question.md
   - type: lab
-    title: "Send A Pod Through The Egress Gateway"
+    title: Send A Pod Through The Egress Gateway
     path: sections/section-030/module-01/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: egress-gateway
     task_kind: build
     learning_goals:
-    - "The policy selects the Pods with app=shuttle in the namespace starfleet"
-    - "The policy sends 198.51.100.0/24 through the gateway"
-    - "The gateway selects egress-node=true and uses the interface eth0"
+    - The policy selects the Pods with app=shuttle in the namespace starfleet
+    - The policy sends 198.51.100.0/24 through the gateway
+    - The gateway selects egress-node=true and uses the interface eth0
     tags:
     - ckne
     - advanced-traffic-management
     - cilium
     - egress-gateway
     resources:
-    - name: "Cilium egress gateway"
+    - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
   - type: reading
-    title: "Summary"
-    path: sections/section-030/module-01/course-03-summary.md
+    title: Excluded Destinations And Overlapping Policies
+    path: sections/section-030/module-01/course-03-excluded-destinations-and-overlapping-policies.md
   - type: reading
-    title: "Selecting Pods, Destinations And Gateways, And What Can Fail"
+    title: Network Policy Alongside The Egress Policy
+    path: sections/section-030/module-01/course-04-network-policy-alongside-the-egress-policy.md
+  - type: reading
+    title: Combine A Wide Egress Policy With A Specific One - Task
+    path: sections/section-030/module-01/labs/lab-02/question.md
+  - type: lab
+    title: Combine A Wide Egress Policy With A Specific One
+    path: sections/section-030/module-01/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: egress-gateway
+    task_kind: build
+    learning_goals:
+    - Write a wide policy that excludes internal networks
+    - Write a specific policy for a second Pod
+    - Verify both entries in the egress table
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - egress-gateway
+    - ciliumegressgatewaypolicy
+    - excludedcidrs
+    - ebpf
+    resources:
+    - name: Cilium egress gateway
+      url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-01/course-05-summary.md
+  - type: reading
+    title: Selecting Pods, Destinations And Gateways, And What Can Fail
     path: sections/section-030/module-02/course.md
   - type: reading
-    title: "Choosing Pods, Destinations And Gateways"
+    title: Choosing Pods, Destinations And Gateways
     path: sections/section-030/module-02/course-01-choosing-pods-destinations-and-gateways.md
   - type: reading
-    title: "Verifying, Limits And Failure Modes"
+    title: Verifying, Limits And Failure Modes
     path: sections/section-030/module-02/course-02-verifying-limits-and-failure-modes.md
   - type: reading
-    title: "Narrow An Egress Policy - Task"
+    title: Narrow An Egress Policy - Task
     path: sections/section-030/module-02/labs/lab-01/question.md
   - type: lab
-    title: "Narrow An Egress Policy"
+    title: Narrow An Egress Policy
     path: sections/section-030/module-02/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: egress-gateway
     task_kind: build
     learning_goals:
-    - "The policy selects egress=required in the namespace starfleet"
-    - "The destination is only 198.51.100.0/24"
-    - "The range 198.51.100.0/28 is excluded"
+    - The policy selects egress=required in the namespace starfleet
+    - The destination is only 198.51.100.0/24
+    - The range 198.51.100.0/28 is excluded
     tags:
     - ckne
     - advanced-traffic-management
     - cilium
     - egress-gateway
     resources:
-    - name: "Cilium egress gateway"
+    - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
   - type: reading
-    title: "Summary"
-    path: sections/section-030/module-02/course-03-summary.md
+    title: Gateway Node Changes Over Time
+    path: sections/section-030/module-02/course-03-gateway-node-changes-over-time.md
   - type: reading
-    title: "Build An Egress Path For One Team - Task"
+    title: Observing The Source Address On An External Server
+    path: sections/section-030/module-02/course-04-observing-the-source-address-on-an-external-server.md
+  - type: reading
+    title: Move The Gateway Node By Changing Labels - Task
+    path: sections/section-030/module-02/labs/lab-02/question.md
+  - type: lab
+    title: Move The Gateway Node By Changing Labels
+    path: sections/section-030/module-02/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: egress-gateway
+    task_kind: migration
+    learning_goals:
+    - Move the gateway role to another node with node labels only
+    - Keep the policy unchanged
+    - Verify the new gateway address in the egress table
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - egress-gateway
+    - node-labels
+    - gateway-node
+    - ebpf
+    resources:
+    - name: Cilium egress gateway
+      url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-02/course-05-summary.md
+  - type: reading
+    title: Build An Egress Path For One Team - Task
     path: sections/section-030/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Build An Egress Path For One Team"
+    title: Build An Egress Path For One Team
     path: sections/section-030/capstone/labs/lab-01
     difficulty: advanced
     estimated_duration: 60m
     topic: egress-gateway
     task_kind: build
     learning_goals:
-    - "Only the node ...-worker carries egress-node=true"
-    - "The policy selects app=shuttle in the namespace starfleet only"
-    - "The destination is 198.51.100.0/24 and 198.51.100.0/28 is excluded"
+    - Only the node ...-worker carries egress-node=true
+    - The policy selects app=shuttle in the namespace starfleet only
+    - The destination is 198.51.100.0/24 and 198.51.100.0/28 is excluded
     tags:
     - ckne
     - advanced-traffic-management
     - cilium
     - egress-gateway
     resources:
-    - name: "Cilium egress gateway"
+    - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
   - type: quiz
-    title: "Knowledge Check: Configuring Egress Gateways for Cluster Exit Traffic"
+    title: 'Knowledge Check: Configuring Egress Gateways for Cluster Exit Traffic'
     path: sections/section-030/quiz.yaml
     pass_score: 70
 - id: module-040
-  title: "Implementing Cross Cluster Service Discovery and Load Balancing"
-  description: "Connects clusters with Cilium Cluster Mesh and shares Services between them with global Services, affinity and shared settings."
+  title: Implementing Cross Cluster Service Discovery and Load Balancing
+  description: Connects clusters with Cilium Cluster Mesh and shares Services between
+    them with global Services, affinity, shared settings, cluster policy and the multi-cluster
+    Services API.
   status: alpha
   content:
   - type: reading
-    title: "Implementing Cross Cluster Service Discovery and Load Balancing"
+    title: Implementing Cross Cluster Service Discovery and Load Balancing
     path: sections/section-040/README.md
   - type: reading
-    title: "Connecting Clusters And Discovering Global Services"
+    title: Connecting Clusters And Discovering Global Services
     path: sections/section-040/module-01/course.md
   - type: reading
-    title: "How Cluster Mesh Connects Clusters"
+    title: How Cluster Mesh Connects Clusters
     path: sections/section-040/module-01/course-01-how-cluster-mesh-connects-clusters.md
   - type: reading
-    title: "Global Services"
+    title: Global Services
     path: sections/section-040/module-01/course-02-global-services.md
   - type: reading
-    title: "Make A Service Global In Two Clusters - Task"
+    title: Make A Service Global In Two Clusters - Task
     path: sections/section-040/module-01/labs/lab-01/question.md
   - type: lab
-    title: "Make A Service Global In Two Clusters"
+    title: Make A Service Global In Two Clusters
     path: sections/section-040/module-01/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - "The Service probe in west has the annotation service.cilium.io/global=true"
-    - "The Service probe in east has the annotation service.cilium.io/global=true"
-    - "Requests for probe from west are answered by both clusters"
+    - The Service probe in west has the annotation service.cilium.io/global=true
+    - The Service probe in east has the annotation service.cilium.io/global=true
+    - Requests for probe from west are answered by both clusters
     tags:
     - ckne
     - advanced-traffic-management
     - cilium
     - cluster-mesh
     resources:
-    - name: "Cilium Cluster Mesh"
+    - name: Cilium Cluster Mesh
       url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
-    - name: "Cilium global services"
+    - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
   - type: reading
-    title: "Summary"
-    path: sections/section-040/module-01/course-03-summary.md
+    title: Network Policy Across Clusters
+    path: sections/section-040/module-01/course-03-network-policy-across-clusters.md
   - type: reading
-    title: "Failover, Affinity And Shared Services"
+    title: Names And Namespaces Across Clusters
+    path: sections/section-040/module-01/course-04-names-and-namespaces-across-clusters.md
+  - type: reading
+    title: Allow Only One Cluster With A Network Policy - Task
+    path: sections/section-040/module-01/labs/lab-02/question.md
+  - type: lab
+    title: Allow Only One Cluster With A Network Policy
+    path: sections/section-040/module-01/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: cluster-mesh
+    task_kind: build
+    learning_goals:
+    - Allow only one cluster with the cluster label in a network policy
+    - Apply the policy in both clusters
+    - Verify the allowed and the denied client
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - cluster-mesh
+    - networkpolicy
+    - global-services
+    - cluster-label
+    resources:
+    - name: Cilium Cluster Mesh
+      url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
+  - type: reading
+    title: Summary
+    path: sections/section-040/module-01/course-05-summary.md
+  - type: reading
+    title: Failover, Affinity And Shared Services
     path: sections/section-040/module-02/course.md
   - type: reading
-    title: "Affinity And Failover"
+    title: Affinity And Failover
     path: sections/section-040/module-02/course-01-affinity-and-failover.md
   - type: reading
-    title: "Shared Services And Remote State"
+    title: Shared Services And Remote State
     path: sections/section-040/module-02/course-02-shared-services-and-remote-state.md
   - type: reading
-    title: "Prefer Local Backends And Stop Offering One Service - Task"
+    title: Prefer Local Backends And Stop Offering One Service - Task
     path: sections/section-040/module-02/labs/lab-01/question.md
   - type: lab
-    title: "Prefer Local Backends And Stop Offering One Service"
+    title: Prefer Local Backends And Stop Offering One Service
     path: sections/section-040/module-02/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - "The Service scout in west has affinity local"
-    - "The Service bridge in west has shared false"
-    - "All Services are still global in both clusters"
+    - The Service scout in west has affinity local
+    - The Service bridge in west has shared false
+    - All Services are still global in both clusters
     tags:
     - ckne
     - advanced-traffic-management
     - cilium
     - cluster-mesh
     resources:
-    - name: "Cilium Cluster Mesh"
+    - name: Cilium Cluster Mesh
       url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
-    - name: "Cilium global services"
+    - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
   - type: reading
-    title: "Summary"
-    path: sections/section-040/module-02/course-03-summary.md
+    title: How Requests Spread Across Clusters
+    path: sections/section-040/module-02/course-03-how-requests-spread-across-clusters.md
   - type: reading
-    title: "Design The Traffic Between Two Clusters - Task"
+    title: Checking The Health Of The Mesh
+    path: sections/section-040/module-02/course-04-checking-the-health-of-the-mesh.md
+  - type: reading
+    title: Find Why Global Services Do Not Merge - Task
+    path: sections/section-040/module-02/labs/lab-02/question.md
+  - type: lab
+    title: Find Why Global Services Do Not Merge
+    path: sections/section-040/module-02/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: cluster-mesh
+    task_kind: troubleshooting
+    learning_goals:
+    - Find Services that do not merge across clusters
+    - Fix a missing and a misspelled annotation
+    - Verify the merged backends
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - cluster-mesh
+    - global-services
+    - annotations
+    - troubleshooting
+    resources:
+    - name: Cilium global services
+      url: https://docs.cilium.io/en/stable/network/clustermesh/services/
+  - type: reading
+    title: Summary
+    path: sections/section-040/module-02/course-05-summary.md
+  - type: reading
+    title: Multi-Cluster Services API
+    path: sections/section-040/module-03/course.md
+  - type: reading
+    title: ServiceExport And ServiceImport
+    path: sections/section-040/module-03/course-01-serviceexport-and-serviceimport.md
+  - type: reading
+    title: Exporting A Service
+    path: sections/section-040/module-03/course-02-exporting-a-service.md
+  - type: reading
+    title: Calling The Cluster Set Name
+    path: sections/section-040/module-03/course-03-calling-the-cluster-set-name.md
+  - type: reading
+    title: Export A Service With The MCS-API - Task
+    path: sections/section-040/module-03/labs/lab-01/question.md
+  - type: lab
+    title: Export A Service With The MCS-API
+    path: sections/section-040/module-03/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 30m
+    topic: cluster-mesh
+    task_kind: build
+    learning_goals:
+    - Export a Service from two clusters with ServiceExport
+    - Read the ServiceImport and the clusterset name
+    - Verify that the local name stays local
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - cluster-mesh
+    - mcs-api
+    - serviceexport
+    - serviceimport
+    resources:
+    - name: Cilium multi-cluster Services API
+      url: https://docs.cilium.io/en/stable/network/clustermesh/mcsapi/
+  - type: reading
+    title: Conflicts, Removal And Choosing An Approach
+    path: sections/section-040/module-03/course-04-conflicts-removal-and-choosing-an-approach.md
+  - type: reading
+    title: Summary
+    path: sections/section-040/module-03/course-05-summary.md
+  - type: reading
+    title: Design The Traffic Between Two Clusters - Task
     path: sections/section-040/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Design The Traffic Between Two Clusters"
+    title: Design The Traffic Between Two Clusters
     path: sections/section-040/capstone/labs/lab-01
     difficulty: advanced
     estimated_duration: 60m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - "probe, scout and bridge are global in both clusters"
-    - "scout in west has affinity local"
-    - "bridge in west has shared false"
+    - probe, scout and bridge are global in both clusters
+    - scout in west has affinity local
+    - bridge in west has shared false
     tags:
     - ckne
     - advanced-traffic-management
     - cilium
     - cluster-mesh
     resources:
-    - name: "Cilium Cluster Mesh"
+    - name: Cilium Cluster Mesh
       url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
-    - name: "Cilium global services"
+    - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
   - type: quiz
-    title: "Knowledge Check: Implementing Cross Cluster Service Discovery and Load Balancing"
+    title: 'Knowledge Check: Implementing Cross Cluster Service Discovery and Load
+      Balancing'
     path: sections/section-040/quiz.yaml
     pass_score: 70
   - type: quiz
-    title: "Final Knowledge Check: Advanced Traffic Management"
+    title: 'Final Knowledge Check: Advanced Traffic Management'
     path: sections/final-domain-quiz.yaml
     pass_score: 70

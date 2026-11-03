@@ -9,7 +9,7 @@ When a Pod talks to a system outside the cluster, the packets leave with the add
 
 Keep one sentence in mind: **a policy picks the Pods and the destinations, and a gateway node sends the traffic out with its own address.** You will turn the feature on, label a gateway node, write a policy and read the table in which the datapath records the decision.
 
-The module has two parts. The first part explains why the source address matters, what the node does without a gateway, and what the feature needs. The second part explains the `CiliumEgressGatewayPolicy` object, how the datapath uses it, and how to check it.
+The module has four parts. The first part explains why the source address matters, what the node does without a gateway, and what the feature needs. The second part explains the `CiliumEgressGatewayPolicy` object, how the datapath uses it, and how to check it. The third part removes networks from a policy with `excludedCIDRs` and explains how overlapping policies are resolved. The fourth part combines the policy with network policy.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Write a `CiliumEgressGatewayPolicy` with a pod selector, destination CIDRs and a gateway node selector.
 - Choose between `interface` and `egressIP` for the gateway.
 - Verify the policy with `cilium-dbg bpf egress list`.
+- Exclude networks with `excludedCIDRs` and predict which policy wins when several match one Pod.
+- Combine a network policy with an egress gateway policy so that the destination is both allowed and sent from a fixed address.
 
 ## Before you start
 

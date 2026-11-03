@@ -22,6 +22,12 @@ This section explains how Services work across clusters. It covers what Cilium C
 - Stop a cluster from offering its backends with shared false.
 - Explain the cache of remote state.
 
+**Multi-Cluster Services API**
+
+- Export a Service with a ServiceExport and read the ServiceImport.
+- Call the clusterset.local name.
+- Explain conflicts and removal of exports.
+
 ## Labs and quiz
 
 The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.

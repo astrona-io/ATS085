@@ -9,7 +9,7 @@ A cluster must accept traffic from outside and decide which workload receives ea
 
 Keep one sentence in mind: **the Gateway declares a listener, the HTTPRoute declares the rules, and Cilium turns both into configuration for its Envoy proxy on each node.** You will create a route, read the status that Cilium writes back, and send requests that match different rules.
 
-The module has two parts. The first part follows a request from the client to the backend and shows which Cilium component does each step. The second part writes the `HTTPRoute` rules that match on path and header, splits traffic by weight, and shows how to read the route status when a rule does not work.
+The module has four parts. The first part follows a request from the client to the backend and shows which Cilium component does each step. The second part writes the `HTTPRoute` rules that match on path and header, splits traffic by weight, and shows how to read the route status when a rule does not work. The third part adds an HTTPS listener with a certificate Secret. The fourth part changes requests with header, redirect, rewrite and mirror filters.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Describe the path of a request through the eBPF datapath, the Envoy proxy and the backend pod.
 - Write an `HTTPRoute` that matches on path prefix, on a header and on weight.
 - Read the `Accepted` and `ResolvedRefs` conditions of a route and the address of a gateway.
+- Add an HTTPS listener with `tls.mode: Terminate` and a certificate Secret, and attach a route to it with `sectionName`.
+- Use the filters `RequestHeaderModifier`, `URLRewrite`, `RequestRedirect` and `RequestMirror`.
 
 ## Before you start
 

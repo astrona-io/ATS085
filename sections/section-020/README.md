@@ -21,6 +21,18 @@ This section explains how a cluster without a cloud provider serves traffic from
 - Write a CiliumLoadBalancerIPPool and read the allocation condition.
 - Write a CiliumL2AnnouncementPolicy and verify the lease.
 
+**BGP Advertisement Of Service Addresses**
+
+- Explain autonomous systems and eBGP sessions.
+- Write the cluster, peer and advertisement objects of the Cilium BGP control plane.
+- Verify the session and the learned route on a router.
+
+**Cilium Ingress**
+
+- Create an Ingress of the class cilium and read the generated Service.
+- Write host and path rules, TLS and annotations.
+- Map an Ingress to the Gateway API.
+
 ## Labs and quiz
 
 The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.

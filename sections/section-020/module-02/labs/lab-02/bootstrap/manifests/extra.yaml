@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bridge-metrics
+  namespace: starfleet
+  labels:
+    pool: starfleet
+spec:
+  type: LoadBalancer
+  selector:
+    app: bridge
+  ports:
+  - port: 9090
+    targetPort: 5678

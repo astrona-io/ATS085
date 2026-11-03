@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Combine A Wide Egress Policy With A Specific One (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-030-01-02
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 2
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - curlimages/curl:8.22.0
+bootstrap:
+  init:
+  - name: start-state
+    description: "The gateway node is labelled and the Pods shuttle and decoy run on the other worker. No egress policy exists."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: wide-policy-excludes
+    description: "The policy shuttle-wide sends 0.0.0.0/0 through the gateway and excludes the Pod network"
+    type: file
+    source: validation/validate-wide-policy-excludes.sh
+    hint: "Set destinationCIDRs to 0.0.0.0/0 and add 10.244.0.0/16 to excludedCIDRs."
+  - name: specific-policy
+    description: "The policy decoy-partner selects app=decoy and the destination 198.51.100.0/24"
+    type: file
+    source: validation/validate-specific-policy.sh
+    hint: "Select app=decoy with the namespace label and set one destination CIDR."
+  - name: shuttle-uses-wide
+    description: "The egress table has the entry 0.0.0.0/0 for shuttle"
+    type: file
+    source: validation/validate-shuttle-uses-wide.sh
+    hint: "Check that the pod selector of the wide policy matches app=shuttle in starfleet."
+  - name: decoy-uses-specific
+    description: "The egress table has the entry 198.51.100.0/24 for decoy and no 0.0.0.0/0 entry"
+    type: file
+    source: validation/validate-decoy-uses-specific.sh
+    hint: "Check that the specific policy selects app=decoy."
+teardown:
+  keepCluster: false

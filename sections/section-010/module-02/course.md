@@ -9,7 +9,7 @@ A Kubernetes Service spreads requests over its pods without knowing what the pod
 
 Keep one sentence in mind: **the InferencePool names a group of model servers, and the endpoint picker chooses one server for each request based on its queue and cache.** You will route requests to a pool of three simulated servers, read the pool object, and see which part of the system makes the choice.
 
-The module has two parts. The first part explains why round-robin balancing is a poor fit for model servers and how the endpoint picker decides. The second part shows the `InferencePool` object and the `HTTPRoute` that sends traffic to it.
+The module has four parts. The first part explains why round-robin balancing is a poor fit for model servers and how the endpoint picker decides. The second part shows the `InferencePool` object and the `HTTPRoute` that sends traffic to it. The third part explains how the endpoint picker filters and scores pods. The fourth part adds request priority with the `InferenceObjective` and the failure mode of the picker.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Describe the order of events for one request, from the gateway to the chosen pod.
 - Read an `InferencePool` and say which pods it selects and which Service runs its endpoint picker.
 - Create an `HTTPRoute` whose backend is an `InferencePool`.
+- Explain which signals the endpoint picker reads, and how filters and weighted scorers choose a pod.
+- Create an `InferenceObjective` with a priority, attach it to a pool and explain which requests the picker sheds first.
 
 ## Before you start
 

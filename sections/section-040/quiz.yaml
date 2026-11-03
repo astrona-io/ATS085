@@ -286,3 +286,417 @@ questions:
         explanation: "Correct. A positive value limits how long stale remote backends are used."
     correct_option: d
     explanation: "Correct. A positive value limits how long stale remote backends are used."
+
+  - id: ats085-040-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the cluster label"
+    source_readings:
+      - sections/section-040/module-01/course-03-network-policy-across-clusters.md
+    prompt: "Which label carries the cluster name in a Cluster Mesh identity?"
+    options:
+      - id: a
+        text: "`io.cilium.k8s.policy.name`."
+        explanation: "This label names the policy."
+      - id: b
+        text: "`io.cilium.k8s.policy.cluster`."
+        explanation: "Correct. A policy matches on it to allow one cluster."
+      - id: c
+        text: "`topology.kubernetes.io/zone`."
+        explanation: "This label names a zone."
+      - id: d
+        text: "`kubernetes.io/cluster`."
+        explanation: "This is not the Cilium label."
+    correct_option: b
+    explanation: "Correct. A policy matches on it to allow one cluster."
+
+  - id: ats085-040-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Place the policy"
+    source_readings:
+      - sections/section-040/module-01/course-03-network-policy-across-clusters.md
+    prompt: "Backends of a global Service run in two clusters. Where must the policy be?"
+    options:
+      - id: a
+        text: "In one cluster only."
+        explanation: "The other cluster would not enforce it."
+      - id: b
+        text: "In the cluster of the client only."
+        explanation: "Ingress is enforced at the backend."
+      - id: c
+        text: "In every cluster that runs backends."
+        explanation: "Correct. Each cluster enforces only its own policies."
+      - id: d
+        text: "In the clustermesh-apiserver."
+        explanation: "The server does not enforce policy."
+    correct_option: c
+    explanation: "Correct. Each cluster enforces only its own policies."
+
+  - id: ats085-040-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Understand DNS"
+    source_readings:
+      - sections/section-040/module-01/course-04-names-and-namespaces-across-clusters.md
+    prompt: "What does CoreDNS of a cluster return for a global Service?"
+    options:
+      - id: a
+        text: "The address of a remote Pod."
+        explanation: "DNS stays local."
+      - id: b
+        text: "The address of the other cluster's DNS."
+        explanation: "DNS does not forward the answer."
+      - id: c
+        text: "No answer."
+        explanation: "DNS answers with the local Service."
+      - id: d
+        text: "The local ClusterIP of the Service."
+        explanation: "Correct. Cilium then replaces it with a backend from all clusters."
+    correct_option: d
+    explanation: "Correct. Cilium then replaces it with a backend from all clusters."
+
+  - id: ats085-040-q16
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Require the Service object"
+    source_readings:
+      - sections/section-040/module-01/course-04-names-and-namespaces-across-clusters.md
+    prompt: "A cluster has no Service `probe`, but remote clusters do. What happens when a client there calls `probe`?"
+    options:
+      - id: a
+        text: "The name fails to resolve."
+        explanation: "Correct. Every cluster needs the Service object with the same name and ports."
+      - id: b
+        text: "The remote backends answer."
+        explanation: "The name must exist locally first."
+      - id: c
+        text: "The mesh creates the Service."
+        explanation: "Cilium does not create it for the annotation."
+      - id: d
+        text: "The call uses the other cluster's DNS."
+        explanation: "DNS stays local."
+    correct_option: a
+    explanation: "Correct. Every cluster needs the Service object with the same name and ports."
+
+  - id: ats085-040-q17
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Predict the spread"
+    source_readings:
+      - sections/section-040/module-02/course-03-how-requests-spread-across-clusters.md
+    prompt: "A global Service has 3 backends in `west` and 1 in `east`, and no affinity. How do requests spread?"
+    options:
+      - id: a
+        text: "Half to each cluster."
+        explanation: "Clusters are not weighted equally."
+      - id: b
+        text: "About three to one, following the backend counts."
+        explanation: "Correct. The share of a cluster follows its backends."
+      - id: c
+        text: "All to `west`."
+        explanation: "`east` also receives requests."
+      - id: d
+        text: "All to `east`."
+        explanation: "`east` has fewer backends."
+    correct_option: b
+    explanation: "Correct. The share of a cluster follows its backends."
+
+  - id: ats085-040-q18
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Know the connection effect"
+    source_readings:
+      - sections/section-040/module-02/course-03-how-requests-spread-across-clusters.md
+    prompt: "Why does a long-lived connection not follow the new balance after a change of replicas?"
+    options:
+      - id: a
+        text: "The mesh needs a restart."
+        explanation: "No restart is needed."
+      - id: b
+        text: "The annotation is ignored."
+        explanation: "The annotation applies to new connections."
+      - id: c
+        text: "The datapath chooses a backend for each connection, and the connection keeps it."
+        explanation: "Correct. Only new connections use the new balance."
+      - id: d
+        text: "The server caches DNS."
+        explanation: "This is unrelated."
+    correct_option: c
+    explanation: "Correct. Only new connections use the new balance."
+
+  - id: ats085-040-q19
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Check the mesh"
+    source_readings:
+      - sections/section-040/module-02/course-04-checking-the-health-of-the-mesh.md
+    prompt: "Which command shows the connections between the clusters?"
+    options:
+      - id: a
+        text: "`cilium connectivity test` without options."
+        explanation: "This tests a single cluster."
+      - id: b
+        text: "`kubectl get nodes`."
+        explanation: "Nodes do not show mesh state."
+      - id: c
+        text: "`cilium hubble enable`."
+        explanation: "This enables Hubble."
+      - id: d
+        text: "`cilium clustermesh status`."
+        explanation: "Correct. It reports each connected cluster."
+    correct_option: d
+    explanation: "Correct. It reports each connected cluster."
+
+  - id: ats085-040-q20
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Map symptoms"
+    source_readings:
+      - sections/section-040/module-02/course-04-checking-the-health-of-the-mesh.md
+    prompt: "The mesh status is healthy, but a Service does not merge. What do you check?"
+    options:
+      - id: a
+        text: "The annotation on the Service in every cluster."
+        explanation: "Correct. A healthy connection does not prove that a Service is global."
+      - id: b
+        text: "The pod CIDR only."
+        explanation: "A bad CIDR breaks the connection."
+      - id: c
+        text: "The kernel version."
+        explanation: "This is unrelated."
+      - id: d
+        text: "The Helm chart repository."
+        explanation: "This is unrelated."
+    correct_option: a
+    explanation: "Correct. A healthy connection does not prove that a Service is global."
+
+  - id: ats085-040-q21
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the export object"
+    source_readings:
+      - sections/section-040/module-03/course-01-serviceexport-and-serviceimport.md
+    prompt: "Which object marks a Service for export in the multi-cluster Services API?"
+    options:
+      - id: a
+        text: "A `ServiceImport` in the same cluster."
+        explanation: "The controller creates imports."
+      - id: b
+        text: "A `ServiceExport` with the same name and namespace as the Service."
+        explanation: "Correct. It has no spec."
+      - id: c
+        text: "A `CiliumClusterwideNetworkPolicy`."
+        explanation: "This is a policy."
+      - id: d
+        text: "An annotation `service.cilium.io/global`."
+        explanation: "This is the Cilium annotation approach."
+    correct_option: b
+    explanation: "Correct. It has no spec."
+
+  - id: ats085-040-q22
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the import object"
+    source_readings:
+      - sections/section-040/module-03/course-01-serviceexport-and-serviceimport.md
+    prompt: "Who creates the `ServiceImport`?"
+    options:
+      - id: a
+        text: "The user, in each cluster."
+        explanation: "The user creates exports."
+      - id: b
+        text: "CoreDNS."
+        explanation: "DNS only resolves names."
+      - id: c
+        text: "A controller in the `clustermesh-apiserver`, in every cluster of the set."
+        explanation: "Correct. The controller watches the `ServiceExport` objects."
+      - id: d
+        text: "The pool."
+        explanation: "Pools hold addresses."
+    correct_option: c
+    explanation: "Correct. The controller watches the `ServiceExport` objects."
+
+  - id: ats085-040-q23
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Enable the feature"
+    source_readings:
+      - sections/section-040/module-03/course-01-serviceexport-and-serviceimport.md
+    prompt: "Which Helm value turns on the multi-cluster Services API in Cilium?"
+    options:
+      - id: a
+        text: "`clustermesh.useAPIServer=false`."
+        explanation: "This turns off the server."
+      - id: b
+        text: "`bgpControlPlane.enabled=true`."
+        explanation: "This enables BGP."
+      - id: c
+        text: "`mcs.enabled=true`."
+        explanation: "This is not the value."
+      - id: d
+        text: "`clustermesh.mcsapi.enabled=true`."
+        explanation: "Correct. The controller then runs."
+    correct_option: d
+    explanation: "Correct. The controller then runs."
+
+  - id: ats085-040-q24
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read the import"
+    source_readings:
+      - sections/section-040/module-03/course-02-exporting-a-service.md
+    prompt: "What is the type of the `ServiceImport` for `probe`?"
+    options:
+      - id: a
+        text: "`ClusterSetIP`."
+        explanation: "Correct. The imported Service has a virtual address of its own."
+      - id: b
+        text: "`Headless`."
+        explanation: "The example Service is not headless."
+      - id: c
+        text: "`LoadBalancer`."
+        explanation: "This is a Service type."
+      - id: d
+        text: "`ExternalName`."
+        explanation: "This is a Service type."
+    correct_option: a
+    explanation: "Correct. The imported Service has a virtual address of its own."
+
+  - id: ats085-040-q25
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Spot the derived Service"
+    source_readings:
+      - sections/section-040/module-03/course-02-exporting-a-service.md
+    prompt: "Cilium creates a Service whose name starts with `derived-`. What should you do with it?"
+    options:
+      - id: a
+        text: "Delete it to save addresses."
+        explanation: "The controller recreates it."
+      - id: b
+        text: "Leave it. The controller recreates it."
+        explanation: "Correct. It gives the imported Service its virtual address."
+      - id: c
+        text: "Edit its selector."
+        explanation: "Edits are overwritten."
+      - id: d
+        text: "Export it."
+        explanation: "It is created by the import."
+    correct_option: b
+    explanation: "Correct. It gives the imported Service its virtual address."
+
+  - id: ats085-040-q26
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use the cluster set name"
+    source_readings:
+      - sections/section-040/module-03/course-03-calling-the-cluster-set-name.md
+    prompt: "Which name reaches the backends of `probe` in `starfleet` in all exporting clusters?"
+    options:
+      - id: a
+        text: "`probe.starfleet.svc.cluster.local`."
+        explanation: "This resolves to the local Service."
+      - id: b
+        text: "`probe.clusterset`."
+        explanation: "This is not a valid name."
+      - id: c
+        text: "`probe.starfleet.svc.clusterset.local`."
+        explanation: "Correct. The name ends in the zone `clusterset.local`."
+      - id: d
+        text: "`starfleet.probe.local`."
+        explanation: "The order is wrong."
+    correct_option: c
+    explanation: "Correct. The name ends in the zone `clusterset.local`."
+
+  - id: ats085-040-q27
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Know the local name"
+    source_readings:
+      - sections/section-040/module-03/course-03-calling-the-cluster-set-name.md
+    prompt: "What does `probe.starfleet.svc.cluster.local` return after the export?"
+    options:
+      - id: a
+        text: "Backends of all clusters."
+        explanation: "That is the cluster set name."
+      - id: b
+        text: "An error."
+        explanation: "The local Service still exists."
+      - id: c
+        text: "The derived Service."
+        explanation: "The derived Service has its own name."
+      - id: d
+        text: "The local Service, with local backends only."
+        explanation: "Correct. The local name stays local."
+    correct_option: d
+    explanation: "Correct. The local name stays local."
+
+  - id: ats085-040-q28
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Configure DNS"
+    source_readings:
+      - sections/section-040/module-03/course-03-calling-the-cluster-set-name.md
+    prompt: "The `clusterset.local` name does not resolve. What is a likely cause?"
+    options:
+      - id: a
+        text: "CoreDNS has no rule that forwards the zone `clusterset.local`."
+        explanation: "Correct. `clustermesh.mcsapi.corednsAutoConfigure.enabled=true` adds the rule."
+      - id: b
+        text: "The Service has no selector."
+        explanation: "This does not affect the zone."
+      - id: c
+        text: "The pool is empty."
+        explanation: "Pools do not affect names."
+      - id: d
+        text: "The node has no label."
+        explanation: "Labels do not affect DNS."
+    correct_option: a
+    explanation: "Correct. `clustermesh.mcsapi.corednsAutoConfigure.enabled=true` adds the rule."
+
+  - id: ats085-040-q29
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Spot a conflict"
+    source_readings:
+      - sections/section-040/module-03/course-04-conflicts-removal-and-choosing-an-approach.md
+    prompt: "The exporting clusters use different ports for the same Service. What happens?"
+    options:
+      - id: a
+        text: "The mesh uses the larger port."
+        explanation: "There is no such rule."
+      - id: b
+        text: "An export reports a conflict condition."
+        explanation: "Correct. All exporting clusters must describe the Service in the same way."
+      - id: c
+        text: "The export is deleted."
+        explanation: "It stays, with a condition."
+      - id: d
+        text: "Requests fail in every case."
+        explanation: "The oldest export is kept."
+    correct_option: b
+    explanation: "Correct. All exporting clusters must describe the Service in the same way."
+
+  - id: ats085-040-q30
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Remove an export"
+    source_readings:
+      - sections/section-040/module-03/course-04-conflicts-removal-and-choosing-an-approach.md
+    prompt: "One of two clusters deletes its `ServiceExport`. What happens to the answers?"
+    options:
+      - id: a
+        text: "The import is removed in every cluster."
+        explanation: "Only the last delete removes it."
+      - id: b
+        text: "The Service in the deleting cluster is deleted."
+        explanation: "Only the export is deleted."
+      - id: c
+        text: "They come from the remaining cluster only."
+        explanation: "Correct. The import stays while one exporter remains."
+      - id: d
+        text: "Answers fail."
+        explanation: "The remaining exporter serves the name."
+    correct_option: c
+    explanation: "Correct. The import stays while one exporter remains."

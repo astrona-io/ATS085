@@ -9,7 +9,7 @@ A Service of type `LoadBalancer` asks the platform for an external address. In a
 
 Keep one sentence in mind: **a pool gives the address, and an announcement tells the local network which node owns it.** You will create a pool, watch a waiting Service receive an address, and create an announcement policy that elects a node for the address.
 
-The module has two parts. The first part explains pools, selectors, the status that reports success and the ways to request a specific address. The second part explains how a node answers address resolution requests for the address, how Cilium elects that node with a lease, and which settings the feature needs.
+The module has four parts. The first part explains pools, selectors, the status that reports success and the ways to request a specific address. The second part explains how a node answers address resolution requests for the address, how Cilium elects that node with a lease, and which settings the feature needs. The third part selects Services for a pool, requests fixed addresses and shares one address between Services. The fourth part diagnoses pools and announcements step by step.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Read the condition that says whether the address request was satisfied.
 - Explain how L2 announcements use Address Resolution Protocol (ARP) and leases.
 - Write a `CiliumL2AnnouncementPolicy` and verify the lease and the holder node.
+- Select Services for a pool with a `serviceSelector`, request a fixed address and share an address with `lbipam.cilium.io/sharing-key`.
+- Diagnose a pending Service, a missing lease and an unreachable address in the right order.
 
 ## Before you start
 

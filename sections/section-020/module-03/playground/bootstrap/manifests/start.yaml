@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bridge
+  namespace: starfleet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bridge
+  template:
+    metadata:
+      labels:
+        app: bridge
+    spec:
+      containers:
+      - name: bridge
+        image: hashicorp/http-echo:1.0
+        args:
+        - -text=bridge
+        ports:
+        - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bridge
+  namespace: starfleet
+  labels:
+    pool: starfleet
+spec:
+  type: LoadBalancer
+  selector:
+    app: bridge
+  ports:
+  - port: 80
+    targetPort: 5678
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shuttle
+  namespace: starfleet
+  labels:
+    app: shuttle
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]
+---
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: starfleet-pool
+spec:
+  blocks:
+  - start: 192.168.250.200
+    stop: 192.168.250.220
+  serviceSelector:
+    matchLabels:
+      pool: starfleet

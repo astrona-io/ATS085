@@ -9,7 +9,7 @@ A large language model (LLM) is a program that generates text from a text prompt
 
 Keep one sentence in mind: **an LLM request carries its routing key, the model name, inside the JSON body, so the gateway must parse the body before it can choose a backend.** You will send requests to simulated model servers through an Envoy Gateway that runs Envoy AI Gateway, read the objects that define the routes, and see what happens for a model that no rule matches.
 
-The module has two parts. The first part explains how LLM traffic differs from ordinary HTTP traffic and which components of the stack handle it. The second part explains the `AIGatewayRoute`, the `AIServiceBackend` and the `Backend`, and the timeout and buffer settings that long LLM responses need.
+The module has four parts. The first part explains how LLM traffic differs from ordinary HTTP traffic and which components of the stack handle it. The second part explains the `AIGatewayRoute`, the `AIServiceBackend` and the `Backend`, and the timeout and buffer settings that long LLM responses need. The third part counts tokens with `llmRequestCosts` and turns the counts into a rate limit. The fourth part adds provider credentials with a `BackendSecurityPolicy`, and backend weights, priorities and model name overrides.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Read an `AIGatewayRoute` and say which backend receives a request for a given model name.
 - Add a model to the gateway with an `AIServiceBackend`, a `Backend` and a route rule.
 - Explain what happens to a request whose model name matches no rule.
+- Turn the token counts of a response into named metadata with `llmRequestCosts` and limit usage by tokens instead of requests.
+- Attach a provider key to a backend with a `BackendSecurityPolicy` and define weights, priority fallback and `modelNameOverride`.
 
 ## Before you start
 

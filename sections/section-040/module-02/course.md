@@ -9,7 +9,7 @@ A global Service spreads requests over the backends of every cluster. That is ra
 
 Keep one sentence in mind: **affinity decides which backends a client prefers, and `shared` decides whether a cluster offers its backends to the others.** You will set both and watch how the answers change.
 
-The module has two parts. The first part explains local and remote affinity and how failover works. The second part explains the `shared` annotation, the cache of remote state, and how to verify each setting.
+The module has four parts. The first part explains local and remote affinity and how failover works. The second part explains the `shared` annotation, the cache of remote state, and how to verify each setting. The third part shows how requests spread across clusters when no affinity is set. The fourth part checks the health of the mesh and reads symptoms back to causes.
 
 ## Learning objectives
 
@@ -20,6 +20,8 @@ After this module you can:
 - Use `service.cilium.io/shared: "false"` to stop a cluster from offering its backends.
 - Explain why remote state can stay in use after the remote cluster fails.
 - Verify each setting with requests and with `cilium-dbg service list --clustermesh-affinity`.
+- Predict how requests spread across clusters from the backend counts.
+- Check the mesh with `cilium clustermesh status`, `cilium-dbg status` and real requests, and map a symptom to its cause.
 
 ## Before you start
 
