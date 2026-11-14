@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne">
+    <img src="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne/domains/ATS085.svg" alt="ATS085: Advanced Traffic Management, part of the Certified Kubernetes Network Engineer course on Astrona" width="100%">
+  </a>
+</p>
+
 # ATS085 — CKNE: Advanced Traffic Management
 
 Certified Kubernetes Network Engineer (CKNE): Advanced Traffic Management, worth 20% of the published curriculum. This repository belongs to the [ATP017 training path](https://github.com/astrona-io/ATP017).
