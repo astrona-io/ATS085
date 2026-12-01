@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Implementing Routing to Expose Networks
----
 # Publish A Gateway On A Local Address: Solution
 
 Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.

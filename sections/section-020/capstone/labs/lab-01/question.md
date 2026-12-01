@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Implementing Routing to Expose Networks
----
 # Publish A Gateway On A Local Address
 
 Solve this question on: `terminal`

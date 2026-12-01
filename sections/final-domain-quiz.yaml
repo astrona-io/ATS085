@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the routing key of an LLM request"
     source_readings:
-      - sections/section-010/module-01/course-01-what-makes-llm-traffic-different.md
+      - sections/section-010/module-10/course-010-what-makes-llm-traffic-different.md
     prompt: "Which part of an OpenAI-style chat request names the model that must answer?"
     options:
       - id: a
@@ -38,7 +38,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain why round robin is a poor fit for models"
     source_readings:
-      - sections/section-010/module-02/course-01-why-inference-needs-its-own-balancing.md
+      - sections/section-010/module-20/course-010-why-inference-needs-its-own-balancing.md
     prompt: "Why is round-robin balancing a poor fit for model servers?"
     options:
       - id: a
@@ -60,7 +60,7 @@ questions:
     difficulty: advanced
     learning_objective: "Diagnose an unresolved pool reference"
     source_readings:
-      - sections/section-010/module-02/course-02-httproute-to-an-inferencepool.md
+      - sections/section-010/module-20/course-020-httproute-to-an-inferencepool.md
     prompt: "The pool exists, but the route condition `ResolvedRefs` is `False`. What do you check first?"
     options:
       - id: a
@@ -82,7 +82,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Describe what Cilium creates for a Gateway"
     source_readings:
-      - sections/section-020/module-01/course-01-how-cilium-serves-the-gateway-api.md
+      - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
     prompt: "What does Cilium create when you apply a `Gateway`?"
     options:
       - id: a
@@ -104,7 +104,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the object that holds addresses"
     source_readings:
-      - sections/section-020/module-02/course-01-load-balancer-ip-pools.md
+      - sections/section-020/module-20/course-010-load-balancer-ip-pools.md
     prompt: "Which object lists the address ranges that LB IPAM hands out?"
     options:
       - id: a
@@ -126,7 +126,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the role of the policy"
     source_readings:
-      - sections/section-020/module-02/course-02-layer-2-announcements.md
+      - sections/section-020/module-20/course-020-layer-2-announcements.md
     prompt: "A pool works and the Service has an address, but a machine on the network cannot reach it. What is missing?"
     options:
       - id: a
@@ -148,7 +148,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Predict a missing gateway node"
     source_readings:
-      - sections/section-030/module-01/course-01-why-the-source-address-matters.md
+      - sections/section-030/module-10/course-010-why-the-source-address-matters.md
     prompt: "A policy selects a Pod, but no node matches the gateway node selector. What happens to the traffic of the Pod to the destination range?"
     options:
       - id: a
@@ -170,7 +170,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read the egress column"
     source_readings:
-      - sections/section-030/module-01/course-02-the-egress-gateway-policy.md
+      - sections/section-030/module-10/course-020-the-egress-gateway-policy.md
     prompt: "In `cilium-dbg bpf egress list`, where is the Egress IP different from `0.0.0.0`?"
     options:
       - id: a
@@ -192,7 +192,7 @@ questions:
     difficulty: advanced
     learning_objective: "Diagnose a silent miss"
     source_readings:
-      - sections/section-030/module-02/course-02-verifying-limits-and-failure-modes.md
+      - sections/section-030/module-20/course-020-verifying-limits-and-failure-modes.md
     prompt: "A firewall refuses a Pod that should use the gateway. The egress table has no line for the Pod. What is the likely cause?"
     options:
       - id: a
@@ -214,7 +214,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the Cluster Mesh requirements"
     source_readings:
-      - sections/section-040/module-01/course-01-how-cluster-mesh-connects-clusters.md
+      - sections/section-040/module-10/course-010-how-cluster-mesh-connects-clusters.md
     prompt: "Which set of conditions must clusters in a Cilium Cluster Mesh meet?"
     options:
       - id: a
@@ -236,7 +236,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State the merge rule"
     source_readings:
-      - sections/section-040/module-01/course-02-global-services.md
+      - sections/section-040/module-10/course-020-global-services.md
     prompt: "Which attributes must match for two Services to merge into one global Service?"
     options:
       - id: a
@@ -258,7 +258,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain shared false"
     source_readings:
-      - sections/section-040/module-02/course-02-shared-services-and-remote-state.md
+      - sections/section-040/module-20/course-020-shared-services-and-remote-state.md
     prompt: "In `west`, a global Service has `service.cilium.io/shared: \"false\"`. What is the effect?"
     options:
       - id: a
@@ -281,7 +281,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the token budget field"
     source_readings:
-      - sections/section-010/module-01/course-03-counting-tokens-and-limiting-usage.md
+      - sections/section-010/module-10/course-030-counting-tokens-and-limiting-usage.md
     prompt: "Which field of an `AIGatewayRoute` turns token counts into metadata for a rate limit?"
     options:
       - id: a
@@ -304,7 +304,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Shed by priority"
     source_readings:
-      - sections/section-010/module-02/course-04-request-priority-with-inferenceobjective.md
+      - sections/section-010/module-20/course-040-request-priority-with-inferenceobjective.md
     prompt: "A full inference pool gets requests of two classes. Which does the picker shed first?"
     options:
       - id: a
@@ -327,7 +327,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Pick the TLS mode"
     source_readings:
-      - sections/section-020/module-01/course-03-tls-on-a-gateway-listener.md
+      - sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
     prompt: "Which listener setting ends TLS at the gateway?"
     options:
       - id: a
@@ -350,7 +350,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Share an address"
     source_readings:
-      - sections/section-020/module-02/course-03-selecting-services-and-sharing-addresses.md
+      - sections/section-020/module-20/course-030-selecting-services-and-sharing-addresses.md
     prompt: "Which annotation lets two Services with different ports use one address?"
     options:
       - id: a
@@ -373,7 +373,7 @@ questions:
     difficulty: beginner
     learning_objective: "Compare BGP and L2"
     source_readings:
-      - sections/section-020/module-03/course-01-bgp-and-service-addresses.md
+      - sections/section-020/module-30/course-010-bgp-and-service-addresses.md
     prompt: "What does the Cilium BGP control plane give that layer 2 announcements do not?"
     options:
       - id: a
@@ -396,7 +396,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read a BGP route"
     source_readings:
-      - sections/section-020/module-03/course-03-advertising-services-and-pod-networks.md
+      - sections/section-020/module-30/course-030-advertising-services-and-pod-networks.md
     prompt: "A Service has the address 192.168.250.200. Which route does the router learn after the advertisement?"
     options:
       - id: a
@@ -419,7 +419,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Pick the Ingress class"
     source_readings:
-      - sections/section-020/module-04/course-01-how-cilium-serves-an-ingress.md
+      - sections/section-020/module-40/course-010-how-cilium-serves-an-ingress.md
     prompt: "Which class name makes Cilium serve an Ingress?"
     options:
       - id: a
@@ -442,7 +442,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Exclude networks"
     source_readings:
-      - sections/section-030/module-01/course-03-excluded-destinations-and-overlapping-policies.md
+      - sections/section-030/module-10/course-030-excluded-destinations-and-overlapping-policies.md
     prompt: "A policy for `0.0.0.0/0` must exclude which networks?"
     options:
       - id: a
@@ -465,7 +465,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Move the gateway"
     source_readings:
-      - sections/section-030/module-02/course-03-gateway-node-changes-over-time.md
+      - sections/section-030/module-20/course-030-gateway-node-changes-over-time.md
     prompt: "How do you move the gateway role to another node?"
     options:
       - id: a
@@ -488,7 +488,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Use the cluster label"
     source_readings:
-      - sections/section-040/module-01/course-03-network-policy-across-clusters.md
+      - sections/section-040/module-10/course-030-network-policy-across-clusters.md
     prompt: "Which label lets a policy allow only the Pods of one cluster?"
     options:
       - id: a
@@ -511,7 +511,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the cluster set name"
     source_readings:
-      - sections/section-040/module-03/course-03-calling-the-cluster-set-name.md
+      - sections/section-040/module-30/course-030-calling-the-cluster-set-name.md
     prompt: "Which name reaches `probe` in `starfleet` in all exporting clusters?"
     options:
       - id: a
@@ -534,7 +534,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read a conflict"
     source_readings:
-      - sections/section-040/module-03/course-04-conflicts-removal-and-choosing-an-approach.md
+      - sections/section-040/module-30/course-040-conflicts-removal-and-choosing-an-approach.md
     prompt: "Two clusters export `probe` with different ports. What shows it?"
     options:
       - id: a

@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Configuring Egress Gateways for Cluster Exit Traffic
----
 # Build An Egress Path For One Team: Solution
 
 Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.

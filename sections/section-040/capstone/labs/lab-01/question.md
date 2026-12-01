@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Implementing Cross Cluster Service Discovery and Load Balancing
----
 # Design The Traffic Between Two Clusters
 
 Solve this question on: `terminal`

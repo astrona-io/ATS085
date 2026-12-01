@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Implementing Cross Cluster Service Discovery and Load Balancing
----
 # Design The Traffic Between Two Clusters: Solution
 
 Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.

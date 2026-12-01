@@ -1,0 +1,259 @@
+# Knowledge check for section 020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-020-03
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: BGP Routing With The Cilium BGP Control Plane
+placement:
+  position: after
+  reading: sections/section-020/module-30/course-100-summary.md
+questions:
+- id: ats085-020-q21
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Define an ASN
+  source_readings:
+  - sections/section-020/module-30/course-010-bgp-and-service-addresses.md
+  prompt: What is an autonomous system number (ASN) in BGP?
+  options:
+  - id: a
+    text: The address of a node.
+    explanation: A node has an IP address, not an ASN.
+  - id: b
+    text: A number that identifies a network under one routing policy.
+    explanation: Correct. Each side of a BGP session has an ASN.
+  - id: c
+    text: The name of a BGP session.
+    explanation: A session is named by its peers.
+  - id: d
+    text: A tag that marks one route.
+    explanation: That is a community.
+  correct_option: b
+  explanation: Correct. Each side of a BGP session has an ASN.
+- id: ats085-020-q22
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the session type
+  source_readings:
+  - sections/section-020/module-30/course-010-bgp-and-service-addresses.md
+  prompt: Cluster nodes use ASN 65001 and the router uses ASN 65000. What is this session called?
+  options:
+  - id: a
+    text: An iBGP session.
+    explanation: iBGP connects peers with the same ASN.
+  - id: b
+    text: A layer 2 session.
+    explanation: BGP runs over TCP.
+  - id: c
+    text: An eBGP session.
+    explanation: Correct. Peers in different autonomous systems form an eBGP session.
+  - id: d
+    text: A graceful session.
+    explanation: Graceful restart is a feature, not a session type.
+  correct_option: c
+  explanation: Correct. Peers in different autonomous systems form an eBGP session.
+- id: ats085-020-q23
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose BGP over L2
+  source_readings:
+  - sections/section-020/module-30/course-010-bgp-and-service-addresses.md
+  prompt: Why would a team choose BGP instead of layer 2 announcements?
+  options:
+  - id: a
+    text: BGP needs no router.
+    explanation: BGP needs a peer, usually a router.
+  - id: b
+    text: BGP works without kube-proxy replacement only.
+    explanation: This does not decide the choice.
+  - id: c
+    text: BGP gives pods fixed names.
+    explanation: BGP announces routes, not names.
+  - id: d
+    text: The routers are on a routed network, and traffic can reach several nodes.
+    explanation: Correct. Layer 2 announcements need one flat network and use one node for an address.
+  correct_option: d
+  explanation: Correct. Layer 2 announcements need one flat network and use one node for an address.
+- id: ats085-020-q24
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Enable the control plane
+  source_readings:
+  - sections/section-020/module-30/course-020-cluster-and-peer-configuration.md
+  prompt: Which Helm value starts the BGP control plane in the Cilium agent?
+  options:
+  - id: a
+    text: '`bgpControlPlane.enabled=true`.'
+    explanation: Correct. The control plane is off by default.
+  - id: b
+    text: '`bgp.enabled=true`.'
+    explanation: This is not the value in Cilium 1.20.
+  - id: c
+    text: '`l2announcements.enabled=true`.'
+    explanation: This enables layer 2 announcements.
+  - id: d
+    text: '`gatewayAPI.enabled=true`.'
+    explanation: This enables the Gateway API.
+  correct_option: a
+  explanation: Correct. The control plane is off by default.
+- id: ats085-020-q25
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the cluster object
+  source_readings:
+  - sections/section-020/module-30/course-020-cluster-and-peer-configuration.md
+  prompt: Which object selects the nodes that speak BGP and lists the instances with their local ASN and peers?
+  options:
+  - id: a
+    text: '`CiliumBGPPeerConfig`.'
+    explanation: This object holds timers, graceful restart and address families.
+  - id: b
+    text: '`CiliumBGPClusterConfig`.'
+    explanation: Correct. The operator creates a `CiliumBGPNodeConfig` for each selected node.
+  - id: c
+    text: '`CiliumBGPAdvertisement`.'
+    explanation: This object says what is announced.
+  - id: d
+    text: '`CiliumLoadBalancerIPPool`.'
+    explanation: This object holds addresses for Services.
+  correct_option: b
+  explanation: Correct. The operator creates a `CiliumBGPNodeConfig` for each selected node.
+- id: ats085-020-q26
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the peer settings
+  source_readings:
+  - sections/section-020/module-30/course-020-cluster-and-peer-configuration.md
+  prompt: What does a `CiliumBGPPeerConfig` hold?
+  options:
+  - id: a
+    text: The node selector and the local ASN.
+    explanation: These are in the cluster configuration.
+  - id: b
+    text: The list of announced prefixes.
+    explanation: Advertisements hold what is announced.
+  - id: c
+    text: Timers, graceful restart and the address families with the advertisement selector.
+    explanation: Correct. The cluster configuration refers to it with `peerConfigRef`.
+  - id: d
+    text: The pool blocks.
+    explanation: Pools are separate objects.
+  correct_option: c
+  explanation: Correct. The cluster configuration refers to it with `peerConfigRef`.
+- id: ats085-020-q27
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Connect peer and advertisement
+  source_readings:
+  - sections/section-020/module-30/course-030-advertising-services-and-pod-networks.md
+  prompt: How does the peer configuration find the `CiliumBGPAdvertisement` objects?
+  options:
+  - id: a
+    text: By the same name.
+    explanation: Names do not link them.
+  - id: b
+    text: By the namespace of the Service.
+    explanation: Both objects are cluster-wide.
+  - id: c
+    text: By the ASN of the router.
+    explanation: The ASN is not used for selection.
+  - id: d
+    text: Through the label selector in `families[].advertisements`.
+    explanation: Correct. The advertisement must carry the label that the selector names.
+  correct_option: d
+  explanation: Correct. The advertisement must carry the label that the selector names.
+- id: ats085-020-q28
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Announce Service addresses
+  source_readings:
+  - sections/section-020/module-30/course-030-advertising-services-and-pod-networks.md
+  prompt: Which advertisement settings announce the load balancer addresses of Services?
+  options:
+  - id: a
+    text: '`advertisementType: Service` with `addresses` set to `LoadBalancerIP` and a selector.'
+    explanation: Correct. Without a selector, nothing is announced.
+  - id: b
+    text: '`advertisementType: PodCIDR`.'
+    explanation: This announces the Pod networks.
+  - id: c
+    text: '`advertisementType: Service` without a selector.'
+    explanation: This announces nothing.
+  - id: d
+    text: '`advertisementType: Node` with a pool.'
+    explanation: This is not a valid way to announce Services.
+  correct_option: a
+  explanation: Correct. Without a selector, nothing is announced.
+- id: ats085-020-q29
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the learned route
+  source_readings:
+  - sections/section-020/module-30/course-030-advertising-services-and-pod-networks.md
+  prompt: The Service address is 192.168.250.200. Which route does the router learn?
+  options:
+  - id: a
+    text: 192.168.250.0/24 with the pool as next hop.
+    explanation: Cilium announces the address, not the pool.
+  - id: b
+    text: 192.168.250.200/32 with the node as next hop.
+    explanation: Correct. The agent announces a host route for the address.
+  - id: c
+    text: 10.244.0.0/16 with the control plane as next hop.
+    explanation: This is a Pod network.
+  - id: d
+    text: No route. Only the node address is learned.
+    explanation: The Service route is learned.
+  correct_option: b
+  explanation: Correct. The agent announces a host route for the address.
+- id: ats085-020-q30
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain graceful restart
+  source_readings:
+  - sections/section-020/module-30/course-040-verifying-sessions-and-routes.md
+  prompt: What does graceful restart do when the Cilium agent restarts?
+  options:
+  - id: a
+    text: It restarts the router.
+    explanation: The router is not restarted.
+  - id: b
+    text: It closes the session for good.
+    explanation: The session returns after the restart.
+  - id: c
+    text: The router keeps the learned routes for the restart time, so traffic continues.
+    explanation: Correct. Without it, the router removes the routes when the session drops.
+  - id: d
+    text: It copies routes to the Pod network.
+    explanation: This is not what graceful restart does.
+  correct_option: c
+  explanation: Correct. Without it, the router removes the routes when the session drops.
+- id: ats085-020-q31
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Diagnose a session in Active
+  source_readings:
+  - sections/section-020/module-30/course-040-verifying-sessions-and-routes.md
+  prompt: A BGP session stays in `Active`. What does this suggest?
+  options:
+  - id: a
+    text: The advertisement has no selector.
+    explanation: That gives an established session without prefixes.
+  - id: b
+    text: The router policy hides the routes.
+    explanation: That also gives an established session.
+  - id: c
+    text: The pool is full.
+    explanation: A full pool does not affect the session.
+  - id: d
+    text: The router cannot open the connection, so check the addresses and the network.
+    explanation: Correct. The state means the TCP connection did not succeed.
+  correct_option: d
+  explanation: Correct. The state means the TCP connection did not succeed.

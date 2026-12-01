@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Configuring Egress Gateways for Cluster Exit Traffic
----
 # Build An Egress Path For One Team
 
 Solve this question on: `terminal`

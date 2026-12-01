@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Optimizing LLM Traffic
----
 # Serve Two Models And A Pool Through One Gateway: Solution
 
 Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.

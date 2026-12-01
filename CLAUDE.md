@@ -123,7 +123,9 @@ Strict guidelines:
   `## Your mission` section or lab commands, because the platform shows the
   lab right after it.
 - **Renew the playground before hands-on work.** Every reading part that
-  runs commands has `<!-- astrona:playground:renew -->` exactly once, on its
+  runs commands has `
+
+` exactly once, on its
   own line, right before the first hands-on step (the first "Save this as"
   or the first command block), so the playground timer is reset before the
   learner needs the playground. Not on landing pages (they carry
@@ -146,14 +148,14 @@ Strict guidelines:
   - `README.md`, `# Introduction`: what the introduction covers and its three
     pages, named in prose (no links), ending with the topic the course starts
     with.
-  - `course-01-welcome.md`, `# Welcome To The Course`: who the course is for,
+  - `course-010-welcome.md`, `# Welcome To The Course`: who the course is for,
     the exam domain and what the reader can do at the end, the words the
     course uses, the example app, how the course is laid out and how to read
     a page.
-  - `course-02-get-your-machine-ready.md`, `# Get Your Machine Ready`: the
+  - `course-020-get-your-machine-ready.md`, `# Get Your Machine Ready`: the
     tools to install, the `astrona` commands used every day, and what to do
     when a start goes wrong.
-  - `course-03-how-this-course-is-made.md`, `# How This Course Is Made`: how
+  - `course-030-how-this-course-is-made.md`, `# How This Course Is Made`: how
     content is written and checked, the maintainers, how to report a mistake,
     and the license.
   The Introduction teaches no product content and has no playground, labs or

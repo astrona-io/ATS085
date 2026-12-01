@@ -1,0 +1,259 @@
+# Knowledge check for section 020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-020-01
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: Gateway API Routing With Cilium
+placement:
+  position: after
+  reading: sections/section-020/module-10/course-100-summary.md
+questions:
+- id: ats085-020-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the prerequisites for the Cilium Gateway API
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: Which two settings does the Cilium Gateway API need?
+  options:
+  - id: a
+    text: '`l2announcements.enabled=true` and `egressGateway.enabled=true`.'
+    explanation: These are other features.
+  - id: b
+    text: '`kubeProxyReplacement=true` and `gatewayAPI.enabled=true`.'
+    explanation: Correct. Cilium handles the traffic in its datapath, and the Gateway API is switched on.
+  - id: c
+    text: '`hubble.enabled=true` and `ipam.mode=cluster-pool`.'
+    explanation: These do not enable the Gateway API.
+  - id: d
+    text: '`bgp.enabled=true` and `ingressController.enabled=true`.'
+    explanation: These are not the requirements.
+  correct_option: b
+  explanation: Correct. Cilium handles the traffic in its datapath, and the Gateway API is switched on.
+- id: ats085-020-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find the class name
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: What is the `gatewayClassName` that Cilium provides?
+  options:
+  - id: a
+    text: '`envoy`.'
+    explanation: That is not the Cilium class name.
+  - id: b
+    text: '`istio`.'
+    explanation: That belongs to another project.
+  - id: c
+    text: '`default`.'
+    explanation: There is no class with that name.
+  - id: d
+    text: '`cilium`.'
+    explanation: Correct. The class is created when the Gateway API is enabled.
+  correct_option: d
+  explanation: Correct. The class is created when the Gateway API is enabled.
+- id: ats085-020-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe what Cilium creates for a Gateway
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: What does Cilium create when you apply a `Gateway`?
+  options:
+  - id: a
+    text: A Service of type `LoadBalancer` and an Envoy configuration for the listeners.
+    explanation: Correct. The Service carries the address and the configuration tells the proxy what to do.
+  - id: b
+    text: A new node for each Gateway.
+    explanation: No node is created.
+  - id: c
+    text: A `Deployment` of the proxy in the namespace of the Gateway.
+    explanation: Cilium uses the Envoy it already runs on each node.
+  - id: d
+    text: A DNS zone for the host names.
+    explanation: No DNS zone is created.
+  correct_option: a
+  explanation: Correct. The Service carries the address and the configuration tells the proxy what to do.
+- id: ats085-020-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain a pending Gateway
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: A Gateway has no address, and the Service of the Gateway shows `<pending>`. What is the most likely cause?
+  options:
+  - id: a
+    text: The `HTTPRoute` is missing.
+    explanation: A route is not needed for an address.
+  - id: b
+    text: The Deployments have too few replicas.
+    explanation: Replicas of the backends do not give the Gateway its address.
+  - id: c
+    text: No load balancer IP pool matches the Service.
+    explanation: Correct. LB IPAM needs a pool that serves the Service.
+  - id: d
+    text: The Gateway uses port 80.
+    explanation: The port does not matter.
+  correct_option: c
+  explanation: Correct. LB IPAM needs a pool that serves the Service.
+- id: ats085-020-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Predict a weighted split
+  source_readings:
+  - sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
+  prompt: A rule has two backends with weights 90 and 10. What share of requests goes to the second one?
+  options:
+  - id: a
+    text: 90 percent.
+    explanation: That is the weight of the first backend.
+  - id: b
+    text: 10 percent of the total weight of 100.
+    explanation: Correct. The share is the weight divided by the sum.
+  - id: c
+    text: 50 percent.
+    explanation: Weights decide the split.
+  - id: d
+    text: None of the requests until the first fails.
+    explanation: Weights are used all the time.
+  correct_option: b
+  explanation: Correct. The share is the weight divided by the sum.
+- id: ats085-020-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose a match type
+  source_readings:
+  - sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
+  prompt: Which path match type sends `/v2/items` and `/v2` to the same backend?
+  options:
+  - id: a
+    text: '`PathPrefix` with the value `/v2`.'
+    explanation: Correct. It matches on path segments, so both paths match.
+  - id: b
+    text: '`Exact` with the value `/v2`.'
+    explanation: An exact match accepts only `/v2`.
+  - id: c
+    text: '`RegularExpression` with the value `/v2`.'
+    explanation: This is implementation specific and does not describe the intent.
+  - id: d
+    text: A `Host` match.
+    explanation: A host match does not look at the path.
+  correct_option: a
+  explanation: Correct. It matches on path segments, so both paths match.
+- id: ats085-020-q07
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Read route status
+  source_readings:
+  - sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
+  prompt: Which condition tells you that the route found every Service it names?
+  options:
+  - id: a
+    text: '`Accepted`.'
+    explanation: It says that a Gateway accepted the route.
+  - id: b
+    text: '`Programmed`.'
+    explanation: It belongs to the Gateway.
+  - id: c
+    text: '`Ready`.'
+    explanation: It is not a route condition.
+  - id: d
+    text: '`ResolvedRefs`.'
+    explanation: Correct. It is `True` when the backend references resolve.
+  correct_option: d
+  explanation: Correct. It is `True` when the backend references resolve.
+- id: ats085-020-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Configure TLS on a listener
+  source_readings:
+  - sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
+  prompt: Which settings end TLS at a Gateway listener?
+  options:
+  - id: a
+    text: '`protocol: TCP` and `tls.mode: Passthrough`.'
+    explanation: Passthrough forwards the encrypted bytes without opening them.
+  - id: b
+    text: '`protocol: HTTPS`, `tls.mode: Terminate` and a `certificateRefs` entry for a Secret.'
+    explanation: Correct. The gateway holds the certificate and sends plain HTTP to the backend.
+  - id: c
+    text: '`protocol: HTTP` and an annotation.'
+    explanation: An HTTP listener has no TLS settings.
+  - id: d
+    text: Only a `ReferenceGrant`.
+    explanation: A grant allows a reference across namespaces and does not configure TLS.
+  correct_option: b
+  explanation: Correct. The gateway holds the certificate and sends plain HTTP to the backend.
+- id: ats085-020-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Select a listener from a route
+  source_readings:
+  - sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
+  prompt: A Gateway has an HTTP listener and an HTTPS listener. Which field of the route's `parentRefs` entry attaches the route to the HTTPS listener only?
+  options:
+  - id: a
+    text: '`namespace`.'
+    explanation: This field names the namespace of the Gateway.
+  - id: b
+    text: '`kind`.'
+    explanation: This field names the kind of the parent.
+  - id: c
+    text: '`sectionName`.'
+    explanation: Correct. The section name is the name of the listener.
+  - id: d
+    text: '`port` of the backend.'
+    explanation: The backend port does not select a listener.
+  correct_option: c
+  explanation: Correct. The section name is the name of the listener.
+- id: ats085-020-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Pick the redirect filter
+  source_readings:
+  - sections/section-020/module-10/course-040-header-redirect-and-rewrite-filters.md
+  prompt: Which filter answers a request with a `301` status and needs no backend?
+  options:
+  - id: a
+    text: '`URLRewrite`.'
+    explanation: This filter changes the path or host before the backend.
+  - id: b
+    text: '`RequestMirror`.'
+    explanation: This filter copies the request to a second backend.
+  - id: c
+    text: '`RequestHeaderModifier`.'
+    explanation: This filter sets, adds or removes headers.
+  - id: d
+    text: '`RequestRedirect`.'
+    explanation: Correct. The gateway answers with the status and a `Location` header.
+  correct_option: d
+  explanation: Correct. The gateway answers with the status and a `Location` header.
+- id: ats085-020-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Tell rewrite from redirect
+  source_readings:
+  - sections/section-020/module-10/course-040-header-redirect-and-rewrite-filters.md
+  prompt: What does `URLRewrite` change?
+  options:
+  - id: a
+    text: The path or host of the request before it reaches the backend, without telling the client.
+    explanation: Correct. The client sees no change.
+  - id: b
+    text: The status code of the response.
+    explanation: A redirect sets a status code.
+  - id: c
+    text: The certificate of the listener.
+    explanation: Certificates belong to listeners.
+  - id: d
+    text: The weight of the backends.
+    explanation: Weights are set in `backendRefs`.
+  correct_option: a
+  explanation: Correct. The client sees no change.

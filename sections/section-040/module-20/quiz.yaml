@@ -1,0 +1,237 @@
+# Knowledge check for section 040. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-040-02
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: Failover, Affinity And Shared Services
+placement:
+  position: after
+  reading: sections/section-040/module-20/course-100-summary.md
+questions:
+- id: ats085-040-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain local affinity
+  source_readings:
+  - sections/section-040/module-20/course-010-affinity-and-failover.md
+  prompt: 'What does `service.cilium.io/affinity: local` do for the clients of that cluster?'
+  options:
+  - id: a
+    text: They use local backends first, and remote backends only when no local backend is available.
+    explanation: Correct. It is a preference with failover.
+  - id: b
+    text: They can never use remote backends.
+    explanation: Remote backends are used when the local ones fail.
+  - id: c
+    text: They use remote backends first.
+    explanation: That is the value `remote`.
+  - id: d
+    text: They use all backends equally.
+    explanation: That is the value `none`.
+  correct_option: a
+  explanation: Correct. It is a preference with failover.
+- id: ats085-040-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Predict failover
+  source_readings:
+  - sections/section-040/module-20/course-010-affinity-and-failover.md
+  prompt: With local affinity in `west`, you scale the local Deployment to zero. What happens to requests from `west`?
+  options:
+  - id: a
+    text: They fail until a local Pod returns.
+    explanation: Remote backends take over.
+  - id: b
+    text: They wait in a queue.
+    explanation: They are not queued.
+  - id: c
+    text: They are dropped by the mesh.
+    explanation: They are not dropped.
+  - id: d
+    text: They are answered by backends in `east`.
+    explanation: Correct. The datapath uses remote backends when no local backend exists.
+  correct_option: d
+  explanation: Correct. The datapath uses remote backends when no local backend exists.
+- id: ats085-040-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Find which clients are affected
+  source_readings:
+  - sections/section-040/module-20/course-010-affinity-and-failover.md
+  prompt: You set the affinity annotation on the Service in `west` only. Whose choice of backends changes?
+  options:
+  - id: a
+    text: The clients in both clusters.
+    explanation: '`east` keeps its own setting.'
+  - id: b
+    text: The clients in `east` only.
+    explanation: The clients of the cluster that has the annotation are affected.
+  - id: c
+    text: The clients in `west`.
+    explanation: Correct. Each cluster decides for its own clients.
+  - id: d
+    text: Nobody, until the Deployment restarts.
+    explanation: The change takes effect without a restart.
+  correct_option: c
+  explanation: Correct. Each cluster decides for its own clients.
+- id: ats085-040-q10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain shared false
+  source_readings:
+  - sections/section-040/module-20/course-020-shared-services-and-remote-state.md
+  prompt: 'In `west`, a global Service has `service.cilium.io/shared: "false"`. What is the effect?'
+  options:
+  - id: a
+    text: The Service becomes local to `west`.
+    explanation: It stays global.
+  - id: b
+    text: '`west` stops offering its backends to the other clusters, but its clients can still use remote backends.'
+    explanation: Correct. The effect is one-way.
+  - id: c
+    text: '`east` can no longer use its own backends.'
+    explanation: Its own backends are not affected.
+  - id: d
+    text: The Service is deleted in `east`.
+    explanation: No Service is deleted.
+  correct_option: b
+  explanation: Correct. The effect is one-way.
+- id: ats085-040-q11
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Choose the remote-consumer setting
+  source_readings:
+  - sections/section-040/module-20/course-020-shared-services-and-remote-state.md
+  prompt: A cluster should use a service that runs elsewhere, offer none of its own backends, and keep a local copy as a fallback. Which annotations fit?
+  options:
+  - id: a
+    text: '`global: "true"`, `shared: "false"` and `affinity: remote`.'
+    explanation: Correct. It offers nothing, prefers remote backends and falls back to local ones.
+  - id: b
+    text: '`global: "false"` and `affinity: local`.'
+    explanation: The Service would not be global.
+  - id: c
+    text: '`shared: "true"` and `affinity: none`.'
+    explanation: That offers backends and has no preference.
+  - id: d
+    text: '`affinity: remote` alone.'
+    explanation: Without the global annotation the Service is local.
+  correct_option: a
+  explanation: Correct. It offers nothing, prefers remote backends and falls back to local ones.
+- id: ats085-040-q12
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain the cache time
+  source_readings:
+  - sections/section-040/module-20/course-020-shared-services-and-remote-state.md
+  prompt: What does the default `clustermesh.cacheTTL` of `0s` mean when the connection to a remote cluster breaks?
+  options:
+  - id: a
+    text: The agents drop all remote backends at once.
+    explanation: A value of zero does not drop them.
+  - id: b
+    text: The agents restart.
+    explanation: They do not restart.
+  - id: c
+    text: The Service is deleted.
+    explanation: The Service is not deleted.
+  - id: d
+    text: The agents keep the last known remote state without a time limit.
+    explanation: Correct. A positive value limits how long stale remote backends are used.
+  correct_option: d
+  explanation: Correct. A positive value limits how long stale remote backends are used.
+- id: ats085-040-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Predict the spread
+  source_readings:
+  - sections/section-040/module-20/course-030-how-requests-spread-across-clusters.md
+  prompt: A global Service has 3 backends in `west` and 1 in `east`, and no affinity. How do requests spread?
+  options:
+  - id: a
+    text: Half to each cluster.
+    explanation: Clusters are not weighted equally.
+  - id: b
+    text: About three to one, following the backend counts.
+    explanation: Correct. The share of a cluster follows its backends.
+  - id: c
+    text: All to `west`.
+    explanation: '`east` also receives requests.'
+  - id: d
+    text: All to `east`.
+    explanation: '`east` has fewer backends.'
+  correct_option: b
+  explanation: Correct. The share of a cluster follows its backends.
+- id: ats085-040-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Know the connection effect
+  source_readings:
+  - sections/section-040/module-20/course-030-how-requests-spread-across-clusters.md
+  prompt: Why does a long-lived connection not follow the new balance after a change of replicas?
+  options:
+  - id: a
+    text: The mesh needs a restart.
+    explanation: No restart is needed.
+  - id: b
+    text: The annotation is ignored.
+    explanation: The annotation applies to new connections.
+  - id: c
+    text: The datapath chooses a backend for each connection, and the connection keeps it.
+    explanation: Correct. Only new connections use the new balance.
+  - id: d
+    text: The server caches DNS.
+    explanation: This is unrelated.
+  correct_option: c
+  explanation: Correct. Only new connections use the new balance.
+- id: ats085-040-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Check the mesh
+  source_readings:
+  - sections/section-040/module-20/course-040-checking-the-health-of-the-mesh.md
+  prompt: Which command shows the connections between the clusters?
+  options:
+  - id: a
+    text: '`cilium connectivity test` without options.'
+    explanation: This tests a single cluster.
+  - id: b
+    text: '`kubectl get nodes`.'
+    explanation: Nodes do not show mesh state.
+  - id: c
+    text: '`cilium hubble enable`.'
+    explanation: This enables Hubble.
+  - id: d
+    text: '`cilium clustermesh status`.'
+    explanation: Correct. It reports each connected cluster.
+  correct_option: d
+  explanation: Correct. It reports each connected cluster.
+- id: ats085-040-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Map symptoms
+  source_readings:
+  - sections/section-040/module-20/course-040-checking-the-health-of-the-mesh.md
+  prompt: The mesh status is healthy, but a Service does not merge. What do you check?
+  options:
+  - id: a
+    text: The annotation on the Service in every cluster.
+    explanation: Correct. A healthy connection does not prove that a Service is global.
+  - id: b
+    text: The pod CIDR only.
+    explanation: A bad CIDR breaks the connection.
+  - id: c
+    text: The kernel version.
+    explanation: This is unrelated.
+  - id: d
+    text: The Helm chart repository.
+    explanation: This is unrelated.
+  correct_option: a
+  explanation: Correct. A healthy connection does not prove that a Service is global.

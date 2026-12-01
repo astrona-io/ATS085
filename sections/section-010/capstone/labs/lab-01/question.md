@@ -1,8 +1,3 @@
----
-draft: true
-exam_objectives:
-- Optimizing LLM Traffic
----
 # Serve Two Models And A Pool Through One Gateway
 
 Solve this question on: `terminal`
