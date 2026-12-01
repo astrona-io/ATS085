@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs Gateway API Inference Extension CRDs, Envoy AI Gateway and Envoy Gateway,
-# then creates the starting state. Versions: GAIE CRDs v1.6.2, AI Gateway v1.3.0, Envoy Gateway v1.10.0.
+# Installs Gateway API Inference Extension CRDs, Agent Router and Envoy Gateway,
+# then creates the starting state. Versions: GAIE CRDs v1.6.2, Agent Router v1.3.0, Envoy Gateway v1.10.0.
 # UNTESTED: static checks only.
 set -euo pipefail
 if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-playground-010-01" ]]; then

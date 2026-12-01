@@ -6,7 +6,12 @@ if [[ "$(kubectl config current-context)" != "$context" ]]; then
   printf 'Refusing to operate on another Kubernetes context\n' >&2
   exit 1
 fi
-EAST_CONTEXT="${ASTRONA_CLUSTER_EAST_CONTEXT:?ASTRONA_CLUSTER_EAST_CONTEXT is not set}"
+# The linked cluster "east" always has the context <this context>-east.
+EAST_CONTEXT="${ASTRONA_CLUSTER_EAST_CONTEXT:-${context}-east}"
+if [[ "$EAST_CONTEXT" != "${context}-east" ]]; then
+  printf 'Refusing to operate on another east context\n' >&2
+  exit 1
+fi
 if ! kubectl config get-contexts -o name | grep -qx "$EAST_CONTEXT"; then
   export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}:${ASTRONA_CLUSTER_EAST_KUBECONFIG:?ASTRONA_CLUSTER_EAST_KUBECONFIG is not set}"
 fi

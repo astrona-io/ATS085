@@ -17,7 +17,7 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two-node kind cluster with Envoy Gateway, Envoy AI Gateway and two simulated model servers. The route knows only the model starfleet-small."
+    description: "Two-node kind cluster with Envoy Gateway, Agent Router and two simulated model servers. The route knows only the model starfleet-small."
     type: file
     source: bootstrap/setup.sh
 teardown:

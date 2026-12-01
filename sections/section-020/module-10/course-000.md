@@ -22,7 +22,7 @@ After this module you can:
 
 You need to know what a Service is and what the types `ClusterIP`, `NodePort` and `LoadBalancer` mean. You also need to recognise a `Gateway` and an `HTTPRoute`.
 
-Your playground is a two-node kind cluster running Kubernetes 1.37. Cilium 1.20.5 is the network plugin, it replaces kube-proxy, and its Gateway API support is on.
+Your playground is a two-node kind cluster running Kubernetes 1.37. Cilium 1.21.0-pre.4 is the network plugin, it replaces kube-proxy, and its Gateway API support is on.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

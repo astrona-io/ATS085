@@ -18,6 +18,20 @@ runtime:
       podSubnet: 10.244.0.0/16
     preloadImages:
       - curlimages/curl:8.22.0
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: start-state

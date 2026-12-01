@@ -4,12 +4,11 @@ You solve this lab with one annotation on the Service `probe` in each cluster. K
 
 ## Step 1: look at the starting state
 
-Store both context names. The current context is `west`; the other name in the list is `east`:
+Store both context names. The current context `kind-astro-ats-085-lab-040-01-01` is `west`, and `kind-astro-ats-085-lab-040-01-01-east` is `east`:
 
 ```sh
-WEST=$(kubectl config current-context)
-kubectl config get-contexts -o name
-EAST=<the-other-context>
+WEST=kind-astro-ats-085-lab-040-01-01
+EAST=kind-astro-ats-085-lab-040-01-01-east
 NS=starfleet-085-040-01-01
 ```
 

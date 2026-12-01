@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes kube-proxy, installs Cilium 1.20.5 with L2 announcements and creates a LoadBalancer Service without an address.
+# Removes kube-proxy, installs Cilium 1.21.0-pre.4 with L2 announcements and creates a LoadBalancer Service without an address.
 # Checked by reading, not tested.
 set -euo pipefail
 context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-020-02-01}"
@@ -14,13 +14,15 @@ kubectl -n kube-system delete daemonset kube-proxy --ignore-not-found
 kubectl -n kube-system delete configmap kube-proxy --ignore-not-found
 chart_path="$(mktemp)"
 trap 'rm -f "$chart_path"' EXIT
-curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.5.tgz -o "$chart_path"
-echo "0c7592eb75179ecf46dd3ec22145916f0164c4401214ea15afb5b230b1d11a21  $chart_path" | shasum -a 256 -c -
+curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$chart_path"
+echo "c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2  $chart_path" | shasum -a 256 -c -
 # Without kube-proxy, Cilium reaches the API server through the control plane node by name.
 helm upgrade --install cilium "$chart_path" --namespace kube-system --values "$bootstrap_directory/values.yaml" \
   --set k8sServiceHost="$cluster-control-plane" --wait --timeout 300s
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s
+kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s
+kubectl -n kube-system rollout status deployment/hubble-ui --timeout=300s
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
 kubectl apply -f "$bootstrap_directory/manifests/"
 kubectl -n "$namespace" rollout status deployment/bridge --timeout=180s

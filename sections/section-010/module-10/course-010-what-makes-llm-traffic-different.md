@@ -45,10 +45,10 @@ Four components take part in the exercises of this module.
 
 - Envoy is the proxy that carries the traffic. It is an open-source proxy that listens on ports, matches routes and forwards requests.
 - Envoy Gateway is a controller that implements the Kubernetes Gateway API. It watches `Gateway` and `HTTPRoute` objects and configures Envoy. When you create a `Gateway`, it starts the Envoy Deployment and Service for it.
-- Envoy AI Gateway is a second controller that adds the AI-specific objects. It runs next to Envoy Gateway and extends the configuration that Envoy Gateway generates. It adds a filter to Envoy that parses the request body and sets the header `x-ai-eg-model`.
+- Agent Router (formerly Envoy AI Gateway) is a second controller that adds the AI-specific objects. It runs next to Envoy Gateway and extends the configuration that Envoy Gateway generates. It adds a filter to Envoy that parses the request body and sets the header `x-ai-eg-model`.
 - The model servers answer the requests. In the playground they are simulated servers that speak the OpenAI-compatible API.
 
-The filter works through the external processing (ext_proc) mechanism of Envoy. External processing means that Envoy sends the request headers and body to a separate gRPC service and applies the changes that the service returns. Envoy AI Gateway runs such a service. It reads the model name from the body and returns a header change, and Envoy then matches routes on the new header.
+The filter works through the external processing (ext_proc) mechanism of Envoy. External processing means that Envoy sends the request headers and body to a separate gRPC service and applies the changes that the service returns. Agent Router runs such a service. It reads the model name from the body and returns a header change, and Envoy then matches routes on the new header.
 
 ## Try it
 
@@ -62,7 +62,7 @@ kubectl -n envoy-ai-gateway-system get deployment
 kubectl -n starfleet get gateway,aigatewayroute,aiservicebackend
 ```
 
-The first command shows the Envoy Gateway controller. The second shows the AI Gateway controller. The third lists the objects of the exercise and their status.
+The first command shows the Envoy Gateway controller. The second shows the Agent Router controller. The third lists the objects of the exercise and their status.
 
 Next, find the Service that Envoy Gateway created for the gateway. Its name contains a generated suffix, so look it up by label and keep it in a shell variable.
 
@@ -87,7 +87,7 @@ A second reason is control. When the model name is a routing key, the operator c
 
 ## What to remember
 
-LLM traffic puts the routing key in the body, sends large bodies, answers with streams and takes a long time. Envoy carries the traffic, Envoy Gateway implements the Gateway API, and Envoy AI Gateway adds a filter that reads the model name from the body and sets a header. The open question is how the route objects express the match, and how the backends are declared. The next part answers it.
+LLM traffic puts the routing key in the body, sends large bodies, answers with streams and takes a long time. Envoy carries the traffic, Envoy Gateway implements the Gateway API, and Agent Router adds a filter that reads the model name from the body and sets a header. The open question is how the route objects express the match, and how the backends are declared. The next part answers it.
 
 ## Common pitfalls
 

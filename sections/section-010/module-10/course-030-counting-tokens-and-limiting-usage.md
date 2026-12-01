@@ -4,7 +4,7 @@ A request limit of 100 requests per minute means little for a model server. One 
 
 ## What a token is and where the count comes from
 
-A token is a piece of text that a model reads or writes, usually a word or part of a word. Model servers bill and measure work in tokens. An OpenAI-compatible server returns a `usage` object in each answer with three numbers: `prompt_tokens`, `completion_tokens` and `total_tokens`. Because the `AIServiceBackend` names the schema `OpenAI`, the AI Gateway filter in Envoy knows where to find these numbers in the response body.
+A token is a piece of text that a model reads or writes, usually a word or part of a word. Model servers bill and measure work in tokens. An OpenAI-compatible server returns a `usage` object in each answer with three numbers: `prompt_tokens`, `completion_tokens` and `total_tokens`. Because the `AIServiceBackend` names the schema `OpenAI`, the Agent Router filter in Envoy knows where to find these numbers in the response body.
 
 Send a request from the playground and read the `usage` object yourself.
 
@@ -66,7 +66,7 @@ The `metadataKey` is the name under which the number is stored. The name is free
 
 ## Limit usage by tokens
 
-Envoy Gateway applies rate limits with the `BackendTrafficPolicy` object. A rate limit rule has `clientSelectors`, which say whose requests count together, a `limit`, and a `cost`. With a normal request limit, every request costs one. With the AI Gateway, the rule takes its cost from the metadata that the route stored.
+Envoy Gateway applies rate limits with the `BackendTrafficPolicy` object. A rate limit rule has `clientSelectors`, which say whose requests count together, a `limit`, and a `cost`. With a normal request limit, every request costs one. With Agent Router, the rule takes its cost from the metadata that the route stored.
 
 Save this as `backendtrafficpolicy-token-limit.yaml`:
 
@@ -133,7 +133,7 @@ Read the conditions and the message. They show whether Envoy Gateway accepted th
 
 ## What to remember
 
-An OpenAI-compatible answer carries token counts, and the AI Gateway filter reads them because the backend names the schema. The `llmRequestCosts` field of the `AIGatewayRoute` turns the counts into metadata with names that you choose. A `BackendTrafficPolicy` rate limit reads that metadata as the response cost, so the limit is a budget of tokens for each client instead of a count of requests. The open question is how the gateway proves to each provider that it may call it, which is the next topic.
+An OpenAI-compatible answer carries token counts, and the Agent Router filter reads them because the backend names the schema. The `llmRequestCosts` field of the `AIGatewayRoute` turns the counts into metadata with names that you choose. A `BackendTrafficPolicy` rate limit reads that metadata as the response cost, so the limit is a budget of tokens for each client instead of a count of requests. The open question is how the gateway proves to each provider that it may call it, which is the next topic.
 
 ## Common pitfalls
 

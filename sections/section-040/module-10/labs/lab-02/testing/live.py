@@ -1,7 +1,7 @@
 # Shared helpers for this lab's live checks. check.py runs this file in its own
 # globals, so wants(), kubectl(), get() and command() are available here.
 # The lab has two clusters: west is the lab's own context (CONTEXT) and east is
-# the linked cluster that astrona names in ASTRONA_CLUSTER_EAST_CONTEXT.
+# the linked cluster with the fixed context <CONTEXT>-east.
 import json
 import os
 
@@ -10,8 +10,8 @@ NS = NAMESPACE
 
 def east_args():
     """kubectl arguments that reach the east cluster, with the kubeconfig astrona gives when needed."""
-    context = os.environ.get('ASTRONA_CLUSTER_EAST_CONTEXT')
-    assert context, 'ASTRONA_CLUSTER_EAST_CONTEXT is not set, so the east cluster cannot be checked'
+    context = os.environ.get('ASTRONA_CLUSTER_EAST_CONTEXT') or CONTEXT + '-east'
+    assert context == CONTEXT + '-east', f'Refusing to check the east context {context}; expected {CONTEXT}-east'
     if context in kubectl('config', 'get-contexts', '-o', 'name').split():
         return ['--context', context]
     kubeconfig = os.environ.get('ASTRONA_CLUSTER_EAST_KUBECONFIG')

@@ -12,7 +12,7 @@ You read how each piece works, try it in your own playground, and then prove it 
 
 ## What you will learn
 
-**LLM traffic.** Route requests to large language models by model name with Envoy AI Gateway, and balance them over model servers with the Gateway API Inference Extension.
+**LLM traffic.** Route requests to large language models by model name with Agent Router (formerly Envoy AI Gateway), and balance them over model servers with the Gateway API Inference Extension.
 
 - LLM Traffic And Model-Based Routing
 - Inference-Aware Load Balancing

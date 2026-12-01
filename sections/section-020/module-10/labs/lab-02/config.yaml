@@ -19,10 +19,24 @@ runtime:
     preloadImages:
     - hashicorp/http-echo:1.0
     - curlimages/curl:8.22.0
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: seed-lab
-    description: "Cilium 1.20.5 without kube-proxy. starfleet-pool serves only the starfleet namespace, so starfleet-gateway has an address and outpost-gateway has none."
+    description: "Cilium 1.21.0-pre.4 without kube-proxy. starfleet-pool serves only the starfleet namespace, so starfleet-gateway has an address and outpost-gateway has none."
     type: file
     source: bootstrap/setup.sh
 teardown:

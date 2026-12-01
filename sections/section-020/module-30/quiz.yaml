@@ -94,7 +94,7 @@ questions:
     explanation: Correct. The control plane is off by default.
   - id: b
     text: '`bgp.enabled=true`.'
-    explanation: This is not the value in Cilium 1.20.
+    explanation: This is not a Helm value of the Cilium chart.
   - id: c
     text: '`l2announcements.enabled=true`.'
     explanation: This enables layer 2 announcements.

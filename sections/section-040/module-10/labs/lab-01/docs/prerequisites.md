@@ -11,9 +11,9 @@ Use a host shell with this lab's private kubeconfig. A kubeconfig is the file th
 ```sh
 export KUBECONFIG="$(astrona kubeconfig ats-085-lab-040-01-01)"
 test "$(kubectl config current-context)" = "kind-astro-ats-085-lab-040-01-01" || exit 1
-kubectl config get-contexts -o name
+kubectl --context kind-astro-ats-085-lab-040-01-01-east get nodes
 ```
 
-The current context is the cluster `west`. The list also shows a second context: that is the cluster `east`. Keep this connection for the whole task. Every script of the lab refuses to run against another current context.
+The current context is the cluster `west`. The cluster `east` always has the context `kind-astro-ats-085-lab-040-01-01-east`; the last command lists its node. Keep this connection for the whole task. Every script of the lab refuses to run against another current context.
 
-Starting the lab takes several minutes. It creates two single-node kind clusters (Kubernetes 1.37), installs Cilium 1.20.5 in both with one shared certificate authority, turns on Cluster Mesh, connects the clusters and deploys the example workloads.
+Starting the lab takes several minutes. It creates two single-node kind clusters (Kubernetes 1.37), installs Cilium 1.21.0-pre.4 in both with one shared certificate authority, turns on Cluster Mesh, connects the clusters and deploys the example workloads.

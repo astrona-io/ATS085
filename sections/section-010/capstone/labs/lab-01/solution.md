@@ -32,7 +32,7 @@ spec:
 
 ## Step 3: add the rule for the large model (check `models-route`)
 
-The AI gateway copies the `model` field of the request body into the header `x-ai-eg-model`. Add a rule for `starfleet-large` and keep the rule for `starfleet-small`. Save this as `aigatewayroute-starfleet-models.yaml`:
+Agent Router copies the `model` field of the request body into the header `x-ai-eg-model`. Add a rule for `starfleet-large` and keep the rule for `starfleet-small`. Save this as `aigatewayroute-starfleet-models.yaml`:
 
 ```yaml
 apiVersion: aigateway.envoyproxy.io/v1beta1

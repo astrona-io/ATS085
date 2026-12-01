@@ -1,6 +1,6 @@
 # Export A Service With The MCS-API
 
-Clusters `west` (your current context) and `east` are connected with Cilium Cluster Mesh and the Multi-Cluster Services API turned on. Both run the Services `probe` and `bridge` in namespace `starfleet-085-040-03-01`, and nothing is exported yet.
+Clusters `west` (your current context, `kind-astro-ats-085-lab-040-03-01`) and `east` (context `kind-astro-ats-085-lab-040-03-01-east`) are connected with Cilium Cluster Mesh and the Multi-Cluster Services API turned on. Both run the Services `probe` and `bridge` in namespace `starfleet-085-040-03-01`, and nothing is exported yet.
 
 1. Export the Service `probe` from both clusters with a `ServiceExport`. Do not export `bridge`.
 2. Both clusters must have a `ServiceImport` named `probe`.

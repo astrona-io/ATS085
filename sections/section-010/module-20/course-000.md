@@ -22,7 +22,7 @@ After this module you can:
 
 You need the Gateway API basics: a Gateway receives traffic and an `HTTPRoute` attaches to it. A Pod is the smallest unit that runs containers, and a Service gives a set of pods one stable address.
 
-Your playground is a two-node kind cluster running Kubernetes 1.37 with Envoy Gateway 1.9.2, Envoy AI Gateway 1.2.0 and the Gateway API Inference Extension custom resource definitions (v1.6.2). Three simulated model servers form the pool, and a Deployment runs the endpoint picker.
+Your playground is a two-node kind cluster running Kubernetes 1.37 with Envoy Gateway 1.10.0, Agent Router 1.3.0 and the Gateway API Inference Extension custom resource definitions (v1.6.2). Three simulated model servers form the pool, and a Deployment runs the endpoint picker.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

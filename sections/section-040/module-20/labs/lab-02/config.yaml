@@ -27,6 +27,33 @@ runtime:
         disableDefaultCNI: true
         podSubnet: 10.242.0.0/16
         serviceSubnet: 10.102.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI of the cluster west, service map and flow list
+  - name: hubble-ui-east
+    cluster: east
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28082
+    targetPort: 80
+    scheme: http
+    description: Hubble UI of the cluster east, service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI (west)
+  type: browser
+  portForward: hubble-ui
+  path: /
+- name: hubble-ui-east
+  title: Hubble UI (east)
+  type: browser
+  portForward: hubble-ui-east
+  path: /
 bootstrap:
   init:
   - name: start-state

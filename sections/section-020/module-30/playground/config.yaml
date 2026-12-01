@@ -19,10 +19,24 @@ runtime:
       - curlimages/curl:8.22.0
       - registry.k8s.io/e2e-test-images/agnhost:2.66.1
       - quay.io/frrouting/frr:10.3.1
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: start-state
-    description: "Three-node kind cluster with Cilium 1.20.5 (BGP control plane on), a pool, the Service bridge and an FRRouting router (ASN 65000) on the node worker2. No BGP configuration objects exist."
+    description: "Three-node kind cluster with Cilium 1.21.0-pre.4 (BGP control plane on), a pool, the Service bridge and an FRRouting router (ASN 65000) on the node worker2. No BGP configuration objects exist."
     type: file
     source: bootstrap/setup.sh
 teardown:

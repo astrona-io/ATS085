@@ -4,7 +4,7 @@ LLM traffic is HTTP traffic with different properties. The request names its mod
 
 ## What you learned
 
-Envoy carries the traffic. Envoy Gateway implements the Gateway API and configures Envoy for each `Gateway`. Envoy AI Gateway extends that configuration with a filter that uses external processing: the filter reads the `model` field of the body and sets the header `x-ai-eg-model`, and route rules then match on that header.
+Envoy carries the traffic. Envoy Gateway implements the Gateway API and configures Envoy for each `Gateway`. Agent Router extends that configuration with a filter that uses external processing: the filter reads the `model` field of the body and sets the header `x-ai-eg-model`, and route rules then match on that header.
 
 An `AIGatewayRoute` holds the rules. Each rule names an `AIServiceBackend` that says which API format the backend speaks, and the `AIServiceBackend` points at a `Backend` that lists the address of the model servers. A model without a rule gets an error response, so a request for an unknown model never reaches a server. Applying a route again replaces its whole rule list.
 

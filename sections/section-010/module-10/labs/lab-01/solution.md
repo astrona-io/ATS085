@@ -13,7 +13,7 @@ The route has one rule, for `starfleet-small`. Both model servers have a `Backen
 
 ## Step 2: create the AIServiceBackend (check `large-backend`)
 
-Envoy AI Gateway does not send traffic to a `Backend` directly. An `AIServiceBackend` wraps the `Backend` and says which API schema the server speaks. The simulated servers speak the OpenAI chat API, so the schema is `OpenAI`.
+Agent Router does not send traffic to a `Backend` directly. An `AIServiceBackend` wraps the `Backend` and says which API schema the server speaks. The simulated servers speak the OpenAI chat API, so the schema is `OpenAI`.
 
 Save this as `aiservicebackend-model-large.yaml`:
 
@@ -40,7 +40,7 @@ kubectl apply -f aiservicebackend-model-large.yaml
 
 ## Step 3: add the second rule to the route (check `route-rules`)
 
-The AI gateway reads the `model` field of the request body and copies it into the header `x-ai-eg-model`. Each rule of the route matches that header and names the `AIServiceBackend` that serves the model.
+Agent Router reads the `model` field of the request body and copies it into the header `x-ai-eg-model`. Each rule of the route matches that header and names the `AIServiceBackend` that serves the model.
 
 Save this as `aigatewayroute-starfleet-models.yaml`. It keeps the first rule and adds the second one:
 

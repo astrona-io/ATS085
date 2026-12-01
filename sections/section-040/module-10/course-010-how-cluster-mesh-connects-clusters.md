@@ -42,7 +42,7 @@ cilium config view --context <east-context> | grep -E '^(cluster-name|cluster-id
 kubectl --context <west-context> cluster-info | head -1
 ```
 
-The first two commands show a different name and ID in each cluster. Contexts are the names that `kubectl config get-contexts` prints.
+The first two commands show a different name and ID in each cluster. A context is the name `kubectl` uses for one cluster and its credentials. In the playground, `east` has the context of `west` with `-east` added.
 
 ## Enable and connect
 

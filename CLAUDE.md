@@ -125,7 +125,22 @@ Strict guidelines:
   folder (shown with `![Diagram: what it shows](images/<name>.svg)`): light
   box fills with dark text so it reads on light and dark pages, green for
   allowed, red dashed for dropped, real names in monospace, a `<title>` and
-  `<desc>`. Mermaid is still fine for a quick flow. Keep either under about
+  `<desc>`. When an image has a version for each theme, name the pair
+  `<name>.light.svg` and `<name>.dark.svg` (or `.png`) and show it with a
+  `<picture>` element, the dark file as the `prefers-color-scheme: dark`
+  source and the light file as the `<img>`:
+
+  ```html
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/gateway-address-flow.dark.svg">
+    <img src="images/gateway-address-flow.light.svg" alt="How a Cilium Gateway gets its address">
+  </picture>
+  ```
+
+  A dark image without `.dark.` in its name is shown on the light theme, so
+  never give a dark drawing a plain name. One image that reads on both
+  themes keeps a plain name and the Markdown image link above.
+  Mermaid is still fine for a quick flow. Keep either under about
   12 boxes, and follow it with one sentence that says what it shows.
 - **Labs come right after the part they practise.** Do not collect all
   graded labs at the end of a module. In `astrona.yaml`, put each lab (its
@@ -236,8 +251,14 @@ the model for the context guard; copy the shared lab files from
   `"$engine" exec "$cluster-worker"`, never `podman exec astro-<lab>-worker`.
   `live.py` uses `NODE`, `WORKER`, `ENGINE` and `node_exec()`. The
   two-cluster labs of section 040 guard the first cluster (`west`) like any
-  other lab and reach the second one through `ASTRONA_CLUSTER_EAST_CONTEXT`
-  and `ASTRONA_CLUSTER_EAST_KUBECONFIG`.
+  other lab. The second cluster (`east`) has a fixed context name: the
+  `west` context with `-east` added, `kind-astro-<metadata.name>-east`
+  (`${context}-east` in scripts, `CONTEXT + '-east'` in `live.py`). Scripts
+  read `${ASTRONA_CLUSTER_EAST_CONTEXT:-${context}-east}`, refuse any other
+  value, and merge `ASTRONA_CLUSTER_EAST_KUBECONFIG` when the context is
+  missing. `question.md`, `solution.md` and the playground docs name both
+  contexts; they never tell the student to find the east context with
+  `kubectl config get-contexts`.
 - **One grader per outcome.** `config.yaml` lists `validation.scripts`, one
   per outcome, each with `description` and `points`, sourced from
   `validation/validate-<outcome>.sh` (ATS020's layout). Each is the same
@@ -254,6 +275,11 @@ the model for the context guard; copy the shared lab files from
   (for example `10m`): the exam time for a prepared student. A module lab
   takes at most 20 minutes. A section capstone combines the section's skills
   and takes at most 60 minutes. `question.md` carries no time line.
+- **Capstones are an exception.** The four section capstones stay as they
+  are (maintainer decision, 2026-12-01), even where they have more than the
+  3 to 5 checks or take longer than the 20 minutes that the ATS031 lab rules
+  allow. Do not split or trim a capstone to meet those limits; the limits
+  apply to module labs.
 - **No `examScope`.** `astrona-content` has no CKNE exam profile yet
   (`exams/kubestronaut/` has CKA, CKAD, CKS, KCNA and KCSA only), and every
   lab here installs Cilium or Envoy Gateway on a kind cluster without the
@@ -266,7 +292,9 @@ the model for the context guard; copy the shared lab files from
 
 Model: ATS031 `sections/section-010/module-10/labs/lab-01`. A lab folder has
 no `README.md`. `question.md` and `solution.md` have no front matter and no
-kubeconfig or context lines: the student is already inside the lab.
+kubeconfig or context lines: the student is already inside the lab. The one
+exception is section 040, where both docs name the fixed contexts of `west`
+and `east`.
 
 `question.md` reads like one real exam task, about 15 lines:
 
@@ -342,28 +370,52 @@ what the reader needs and move on.
 One kind cluster per lab or playground (`kindest/node:v1.37.0`, pinned by
 digest), unless stated:
 
-- Section 010: Envoy Gateway v1.10.0 with Envoy AI Gateway v1.3.0, the Gateway
+- Section 010: Envoy Gateway v1.10.0 with Agent Router v1.3.0, the Gateway
   API Inference Extension CRDs v1.6.2 and the llm-d-router CRDs v1.0.0
   (`InferenceObjective` and `InferenceModelRewrite` moved there from the
   extension in v1.6.0), with the llm-d endpoint picker v1.0.0 and simulated
   model servers (no GPU).
-- Section 020: Cilium 1.20.5 without kube-proxy (Gateway API, LB IPAM, L2
-  announcements, the BGP control plane against an FRR router container, and
-  Ingress).
-- Section 030: the Cilium 1.20.5 egress gateway.
-- Section 040: Cilium 1.20.5 Cluster Mesh across two kind clusters, `west`
-  and `east` (`runtime.kind.clusters`), and the Multi-Cluster Services API
-  (`multicluster.x-k8s.io/v1beta1`).
+- Section 020: Cilium 1.21.0-pre.4 without kube-proxy (Gateway API v1.6.3
+  CRDs, LB IPAM, L2 announcements, the BGP control plane against an FRR
+  router container, and Ingress).
+- Section 030: the Cilium 1.21.0-pre.4 egress gateway.
+- Section 040: Cilium 1.21.0-pre.4 Cluster Mesh across two kind clusters,
+  `west` and `east` (`runtime.kind.clusters`), and the Multi-Cluster
+  Services API (`multicluster.x-k8s.io/v1beta1`). `cilium install` gets the
+  chart from the downloaded, checksummed tarball (`--chart-directory`).
+- Sections 020 to 040: Hubble with relay and UI. Every lab and playground
+  forwards `svc/hubble-ui` (port 80, `kube-system`) to host port 28081 and
+  shows it as a browser tab `Hubble UI` (ATS087's pattern:
+  `runtime.portForwards` plus a top-level `tabs` entry). Section 040 adds the
+  `east` UI on host port 28082 (`cluster: east`). Setup waits for the
+  `hubble-relay` and `hubble-ui` deployments.
 
 Kubernetes is 1.37, the version the CKNE exam uses, with the kind v0.33.0
 default node image
 `kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5`.
-Envoy Gateway v1.10 lists Kubernetes 1.37 as supported; Envoy AI Gateway
-v1.3.0 needs Envoy Gateway v1.10. Cilium 1.20.5 is the latest stable release,
-but its tested list stops at Kubernetes 1.36 (1.37 is first listed for 1.21).
-Move every Cilium pin (the Helm chart URL and its SHA-256, `values.yaml`
-comments, `CILIUM_VERSION` in section 040, and the page text) to 1.21 once it
-is released.
+Envoy Gateway v1.10 lists Kubernetes 1.37 as supported; Agent Router
+v1.3.0 needs Envoy Gateway v1.10. Agent Router is the new name of Envoy AI
+Gateway: pages say "Agent Router" and introduce it once as "Agent Router
+(formerly Envoy AI Gateway)". The Helm charts
+(`oci://docker.io/envoyproxy/ai-gateway-helm`, `ai-gateway-crds-helm`), the
+`envoy-ai-gateway-system` namespace, the `ai-gateway-controller` deployment,
+the API group `aigateway.envoyproxy.io` and the vendored upstream files keep
+their names.
+
+The course pins a Cilium pre-release, chart `1.21.0-pre.4`
+(`https://helm.cilium.io/cilium-1.21.0-pre.4.tgz`, SHA-256
+`c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2`), because
+1.21 is the first Cilium line tested on Kubernetes 1.37 (1.20 stops at 1.36).
+Move every Cilium pin (the chart URL and its SHA-256, `values.yaml`
+comments, `CILIUM_VERSION` in section 040, and the page text) to v1.21.0 GA
+when it ships, and take the image tags again from `helm template`. The chart
+pins its images by digest; from `helm template` of 1.21.0-pre.4:
+`cilium`, `operator-generic`, `hubble-relay` and `clustermesh-apiserver`
+`v1.21.0-pre.4`, `cilium-envoy`
+`v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`, `hubble-ui`
+and `hubble-ui-backend` `v0.13.6` (all `quay.io/cilium/`). Cilium
+1.21.0-pre.4 vendors Gateway API v1.6.3 (its `go.mod` and docs), which is
+the Gateway API CRD pin of section 020.
 
 Record exact versions in each `bootstrap/` script and verify tool syntax
 against the official documentation before use.

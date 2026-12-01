@@ -28,6 +28,6 @@ Your playground has the same two clusters, `west` and `east`. This time the Serv
 | --- | --- | --- |
 | `west` and `east` | `starfleet` | Global Services `probe`, `bridge` and `scout` with two Pods each, answering `<name> from <cluster>`, and a client Pod `shuttle` |
 
-`kubectl` points at `west`, and `east` is a second context. Launch the playground now and keep it running while you read the parts:
+`kubectl` points at `west` with the context `kind-astro-ats-085-playground-040-02`, and `east` always has the context `kind-astro-ats-085-playground-040-02-east`. In the commands, `<west-context>` and `<east-context>` stand for these two names. Launch the playground now and keep it running while you read the parts:
 
 <!-- astrona:playground -->

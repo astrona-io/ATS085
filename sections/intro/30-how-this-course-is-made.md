@@ -4,7 +4,7 @@ You will trust a course more when you know how it is made. This page explains ho
 
 ## How the content is written
 
-The course starts from the official Advanced Traffic Management objectives of the Certified Kubernetes Network Engineer (CKNE) exam. Each objective becomes a section, and each section is split into modules small enough to learn in one sitting. The authors check every technical claim against the official Kubernetes documentation and the documentation of the other tools the course uses: Cilium, Envoy Gateway, Envoy AI Gateway, the Gateway API Inference Extension and the Multi-Cluster Services API.
+The course starts from the official Advanced Traffic Management objectives of the Certified Kubernetes Network Engineer (CKNE) exam. Each objective becomes a section, and each section is split into modules small enough to learn in one sitting. The authors check every technical claim against the official Kubernetes documentation and the documentation of the other tools the course uses: Cilium, Envoy Gateway, Agent Router, the Gateway API Inference Extension and the Multi-Cluster Services API.
 
 The course uses the real technical terms, the same words you see in the product, the logs and the exam. When a new term comes up for the first time, the page explains what it means in simple words. Each page also makes clear which part of the system does the work, for example whether the Cilium agent, the Cilium operator or the Envoy proxy applies a rule. You always see a real example first, and the general rule comes after it.
 

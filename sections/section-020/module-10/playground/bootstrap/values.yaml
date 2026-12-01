@@ -1,4 +1,4 @@
-# Cilium Helm values for this environment (chart 1.20.5).
+# Cilium Helm values for this environment (chart 1.21.0-pre.4).
 operator:
   replicas: 1
 ipam:
@@ -8,3 +8,8 @@ k8sServiceHost: astro-ats-085-playground-020-01-control-plane
 k8sServicePort: 6443
 gatewayAPI:
   enabled: true
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true

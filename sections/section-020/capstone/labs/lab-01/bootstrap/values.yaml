@@ -1,4 +1,4 @@
-# Cilium Helm values for this environment (chart 1.20.5).
+# Cilium Helm values for this environment (chart 1.21.0-pre.4).
 operator:
   replicas: 1
 ipam:
@@ -14,3 +14,8 @@ externalIPs:
 k8sClientRateLimit:
   qps: 20
   burst: 40
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true

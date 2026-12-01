@@ -4,12 +4,11 @@ You solve this lab with one `ServiceExport`, applied in both clusters. Keep `ast
 
 ## Step 1: look at the starting state
 
-Store both context names. The current context is `west`; the other name in the list is `east`:
+Store both context names. The current context `kind-astro-ats-085-lab-040-03-01` is `west`, and `kind-astro-ats-085-lab-040-03-01-east` is `east`:
 
 ```sh
-WEST=$(kubectl config current-context)
-kubectl config get-contexts -o name
-EAST=<the-other-context>
+WEST=kind-astro-ats-085-lab-040-03-01
+EAST=kind-astro-ats-085-lab-040-03-01-east
 NS=starfleet-085-040-03-01
 ```
 

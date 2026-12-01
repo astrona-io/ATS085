@@ -1,4 +1,4 @@
-# Cilium Helm values for this environment (chart 1.20.5).
+# Cilium Helm values for this environment (chart 1.21.0-pre.4).
 operator:
   replicas: 1
 ipam:
@@ -11,3 +11,8 @@ ingressController:
   loadbalancerMode: dedicated
 gatewayAPI:
   enabled: true
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true

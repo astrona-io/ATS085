@@ -13,7 +13,7 @@ The route has one rule and no cost entry. Both `AIServiceBackend` objects and th
 
 ## Step 2: add the rule for the large model (check `large-rule`)
 
-The AI gateway copies the `model` field of the request body into the header `x-ai-eg-model`. A second rule that matches `starfleet-large` sends those requests to the `AIServiceBackend` `model-large`.
+Agent Router copies the `model` field of the request body into the header `x-ai-eg-model`. A second rule that matches `starfleet-large` sends those requests to the `AIServiceBackend` `model-large`.
 
 ## Step 3: record the total token count (check `cost-total-token`)
 

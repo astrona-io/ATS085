@@ -20,7 +20,7 @@ After this module you can:
 
 You need to know how Cluster Mesh connects two clusters and what the global Service annotation does. Cluster Mesh joins clusters so that Cilium agents know the Pods and Services of every cluster.
 
-Your playground has two single-node kind clusters running Kubernetes 1.37, named `west` and `east`. Cilium 1.20.5 runs in both with Cluster Mesh and the MCS-API support turned on.
+Your playground has two single-node kind clusters running Kubernetes 1.37, named `west` and `east`. Cilium 1.21.0-pre.4 runs in both with Cluster Mesh and the MCS-API support turned on. The context of `west` is `kind-astro-ats-085-playground-040-03` and the context of `east` is always `kind-astro-ats-085-playground-040-03-east`; in the commands, `<west-context>` and `<east-context>` stand for these two names.
 
 | Cluster | Namespace | Objects |
 | --- | --- | --- |

@@ -1,6 +1,8 @@
 # Overview: Addresses For Services (Playground)
 
-This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.37.0) with Cilium 1.20.5 and L2 announcements on. There is no task, no `astrona submit` and no pass or fail.
+This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.37.0) with Cilium 1.21.0-pre.4 and L2 announcements on. There is no task, no `astrona submit` and no pass or fail.
+
+The **Hubble UI** tab shows the service map and the flows of the cluster.
 
 Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
 

@@ -35,7 +35,7 @@ modules:
     path: sections/intro/30-how-this-course-is-made.md
 - id: module-010
   title: Optimizing LLM Traffic
-  description: Routes traffic to large language models with Envoy AI Gateway and balances
+  description: Routes traffic to large language models with Agent Router and balances
     it over model servers with the Gateway API Inference Extension.
   status: alpha
   content:
@@ -72,8 +72,8 @@ modules:
     - envoy-ai-gateway
     - llm
     resources:
-    - name: Envoy AI Gateway documentation
-      url: https://aigateway.envoyproxy.io/docs/
+    - name: Agent Router documentation
+      url: https://theagentrouter.ai/docs/
   - type: reading
     title: Route LLM Requests By Model Name — Solution
     path: sections/section-010/module-10/labs/lab-01/solution.md
@@ -107,8 +107,8 @@ modules:
     - backendsecuritypolicy
     - apikey
     resources:
-    - name: Envoy AI Gateway documentation
-      url: https://aigateway.envoyproxy.io/docs/
+    - name: Agent Router documentation
+      url: https://theagentrouter.ai/docs/
   - type: reading
     title: Add Token Costs And A Provider Credential — Solution
     path: sections/section-010/module-10/labs/lab-02/solution.md
@@ -220,8 +220,8 @@ modules:
     - envoy-ai-gateway
     - llm
     resources:
-    - name: Envoy AI Gateway documentation
-      url: https://aigateway.envoyproxy.io/docs/
+    - name: Agent Router documentation
+      url: https://theagentrouter.ai/docs/
     - name: Gateway API Inference Extension
       url: https://gateway-api-inference-extension.sigs.k8s.io/
 - id: module-020

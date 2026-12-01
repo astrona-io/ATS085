@@ -87,7 +87,7 @@ The log shows the picker handling requests. The exact fields depend on the versi
 
 With an ordinary Service backend, the gateway picks from the endpoints of the Service by its own rule, for example round robin. With a pool backend the gateway skips that rule. It uses the address that the endpoint picker returned, and the connection goes straight to the pod. This is also why the pool needs the gateway to support the extension: a gateway without the filter would not know what to do with the `InferencePool` kind.
 
-In this stack, Envoy Gateway watches the `InferencePool` kind because the Helm values list it as a backend resource, and Envoy AI Gateway adds the external processing configuration that talks to the picker. If the `ResolvedRefs` condition stays false even though the pool exists, check that these Helm values were applied.
+In this stack, Envoy Gateway watches the `InferencePool` kind because the Helm values list it as a backend resource, and Agent Router adds the external processing configuration that talks to the picker. If the `ResolvedRefs` condition stays false even though the pool exists, check that these Helm values were applied.
 
 ## Debugging an inference route
 

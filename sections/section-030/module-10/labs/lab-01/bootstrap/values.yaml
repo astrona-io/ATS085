@@ -1,4 +1,4 @@
-# Cilium Helm values for this environment (chart 1.20.5).
+# Cilium Helm values for this environment (chart 1.21.0-pre.4).
 # setup.sh sets k8sServiceHost to the control plane node of this cluster.
 operator:
   replicas: 1
@@ -10,3 +10,8 @@ egressGateway:
   enabled: true
 bpf:
   masquerade: true
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true

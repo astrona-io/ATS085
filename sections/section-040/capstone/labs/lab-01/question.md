@@ -1,6 +1,6 @@
 # Design The Traffic Between Two Clusters
 
-Clusters `west` (your current context) and `east` are connected with Cilium Cluster Mesh. Both run the Services `probe`, `scout` and `bridge` in namespace `starfleet-085-040-cap-01`, and the pod `shuttle` calls them. No Service is global yet.
+Clusters `west` (your current context, `kind-astro-ats-085-lab-040-cap-01`) and `east` (context `kind-astro-ats-085-lab-040-cap-01-east`) are connected with Cilium Cluster Mesh. Both run the Services `probe`, `scout` and `bridge` in namespace `starfleet-085-040-cap-01`, and the pod `shuttle` calls them. No Service is global yet.
 
 1. `probe` is global in both clusters with the default balancing over all backends.
 2. `scout` is global in both clusters. Clients in `west` use `west` backends and fail over to `east` when `west` has none; clients in `east` keep the default balancing.

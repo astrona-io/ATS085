@@ -14,7 +14,7 @@ metadata:
   namespace: starfleet
 ```
 
-The API group is `multicluster.x-k8s.io`. Version `v1beta1` came with mcs-api v0.5.0 and is the one the Cilium 1.20 documentation uses; older guides show `v1alpha1`. Check what your cluster serves with `kubectl api-resources --api-group=multicluster.x-k8s.io`.
+The API group is `multicluster.x-k8s.io`. Version `v1beta1` came with mcs-api v0.5.0 and is the one the Cilium 1.21 documentation uses; older guides show `v1alpha1`. Check what your cluster serves with `kubectl api-resources --api-group=multicluster.x-k8s.io`.
 
 Apply it in `west`:
 

@@ -20,7 +20,7 @@ After this module you can:
 
 You need to know what an IP address and a network prefix are, what a router does, and how a LoadBalancer Service gets an address from a Cilium pool. A prefix is a network written as an address and a length, such as `10.244.0.0/16`.
 
-Your playground is a three-node kind cluster running Kubernetes 1.37 with Cilium 1.20.5. The BGP control plane is on. A router runs as a Pod on the node `...-worker2` with FRRouting (FRR), an open source routing suite. The node `...-worker` carries the label `bgp=enabled` and is the BGP speaker.
+Your playground is a three-node kind cluster running Kubernetes 1.37 with Cilium 1.21.0-pre.4. The BGP control plane is on. A router runs as a Pod on the node `...-worker2` with FRRouting (FRR), an open source routing suite. The node `...-worker` carries the label `bgp=enabled` and is the BGP speaker.
 
 | Object | What it is |
 | --- | --- |

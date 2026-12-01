@@ -43,7 +43,7 @@ questions:
   learning_objective: Explain how the model name reaches the route rules
   source_readings:
   - sections/section-010/module-10/course-020-routing-by-model-name.md
-  prompt: How does Envoy AI Gateway make the model name usable in a route rule?
+  prompt: How does Agent Router make the model name usable in a route rule?
   options:
   - id: a
     text: It adds the name to the DNS record of the gateway.
@@ -72,7 +72,7 @@ questions:
     explanation: 'Correct. Each link adds one fact: the rule, the API schema and the address.'
   - id: b
     text: '`HTTPRoute`, `Ingress`, `Pod`.'
-    explanation: These are not the objects that Envoy AI Gateway uses.
+    explanation: These are not the objects that Agent Router uses.
   - id: c
     text: '`Gateway`, `ConfigMap`, `Secret`.'
     explanation: These objects do not form the chain.

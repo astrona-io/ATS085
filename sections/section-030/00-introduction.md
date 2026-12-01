@@ -13,7 +13,7 @@ In this section, you learn how that path works, how to keep it narrow and how to
 
 ## How this section works
 
-Each module has its own playground: a private `kind` cluster with Kubernetes v1.37, Cilium 1.20 in place of kube-proxy and the egress gateway switched on. Start it from the first page of the module and keep it running while you read, because the pages have commands to try.
+Each module has its own playground: a private `kind` cluster with Kubernetes v1.37, Cilium 1.21 in place of kube-proxy and the egress gateway switched on. Start it from the first page of the module and keep it running while you read, because the pages have commands to try.
 
 When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that combines its skills.
 

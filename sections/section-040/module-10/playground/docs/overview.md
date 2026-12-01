@@ -1,8 +1,10 @@
 # Overview: Connecting Clusters And Global Services (Playground)
 
-This is a playground, not a lab. It starts two kind clusters (Kubernetes v1.37.0) named `west` and `east`, installs Cilium 1.20.5 in both and connects them with Cluster Mesh. There is no task, no `astrona submit` and no pass or fail. The environment needs about 8 GiB of memory and several minutes to start.
+This is a playground, not a lab. It starts two kind clusters (Kubernetes v1.37.0) named `west` and `east`, installs Cilium 1.21.0-pre.4 in both and connects them with Cluster Mesh. There is no task, no `astrona submit` and no pass or fail. The environment needs about 8 GiB of memory and several minutes to start.
 
-Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use. The `east` cluster is a second context; `kubectl config get-contexts` lists both.
+The **Hubble UI (west)** and **Hubble UI (east)** tabs show the service map and the flows of each cluster.
+
+Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use. The current context `kind-astro-ats-085-playground-040-01` is `west`; the `east` cluster always has the context `kind-astro-ats-085-playground-040-01-east`.
 
 ```sh
 export KUBECONFIG="$(astrona kubeconfig ats-085-playground-040-01)"

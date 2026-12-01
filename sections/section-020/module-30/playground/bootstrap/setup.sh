@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes kube-proxy, installs Cilium 1.20.5 with Helm, starts an FRRouting router and creates the starting state.
+# Removes kube-proxy, installs Cilium 1.21.0-pre.4 with Helm, starts an FRRouting router and creates the starting state.
 # UNTESTED: static checks only.
 set -euo pipefail
 if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-playground-020-03" ]]; then
@@ -11,11 +11,13 @@ kubectl -n kube-system delete daemonset kube-proxy --ignore-not-found
 kubectl -n kube-system delete configmap kube-proxy --ignore-not-found
 chart_path="$(mktemp)"
 trap 'rm -f "$chart_path"' EXIT
-curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.5.tgz -o "$chart_path"
-echo "0c7592eb75179ecf46dd3ec22145916f0164c4401214ea15afb5b230b1d11a21  $chart_path" | shasum -a 256 -c -
+curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$chart_path"
+echo "c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2  $chart_path" | shasum -a 256 -c -
 helm upgrade --install cilium "$chart_path" --namespace kube-system --values "$bootstrap_directory/values.yaml" --wait --timeout 300s
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s
+kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s
+kubectl -n kube-system rollout status deployment/hubble-ui --timeout=300s
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
 kubectl apply -f "$bootstrap_directory/manifests/"
 kubectl -n starfleet rollout status deployment/bridge --timeout=180s

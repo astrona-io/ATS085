@@ -4,7 +4,7 @@ A gateway that reads the model name from the body becomes configuration through 
 
 ## The three objects
 
-An `AIGatewayRoute` is the AI-aware route. Like an `HTTPRoute`, it attaches to a `Gateway` through `parentRefs`. Its rules match on headers, and each rule lists backends. The special header is `x-ai-eg-model`. The AI Gateway filter sets it from the `model` field of the body before routing runs, so a rule with `x-ai-eg-model: starfleet-small` matches the requests for that model.
+An `AIGatewayRoute` is the AI-aware route. Like an `HTTPRoute`, it attaches to a `Gateway` through `parentRefs`. Its rules match on headers, and each rule lists backends. The special header is `x-ai-eg-model`. The Agent Router filter sets it from the `model` field of the body before routing runs, so a rule with `x-ai-eg-model: starfleet-small` matches the requests for that model.
 
 An `AIServiceBackend` describes one backend that speaks an AI API. Its `schema` names the API format. The value `OpenAI` means the OpenAI-compatible chat completions API. The `schema` tells the gateway how to read requests and responses, for example where to find token usage in the answer.
 
@@ -27,7 +27,7 @@ Read the route that the playground created. The `-o yaml` option prints the full
 kubectl -n starfleet get aigatewayroute starfleet-models -o yaml
 ```
 
-Look at `spec.rules`. Each rule has `matches` with a header match of type `Exact`, and `backendRefs` with the name of an `AIServiceBackend`. The `status` of the route tells whether the AI Gateway controller accepted it. Then read one backend and its `Backend`.
+Look at `spec.rules`. Each rule has `matches` with a header match of type `Exact`, and `backendRefs` with the name of an `AIServiceBackend`. The `status` of the route tells whether the Agent Router controller accepted it. Then read one backend and its `Backend`.
 
 ```sh
 kubectl -n starfleet get aiservicebackend model-small -o yaml
@@ -140,7 +140,7 @@ When a request fails, the status code and the object status point to the layer. 
 
 ## What to remember
 
-An `AIGatewayRoute` matches the header `x-ai-eg-model`, which the AI Gateway filter fills from the body. Each rule names an `AIServiceBackend`, which names a `Backend`, which names the Service address. A model with no rule gets an error response. A buffer limit and a request timeout let large prompts and long answers through. The remaining question is what to do when one model runs on many servers and they differ in load.
+An `AIGatewayRoute` matches the header `x-ai-eg-model`, which the Agent Router filter fills from the body. Each rule names an `AIServiceBackend`, which names a `Backend`, which names the Service address. A model with no rule gets an error response. A buffer limit and a request timeout let large prompts and long answers through. The remaining question is what to do when one model runs on many servers and they differ in load.
 
 ## Common pitfalls
 
