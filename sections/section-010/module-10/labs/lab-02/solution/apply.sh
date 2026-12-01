@@ -1,50 +1,11 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
+# Reference solution. Run only by `astrona test`; testing/wait-solved.sh waits for Envoy to load the routes.
 set -euo pipefail
-kubectl apply -f - <<'ROUTE'
-apiVersion: aigateway.envoyproxy.io/v1beta1
-kind: AIGatewayRoute
-metadata:
-  name: starfleet-models
-  namespace: starfleet
-spec:
-  parentRefs:
-  - name: starfleet-gateway
-    kind: Gateway
-    group: gateway.networking.k8s.io
-  llmRequestCosts:
-  - metadataKey: llm_total_token
-    type: TotalToken
-  rules:
-  - matches:
-    - headers:
-      - type: Exact
-        name: x-ai-eg-model
-        value: starfleet-small
-    backendRefs:
-    - name: model-small
-  - matches:
-    - headers:
-      - type: Exact
-        name: x-ai-eg-model
-        value: starfleet-large
-    backendRefs:
-    - name: model-large
-ROUTE
-kubectl apply -f - <<'POLICY'
-apiVersion: aigateway.envoyproxy.io/v1beta1
-kind: BackendSecurityPolicy
-metadata:
-  name: model-large-key
-  namespace: starfleet
-spec:
-  type: APIKey
-  apiKey:
-    secretRef:
-      name: model-large-key
-  targetRefs:
-  - group: aigateway.envoyproxy.io
-    kind: AIServiceBackend
-    name: model-large
-POLICY
-sleep 15
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-010-01-02}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/aigatewayroute-starfleet-models.yaml"
+kubectl apply -f "$solution_directory/backendsecuritypolicy-model-large.yaml"

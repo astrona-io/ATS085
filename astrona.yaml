@@ -58,14 +58,14 @@ modules:
     title: Route LLM Requests By Model Name
     path: sections/section-010/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - An AIServiceBackend model-large with the OpenAI schema points at the Backend
-      model-large
-    - The AIGatewayRoute has a rule for each model and a header match on x-ai-eg-model
-    - shuttle receives HTTP 200 for the model starfleet-small
+    - The AIServiceBackend model-large uses the OpenAI schema and points at the Backend model-large
+    - The AIGatewayRoute starfleet-models sends starfleet-small to model-small and starfleet-large to model-large by the x-ai-eg-model header
+    - shuttle gets HTTP 200 through the gateway for starfleet-small and for starfleet-large
+    - With both rules in place, a request for a model without a rule does not return HTTP 200
     tags:
     - ckne
     - advanced-traffic-management
@@ -90,13 +90,14 @@ modules:
     title: Add Token Costs And A Provider Credential
     path: sections/section-010/module-10/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - Count total tokens with llmRequestCosts and use them as a rate limit cost
-    - Attach a provider key with a BackendSecurityPolicy of type APIKey
-    - Keep routing for both models
+    - The AIGatewayRoute starfleet-models sends starfleet-large to model-large and keeps the rule for starfleet-small
+    - The route records the total token count in the metadata key llm_total_token
+    - A BackendSecurityPolicy of type APIKey gives the Secret model-large-key to the AIServiceBackend model-large
+    - shuttle gets HTTP 200 through the gateway for starfleet-small and for starfleet-large
     tags:
     - ckne
     - advanced-traffic-management
@@ -135,13 +136,14 @@ modules:
     title: Serve A Model Through An InferencePool
     path: sections/section-010/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - The HTTPRoute llama-route sends all paths to the InferencePool llama-pool
-    - The rule has a request timeout of 120 seconds
-    - The route is Accepted and its references are resolved
+    - The HTTPRoute llama-route attaches to starfleet-gateway and sends every path to the InferencePool llama-pool
+    - The rule of llama-route has a request timeout of 120 seconds
+    - llama-route reports Accepted and ResolvedRefs as True
+    - shuttle gets HTTP 200 for starfleet-llama through the gateway, with the pool and the picker unchanged
     tags:
     - ckne
     - advanced-traffic-management
@@ -166,13 +168,13 @@ modules:
     title: Set Request Priority With InferenceObjective
     path: sections/section-010/module-20/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - Create InferenceObjective objects with different priorities
-    - Attach each objective to the InferencePool with poolRefs
-    - Route requests to the pool with an HTTPRoute
+    - The InferenceObjective chat has priority 10 and lists llama-pool in poolRefs
+    - The InferenceObjective batch has priority -5 and lists llama-pool in poolRefs
+    - With both objectives in place, requests tagged chat and batch get HTTP 200 and llama-route stays Accepted
     tags:
     - ckne
     - advanced-traffic-management
@@ -202,15 +204,16 @@ modules:
     title: Serve Two Models And A Pool Through One Gateway
     path: sections/section-010/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 40m
     topic: optimizing-llm-traffic
     task_kind: build
     learning_goals:
-    - An AIServiceBackend model-large with the OpenAI schema points at the Backend
-      model-large
-    - The AIGatewayRoute routes both models by the x-ai-eg-model header
-    - The HTTPRoute pool-route matches pool.starfleet.test, targets the InferencePool
-      and sets a 120s timeout
+    - The AIServiceBackend model-large uses the OpenAI schema and points at the Backend model-large
+    - The AIGatewayRoute starfleet-models sends starfleet-large to model-large and keeps the rule for starfleet-small
+    - The HTTPRoute pool-route matches pool.starfleet.test, sends every path to the InferencePool llama-pool and has a 120 second request timeout
+    - pool-route reports Accepted and ResolvedRefs as True
+    - shuttle gets HTTP 200 for both models through the gateway, and no 200 for a model without a rule
+    - shuttle gets HTTP 200 for starfleet-llama with the host name pool.starfleet.test, with the pool and the picker unchanged
     tags:
     - ckne
     - advanced-traffic-management

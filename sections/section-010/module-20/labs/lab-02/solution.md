@@ -1,21 +1,19 @@
-# Set Request Priority With InferenceObjective: Solution
+# Set Request Priority With InferenceObjective — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with two `InferenceObjective` objects. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-010-02-02)"
-```
-
-## Step 1: Read the start state
+## Step 1: look at the starting state
 
 ```sh
-kubectl -n starfleet get inferencepool,httproute
-kubectl get crd | grep inferenceobjective
+kubectl -n starfleet-085-010-02-02 get inferencepool,httproute
+kubectl api-resources --api-group=llm-d.ai
 ```
 
-The pool and the route exist. The custom resource definition for `InferenceObjective` must be listed.
+The pool and the route exist. The `InferenceObjective` kind belongs to the API group `llm-d.ai`, version `v1`. It moved there from the Gateway API Inference Extension in extension v1.6.0.
 
-## Step 2: Create the two objectives
+## Step 2: create the chat objective (check `chat-objective`)
+
+An objective gives a class of requests a priority. A higher number is more important, and a request without an objective counts as priority 0. `poolRefs` ties the objective to the pool; the group and the kind default to the `InferencePool` of the extension, but writing them out makes the reference clear.
 
 Save this as `inferenceobjective-chat.yaml`:
 
@@ -24,7 +22,7 @@ apiVersion: llm-d.ai/v1
 kind: InferenceObjective
 metadata:
   name: chat
-  namespace: starfleet
+  namespace: starfleet-085-010-02-02
 spec:
   priority: 10
   poolRefs:
@@ -33,6 +31,10 @@ spec:
     name: llama-pool
 ```
 
+## Step 3: create the batch objective (check `batch-objective`)
+
+The bulk jobs get a negative priority, so the picker drops them first when the pool is full. A negative number needs no quotes in YAML.
+
 Save this as `inferenceobjective-batch.yaml`:
 
 ```yaml
@@ -40,7 +42,7 @@ apiVersion: llm-d.ai/v1
 kind: InferenceObjective
 metadata:
   name: batch
-  namespace: starfleet
+  namespace: starfleet-085-010-02-02
 spec:
   priority: -5
   poolRefs:
@@ -49,25 +51,39 @@ spec:
     name: llama-pool
 ```
 
-Apply them:
+Apply both:
 
 ```sh
 kubectl apply -f inferenceobjective-chat.yaml
 kubectl apply -f inferenceobjective-batch.yaml
+kubectl -n starfleet-085-010-02-02 get inferenceobjective
 ```
 
-## Step 3: Check
+## Step 4: send tagged requests (check `tagged-requests-answer`)
+
+A client names its objective with the header `x-llm-d-inference-objective`:
 
 ```sh
-kubectl -n starfleet get inferenceobjective
-kubectl -n starfleet get httproute llama-route -o jsonpath='{range .status.parents[0].conditions[*]}{.type}={.status}{"\n"}{end}'
+GATEWAY_SERVICE=$(kubectl -n starfleet-085-010-02-02 get svc -l gateway.envoyproxy.io/owning-gateway-name=starfleet-gateway -o jsonpath='{.items[0].metadata.name}')
+for objective in chat batch; do
+  kubectl -n starfleet-085-010-02-02 exec shuttle -- curl -s -o /dev/null -w "$objective %{http_code}\n" \
+    -H "x-llm-d-inference-objective: $objective" -H 'Content-Type: application/json' \
+    -d '{"model":"starfleet-llama","messages":[{"role":"user","content":"Hello"}]}' \
+    "http://$GATEWAY_SERVICE.starfleet-085-010-02-02:80/v1/chat/completions"
+done
 ```
 
-Both objectives are listed, and the route conditions are still `True`. A client selects an objective with the request header `x-llm-d-inference-objective`.
+Both lines must end in `200`. The idle pool serves both classes; the priority only shows when the pool is saturated and the picker sheds the `batch` requests first.
 
-Submit with `astrona submit -c sections/section-010/module-20/labs/lab-02`, then remove the environment with `astrona destroy ats-085-lab-010-02-02`.
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A negative priority needs no quotes in YAML. An objective in another namespace than the pool does not apply. The pool reference needs the group, the kind and the name.
+> Older guides use `inference.networking.x-k8s.io/v1alpha2` with a single `poolRef`. That version is gone; use `llm-d.ai/v1` and the list `poolRefs`.
+>
+> Create the objectives in the namespace of the pool. An objective in another namespace, or one that names a pool that does not exist, has no effect.
+>
+> Do not quote the priority. `"10"` is a string and the API server rejects it.

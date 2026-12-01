@@ -1,8 +1,18 @@
+---
+exam_objectives:
+- Optimizing LLM Traffic
+---
 # Prerequisites
 
-- The `astrona` command-line tool, installed and working.
-- A container engine that kind can use (Podman or Docker) with about 4 GiB of free memory.
-- `kubectl` and `helm`.
-- Basic knowledge of Pods, Deployments, Services and namespaces.
+Use a host shell with astrona, kubectl and helm. The lab needs a container engine that kind can use (Podman or Docker) with about 4 GiB of free memory.
 
-The environment starts a two-node kind cluster (Kubernetes v1.35.0), installs the Gateway API Inference Extension custom resource definitions (v1.6.2), Envoy AI Gateway (v1.2.0) and Envoy Gateway (v1.9.2) with Helm, and creates the example workloads in the `starfleet` namespace. Simulated model servers (llm-d-inference-sim v0.4.0) replace real models, so no GPU is needed.
+Use a host shell with this lab's private kubeconfig. A kubeconfig is the file that tells kubectl, the Kubernetes command-line tool, which cluster to use and with which credentials. This lab runs in its own cluster, separate from the playground.
+
+```sh
+export KUBECONFIG="$(astrona kubeconfig ats-085-lab-010-01-02)"
+test "$(kubectl config current-context)" = "kind-astro-ats-085-lab-010-01-02" || exit 1
+```
+
+Keep this connection for the whole task. Every script of the lab refuses to run against another context.
+
+The cluster is a kind cluster with Kubernetes v1.35.0. It runs Envoy Gateway v1.9.2 and Envoy AI Gateway v1.2.0, installed with Helm. Simulated model servers (llm-d-inference-sim v0.4.0) stand in for real models, so no GPU is needed.

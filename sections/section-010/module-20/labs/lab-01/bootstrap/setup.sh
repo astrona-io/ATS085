@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Installs Gateway API Inference Extension CRDs, Envoy AI Gateway and Envoy Gateway,
 # then creates the starting state. Versions: GAIE CRDs v1.6.2, llm-d-router CRDs v1.0.0, AI Gateway v1.2.0, Envoy Gateway v1.9.2.
-# UNTESTED: static checks only.
 set -euo pipefail
-if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-lab-010-02-01" ]]; then
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-010-02-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
   printf 'Refusing to operate on another Kubernetes context\n' >&2
   exit 1
 fi
@@ -18,7 +18,7 @@ helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9
   -f "$bootstrap_directory/eg-values.yaml" -f "$bootstrap_directory/eg-addon.yaml"
 kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
 kubectl apply -f "$bootstrap_directory/manifests/"
-kubectl -n starfleet rollout status deployment/llama-pool --timeout=180s
-kubectl -n starfleet rollout status deployment/llama-pool-epp --timeout=180s
-kubectl -n starfleet wait --for=condition=Ready pod/shuttle --timeout=120s
-kubectl -n starfleet wait --for=condition=Programmed gateway/starfleet-gateway --timeout=180s
+kubectl -n starfleet-085-010-02-01 rollout status deployment/llama-pool --timeout=180s
+kubectl -n starfleet-085-010-02-01 rollout status deployment/llama-pool-epp --timeout=180s
+kubectl -n starfleet-085-010-02-01 wait --for=condition=Ready pod/shuttle --timeout=120s
+kubectl -n starfleet-085-010-02-01 wait --for=condition=Programmed gateway/starfleet-gateway --timeout=180s

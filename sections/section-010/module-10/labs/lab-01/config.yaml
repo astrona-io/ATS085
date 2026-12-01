@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Route LLM Requests By Model Name (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-010-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -15,45 +15,46 @@ runtime:
       workers: 1
     networking:
       podSubnet: 10.244.0.0/16
-
 bootstrap:
   init:
   - name: start-state
-    description: "The route has a rule for the model starfleet-small only. The model-large server and its Backend exist, but it has no AIServiceBackend and no rule."
+    description: The route serves starfleet-small only. The model-large server and its Backend exist, without an AIServiceBackend or a rule.
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: large-backend-exists
-    description: "An AIServiceBackend model-large with the OpenAI schema points at the Backend model-large"
-    type: file
-    source: validation/validate-large-backend-exists.sh
-    hint: "Create kind AIServiceBackend named model-large in starfleet with schema.name OpenAI and backendRef kind Backend."
-  - name: route-has-both-rules
-    description: "The AIGatewayRoute has a rule for each model and a header match on x-ai-eg-model"
-    type: file
-    source: validation/validate-route-has-both-rules.sh
-    hint: "Keep the small rule and add a second rule with value starfleet-large."
-  - name: small-model-answers
-    description: "shuttle receives HTTP 200 for the model starfleet-small"
-    type: file
-    source: validation/validate-small-model-answers.sh
-    hint: "Check that the first rule is still in the route."
-  - name: large-model-answers
-    description: "shuttle receives HTTP 200 for the model starfleet-large"
-    type: file
-    source: validation/validate-large-model-answers.sh
-    hint: "Add the AIServiceBackend and the second rule, then wait a few seconds."
-  - name: unknown-model-refused
-    description: "A request for a model without a rule does not return 200"
-    type: file
-    source: validation/validate-unknown-model-refused.sh
-    hint: "Do not add a catch-all rule."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: large-backend
+    description: The AIServiceBackend model-large uses the OpenAI schema and points at the Backend model-large
+    type: file
+    source: validation/validate-large-backend.sh
+    points: 1
+  - name: route-rules
+    description: The AIGatewayRoute starfleet-models sends starfleet-small to model-small and starfleet-large to model-large by the x-ai-eg-model header
+    type: file
+    source: validation/validate-route-rules.sh
+    points: 1
+  - name: both-models-answer
+    description: shuttle gets HTTP 200 through the gateway for starfleet-small and for starfleet-large
+    type: file
+    source: validation/validate-both-models-answer.sh
+    points: 1
+  - name: unknown-model-refused
+    description: With both rules in place, a request for a model without a rule does not return HTTP 200
+    type: file
+    source: validation/validate-unknown-model-refused.sh
+    points: 1

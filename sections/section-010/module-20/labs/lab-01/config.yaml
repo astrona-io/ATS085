@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Serve A Model Through An InferencePool (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-010-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -15,45 +15,46 @@ runtime:
       workers: 1
     networking:
       podSubnet: 10.244.0.0/16
-
 bootstrap:
   init:
   - name: start-state
-    description: "An InferencePool of three simulated model servers and its endpoint picker exist. The gateway has no HTTPRoute."
+    description: Three simulated model servers form the InferencePool llama-pool with its endpoint picker. The gateway has no route.
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: route-targets-pool
-    description: "The HTTPRoute llama-route sends all paths to the InferencePool llama-pool"
+    description: The HTTPRoute llama-route attaches to starfleet-gateway and sends every path to the InferencePool llama-pool
     type: file
     source: validation/validate-route-targets-pool.sh
-    hint: "Use group inference.networking.k8s.io and kind InferencePool in backendRefs."
-  - name: route-has-timeout
-    description: "The rule has a request timeout of 120 seconds"
+    points: 1
+  - name: route-timeout
+    description: The rule of llama-route has a request timeout of 120 seconds
     type: file
-    source: validation/validate-route-has-timeout.sh
-    hint: "Add timeouts.request: 120s to the rule."
-  - name: route-conditions-true
-    description: "The route is Accepted and its references are resolved"
+    source: validation/validate-route-timeout.sh
+    points: 1
+  - name: route-accepted
+    description: llama-route reports Accepted and ResolvedRefs as True
     type: file
-    source: validation/validate-route-conditions-true.sh
-    hint: "Check the status conditions of the route and the group and kind of the reference."
-  - name: model-answers-through-pool
-    description: "shuttle receives HTTP 200 for starfleet-llama through the gateway"
+    source: validation/validate-route-accepted.sh
+    points: 1
+  - name: model-answers
+    description: shuttle gets HTTP 200 for starfleet-llama through the gateway, with the pool and the picker unchanged
     type: file
-    source: validation/validate-model-answers-through-pool.sh
-    hint: "Wait a few seconds after applying the route and read the endpoint picker log."
-  - name: pool-untouched
-    description: "The pool still selects three ready model servers behind the endpoint picker"
-    type: file
-    source: validation/validate-pool-untouched.sh
-    hint: "Do not change the pool or the model servers."
-teardown:
-  keepCluster: false
+    source: validation/validate-model-answers.sh
+    points: 1

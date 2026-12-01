@@ -1,17 +1,10 @@
 # Route LLM Requests By Model Name
 
-Solve this question on: `terminal`
+In namespace `starfleet-085-010-01-01`, the gateway `starfleet-gateway` serves the model `starfleet-small` but not `starfleet-large`. Make the pod `shuttle` reach both models through the gateway.
 
-The `starfleet` namespace runs two simulated model servers: `model-small` serves the model `starfleet-small`, and `model-large` serves the model `starfleet-large`. The gateway `starfleet-gateway` already routes `starfleet-small`. Requests for `starfleet-large` fail. The `shuttle` pod must be able to use both models through the gateway, and it must still be refused for any other model name.
+1. Create an `AIServiceBackend` named `model-large` that uses the schema `OpenAI` and points at the existing `Backend` `model-large`.
+2. Change the `AIGatewayRoute` `starfleet-models` so that the header `x-ai-eg-model` sends `starfleet-small` to `model-small` and `starfleet-large` to `model-large`.
+3. A chat request from `shuttle` through the gateway returns HTTP 200 for each model.
+4. A request for a model name that has no rule does not return HTTP 200.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-010-01-01)"
-```
-
-1. Create an `AIServiceBackend` named `model-large` in `starfleet`. It uses the schema `OpenAI` and points at the existing `Backend` named `model-large`.
-2. Change the `AIGatewayRoute` `starfleet-models` so that it has one rule for each model: requests with the model `starfleet-small` go to `model-small`, and requests with the model `starfleet-large` go to `model-large`. Keep the existing rule.
-3. When you finish, a chat request from `shuttle` for either model must return HTTP 200, and a request for a model that is not in the route must not return 200.
-
-Do not change the model servers and do not create an `HTTPRoute`.
+Do not change the model servers or their Backends, and do not create an `HTTPRoute`.

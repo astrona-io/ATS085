@@ -1,0 +1,12 @@
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: model-large
+  namespace: starfleet-085-010-cap-01
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    name: model-large
+    kind: Backend
+    group: gateway.envoyproxy.io

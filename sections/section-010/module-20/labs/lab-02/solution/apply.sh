@@ -1,29 +1,11 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
+# Reference solution. Run only by `astrona test`; testing/wait-solved.sh waits for Envoy to load the routes.
 set -euo pipefail
-kubectl apply -f - <<'OBJECTIVES'
-apiVersion: llm-d.ai/v1
-kind: InferenceObjective
-metadata:
-  name: chat
-  namespace: starfleet
-spec:
-  priority: 10
-  poolRefs:
-  - group: inference.networking.k8s.io
-    kind: InferencePool
-    name: llama-pool
----
-apiVersion: llm-d.ai/v1
-kind: InferenceObjective
-metadata:
-  name: batch
-  namespace: starfleet
-spec:
-  priority: -5
-  poolRefs:
-  - group: inference.networking.k8s.io
-    kind: InferencePool
-    name: llama-pool
-OBJECTIVES
-sleep 10
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-010-02-02}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/inferenceobjective-chat.yaml"
+kubectl apply -f "$solution_directory/inferenceobjective-batch.yaml"

@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-085-010-01-02
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   replicas: 1
   selector:
@@ -39,7 +39,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   selector:
     app: model-small
@@ -51,7 +51,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   replicas: 1
   selector:
@@ -83,7 +83,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   selector:
     app: model-large
@@ -95,7 +95,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
   labels:
     app: shuttle
 spec:
@@ -108,29 +108,29 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   endpoints:
   - fqdn:
-      hostname: model-small.starfleet.svc.cluster.local
+      hostname: model-small.starfleet-085-010-01-02.svc.cluster.local
       port: 8000
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   endpoints:
   - fqdn:
-      hostname: model-large.starfleet.svc.cluster.local
+      hostname: model-large.starfleet-085-010-01-02.svc.cluster.local
       port: 8000
 ---
 apiVersion: aigateway.envoyproxy.io/v1beta1
 kind: AIServiceBackend
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   schema:
     name: OpenAI
@@ -150,7 +150,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: starfleet-gateway
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   gatewayClassName: starfleet-ai
   listeners:
@@ -167,7 +167,7 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
   name: starfleet-proxy
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   provider:
     type: Kubernetes
@@ -180,7 +180,7 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
   name: client-buffer-limit
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   targetRefs:
   - group: gateway.networking.k8s.io
@@ -193,7 +193,7 @@ apiVersion: aigateway.envoyproxy.io/v1beta1
 kind: AIGatewayRoute
 metadata:
   name: starfleet-models
-  namespace: starfleet
+  namespace: starfleet-085-010-01-02
 spec:
   parentRefs:
   - name: starfleet-gateway

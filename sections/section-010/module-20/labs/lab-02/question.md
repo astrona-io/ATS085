@@ -1,18 +1,9 @@
 # Set Request Priority With InferenceObjective
 
-Solve this question on: `terminal`
+In namespace `starfleet-085-010-02-02`, the `HTTPRoute` `llama-route` sends chat requests to the `InferencePool` `llama-pool`. Interactive chat traffic must win over bulk jobs when the model servers are busy.
 
-The namespace `starfleet` has the `InferencePool` `llama-pool` with three simulated model servers and its endpoint picker. The `HTTPRoute` `llama-route` sends requests to the pool. Interactive chat traffic must win over bulk jobs when the servers are busy.
+1. Create an `InferenceObjective` named `chat` with priority `10` that lists `llama-pool` in `poolRefs`.
+2. Create an `InferenceObjective` named `batch` with priority `-5` that lists `llama-pool` in `poolRefs`.
+3. Requests from `shuttle` that carry the header `x-llm-d-inference-objective` with the value `chat` or `batch` return HTTP 200 through the gateway.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-010-02-02)"
-```
-
-Create two `InferenceObjective` objects in `starfleet`, both with the pool `llama-pool` in `poolRefs`:
-
-1. `chat` with priority `10`.
-2. `batch` with priority `-5`.
-
-When you finish, both objects must exist with those values, the route must still be `Accepted` and `ResolvedRefs`, and a chat request for `starfleet-llama` must return HTTP 200. Do not change the pool, the endpoint picker or the route.
+Do not change the pool, the endpoint picker or the route.

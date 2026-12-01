@@ -1,0 +1,51 @@
+{
+  "context": "kind-astro-ats-085-lab-010-01-02",
+  "cluster": "astro-ats-085-lab-010-01-02",
+  "namespace": "starfleet-085-010-01-02",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "model-small",
+      "expected": {
+        "spec": {
+          "replicas": 1
+        }
+      },
+      "state": "deployment",
+      "namespace": "starfleet-085-010-01-02"
+    },
+    {
+      "kind": "deployment",
+      "name": "model-large",
+      "expected": {
+        "spec": {
+          "replicas": 1
+        }
+      },
+      "state": "deployment",
+      "namespace": "starfleet-085-010-01-02"
+    },
+    {
+      "kind": "secret",
+      "name": "model-large-key",
+      "expected": {
+        "type": "Opaque"
+      },
+      "namespace": "starfleet-085-010-01-02"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "expected": {
+        "metadata": {
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod",
+      "namespace": "starfleet-085-010-01-02"
+    }
+  ],
+  "behavior": []
+}

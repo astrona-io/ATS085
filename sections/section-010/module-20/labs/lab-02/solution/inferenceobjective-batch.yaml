@@ -1,0 +1,11 @@
+apiVersion: llm-d.ai/v1
+kind: InferenceObjective
+metadata:
+  name: batch
+  namespace: starfleet-085-010-02-02
+spec:
+  priority: -5
+  poolRefs:
+  - group: inference.networking.k8s.io
+    kind: InferencePool
+    name: llama-pool

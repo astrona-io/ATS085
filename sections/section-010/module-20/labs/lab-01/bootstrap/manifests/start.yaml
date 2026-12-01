@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-085-010-02-01
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: llama-pool
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 spec:
   replicas: 3
   selector:
@@ -39,7 +39,7 @@ apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
   name: llama-pool
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 spec:
   targetPorts:
   - number: 8000
@@ -56,13 +56,13 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 spec:
   selector:
     app: llama-pool-epp
@@ -76,7 +76,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 spec:
   replicas: 1
   selector:
@@ -96,7 +96,7 @@ spec:
         - --pool-name
         - "llama-pool"
         - --pool-namespace
-        - "starfleet"
+        - "starfleet-085-010-02-01"
         - --v
         - "4"
         - --zap-encoder
@@ -134,7 +134,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: llama-pool-epp-plugins
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 data:
   default-plugins.yaml: |
     apiVersion: llm-d.ai/v1
@@ -163,7 +163,7 @@ kind: Role
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: llama-pool-epp-pod-read
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 rules:
 - apiGroups: ["llm-d.ai"]
   resources: ["inferenceobjectives", "inferencemodelrewrites"]
@@ -179,11 +179,11 @@ kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: llama-pool-epp-pod-read-binding
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 subjects:
 - kind: ServiceAccount
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -192,7 +192,7 @@ roleRef:
 kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: llama-pool-epp-auth-reviewer
+  name: llama-pool-epp-auth-reviewer-085-010-02-01
 rules:
 - apiGroups: ["authentication.k8s.io"]
   resources: ["tokenreviews"]
@@ -204,21 +204,21 @@ rules:
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: llama-pool-epp-auth-reviewer-binding
+  name: llama-pool-epp-auth-reviewer-binding-085-010-02-01
 subjects:
 - kind: ServiceAccount
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: llama-pool-epp-auth-reviewer
+  name: llama-pool-epp-auth-reviewer-085-010-02-01
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
   labels:
     app: shuttle
 spec:
@@ -238,7 +238,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: starfleet-gateway
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 spec:
   gatewayClassName: starfleet-pool
   listeners:
@@ -255,7 +255,7 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
   name: starfleet-proxy
-  namespace: starfleet
+  namespace: starfleet-085-010-02-01
 spec:
   provider:
     type: Kubernetes

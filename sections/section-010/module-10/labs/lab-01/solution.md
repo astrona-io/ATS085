@@ -1,21 +1,19 @@
-# Route LLM Requests By Model Name: Solution
+# Route LLM Requests By Model Name — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one new `AIServiceBackend` and one change to the route. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-010-01-01)"
-```
-
-## Step 1: Look at what exists
-
-The route has a rule for the small model only. The large model has a `Backend` but no `AIServiceBackend`.
+## Step 1: look at the starting state
 
 ```sh
-kubectl -n starfleet get aigatewayroute starfleet-models -o yaml
-kubectl -n starfleet get aiservicebackend,backends.gateway.envoyproxy.io
+kubectl -n starfleet-085-010-01-01 get aigatewayroute starfleet-models -o yaml
+kubectl -n starfleet-085-010-01-01 get aiservicebackend,backends.gateway.envoyproxy.io
 ```
 
-## Step 2: Create the missing AIServiceBackend
+The route has one rule, for `starfleet-small`. Both model servers have a `Backend`, but only `model-small` has an `AIServiceBackend`.
+
+## Step 2: create the AIServiceBackend (check `large-backend`)
+
+Envoy AI Gateway does not send traffic to a `Backend` directly. An `AIServiceBackend` wraps the `Backend` and says which API schema the server speaks. The simulated servers speak the OpenAI chat API, so the schema is `OpenAI`.
 
 Save this as `aiservicebackend-model-large.yaml`:
 
@@ -24,7 +22,7 @@ apiVersion: aigateway.envoyproxy.io/v1beta1
 kind: AIServiceBackend
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-01-01
 spec:
   schema:
     name: OpenAI
@@ -40,16 +38,18 @@ Apply it:
 kubectl apply -f aiservicebackend-model-large.yaml
 ```
 
-## Step 3: Add the rule to the route
+## Step 3: add the second rule to the route (check `route-rules`)
 
-Save this as `aigatewayroute-starfleet-models.yaml`. It keeps the first rule and adds the second one.
+The AI gateway reads the `model` field of the request body and copies it into the header `x-ai-eg-model`. Each rule of the route matches that header and names the `AIServiceBackend` that serves the model.
+
+Save this as `aigatewayroute-starfleet-models.yaml`. It keeps the first rule and adds the second one:
 
 ```yaml
 apiVersion: aigateway.envoyproxy.io/v1beta1
 kind: AIGatewayRoute
 metadata:
   name: starfleet-models
-  namespace: starfleet
+  namespace: starfleet-085-010-01-01
 spec:
   parentRefs:
   - name: starfleet-gateway
@@ -78,20 +78,31 @@ Apply it:
 kubectl apply -f aigatewayroute-starfleet-models.yaml
 ```
 
-## Step 4: Check the three cases
+## Step 4: test the models (checks `both-models-answer` and `unknown-model-refused`)
 
-Find the gateway Service, then send a request for each model and for an unknown model.
+Find the Service that Envoy Gateway created for the gateway, then send one request for each model and one for a model that has no rule:
 
 ```sh
-GATEWAY_SERVICE=$(kubectl -n starfleet get svc -l gateway.envoyproxy.io/owning-gateway-name=starfleet-gateway -o jsonpath='{.items[0].metadata.name}')
-kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"model":"starfleet-small","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
-kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"model":"starfleet-large","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
-kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"model":"unknown-model","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
+GATEWAY_SERVICE=$(kubectl -n starfleet-085-010-01-01 get svc -l gateway.envoyproxy.io/owning-gateway-name=starfleet-gateway -o jsonpath='{.items[0].metadata.name}')
+for model in starfleet-small starfleet-large unknown-model; do
+  kubectl -n starfleet-085-010-01-01 exec shuttle -- curl -s -o /dev/null -w "$model %{http_code}\n" \
+    -H 'Content-Type: application/json' \
+    -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}" \
+    "http://$GATEWAY_SERVICE.starfleet-085-010-01-01:80/v1/chat/completions"
+done
 ```
 
-The first two commands must print 200. The third must print a status other than 200. The route can need a few seconds to reach Envoy, so repeat a command that fails once. Submit with `astrona submit -c sections/section-010/module-10/labs/lab-01`, then remove the environment with `astrona destroy ats-085-lab-010-01-01`.
+The first two lines must end in `200`. The line for `unknown-model` must end in another code. Envoy can need a few seconds to load a changed route, so repeat the loop once if a model fails.
+
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Applying the route replaces its rule list. Keep the rule for `starfleet-small` in the file, or that model stops working. A rule that names an `AIServiceBackend` that does not exist leaves the route not accepted: read the status conditions of the route if a request fails.
+> Applying the route replaces its whole rule list. Keep the rule for `starfleet-small` in the file, or that model stops working.
+>
+> A rule that names an `AIServiceBackend` that does not exist makes the route fail. Create the backend first, and read the route's status conditions if a request fails.
+>
+> Do not add a rule without a header match. It would catch every model name, and the unknown model would get an answer.
