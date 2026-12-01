@@ -22,9 +22,11 @@ apply_url https://github.com/llm-d/llm-d-router/releases/download/v1.0.0/manifes
 # Envoy Gateway first: it brings the Gateway API CRDs, which the Agent Router controller indexes on start.
 helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 --namespace envoy-gateway-system --create-namespace \
   -f "$bootstrap_directory/eg-values.yaml" -f "$bootstrap_directory/eg-addon.yaml"
-kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
 helm upgrade --install aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
 helm upgrade --install aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
+# The InferencePool ClusterRole for the envoy-gateway service account ships in the Agent Router chart,
+# so Envoy Gateway only becomes ready after that chart is installed.
+kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
 kubectl wait --timeout=3m -n envoy-ai-gateway-system deployment/ai-gateway-controller --for=condition=Available
 kubectl apply -f "$bootstrap_directory/manifests/"
 kubectl -n starfleet-085-010-02-01 rollout status deployment/llama-pool --timeout=180s

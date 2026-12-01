@@ -452,10 +452,14 @@ Cluster Mesh API server; the chart tarball stays checksummed. The lists:
 
 **Bootstrap order and downloads.**
 
-- Section 010: install Envoy Gateway and wait for it before the Agent
-  Router charts. Envoy Gateway brings the Gateway API CRDs, and
-  `ai-gateway-controller` crashes on start without them (`no matches for
-  kind "Gateway"`). This is the upstream install order.
+- Section 010: install Envoy Gateway before the Agent Router charts.
+  Envoy Gateway brings the Gateway API CRDs, and `ai-gateway-controller`
+  crashes on start without them (`no matches for kind "Gateway"`). Wait for
+  the `envoy-gateway` Deployment only after the Agent Router chart is
+  installed: that chart ships the ClusterRole that lets the `envoy-gateway`
+  service account list InferencePools. Without it the cache never syncs
+  (`cannot list resource "inferencepools"`) and the Deployment never
+  becomes Available.
 - Apply release manifests from a URL through `apply_url` (curl with
   `--retry 5 --retry-all-errors`, then `kubectl apply --server-side`).
   GitHub release downloads fail now and then with a 5xx.

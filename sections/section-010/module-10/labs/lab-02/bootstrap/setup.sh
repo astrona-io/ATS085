@@ -20,9 +20,11 @@ apply_url https://github.com/kubernetes-sigs/gateway-api-inference-extension/rel
 # Envoy Gateway first: it brings the Gateway API CRDs, which the Agent Router controller indexes on start.
 helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 --namespace envoy-gateway-system --create-namespace \
   -f "$bootstrap_directory/eg-values.yaml" -f "$bootstrap_directory/eg-addon.yaml"
-kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
 helm upgrade --install aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
 helm upgrade --install aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
+# The InferencePool ClusterRole for the envoy-gateway service account ships in the Agent Router chart,
+# so Envoy Gateway only becomes ready after that chart is installed.
+kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
 kubectl wait --timeout=3m -n envoy-ai-gateway-system deployment/ai-gateway-controller --for=condition=Available
 # start.yaml creates the namespace, so it goes before extra.yaml (a directory applies in name order).
 kubectl apply -f "$bootstrap_directory/manifests/start.yaml"
