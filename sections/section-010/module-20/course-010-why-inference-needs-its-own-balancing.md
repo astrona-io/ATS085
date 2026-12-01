@@ -77,7 +77,9 @@ The log is in JSON format because the Deployment sets `--zap-encoder json`. A lo
 
 The pool does not replace the Service layer for other purposes. It does not give clients a stable address and it does not create a DNS name. Clients still send requests to the gateway, and the gateway uses the pool to resolve the backend. The pool also does not scale the model servers. Scaling is a separate job for a Deployment or an autoscaler.
 
-Another point matters for failures. The endpoint picker is a single point of decision. If it is not reachable, the gateway cannot choose a pod. The `endpointPickerRef` field of the pool has a `failureMode` that decides what the gateway does then: it either fails the request or falls back to ordinary balancing over the pool pods. Check the field of the version you run before you rely on a behaviour.
+Another point matters for failures. The endpoint picker is a single point of decision. If it is not reachable, the gateway cannot choose a pod. The `endpointPickerRef` field of the pool has a `failureMode` that decides what the gateway does then: `FailClose`, the default, fails the request, and `FailOpen` lets the request go on without the picker's choice, so the gateway itself picks a pool pod.
+
+The pool also does not read the model name. All pods of one pool serve the same base model, so a gateway that serves several models needs one pool per model and a way to tell the requests apart. An OpenAI-style request carries the model name in the `model` field of its JSON body, and an `HTTPRoute` can match only headers, paths and query parameters. A body-based router fills this gap: it is an extra filter in the gateway that copies the `model` field into the request header `X-Gateway-Model-Name`. An `HTTPRoute` can then match that header and send each model to its own pool. This model-based routing works the same way as the `x-ai-eg-model` header that Envoy AI Gateway sets.
 
 ## What to remember
 

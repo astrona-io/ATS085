@@ -78,6 +78,25 @@ metadata:
 
 If the requested address is taken or outside every matching pool, the condition shows that the request was not satisfied. Cilium does not fall back to another address for a named request.
 
+## Which Services LB IPAM serves
+
+A cluster can run more than one load balancer implementation, for example a cloud provider's controller next to Cilium. The Service field `spec.loadBalancerClass` says which implementation must handle the Service. You can set it only when you create the Service; Kubernetes does not let you change it later.
+
+LB IPAM gives addresses to Services without a class, and to Services with one of the two Cilium classes:
+
+- `io.cilium/l2-announcer`: the address is announced with L2 announcements, the topic of the next part.
+- `io.cilium/bgp-control-plane`: the address is announced by the Cilium BGP control plane, the topic of the next module.
+
+```yaml
+spec:
+  type: LoadBalancer
+  loadBalancerClass: io.cilium/l2-announcer
+```
+
+LB IPAM ignores a Service with any other class completely. It does not even write a condition into the Service status, so the Service simply stays without an external address. If you want LB IPAM to serve only Services that name a Cilium class, install Cilium with the Helm value `defaultLBServiceIPAM=none`.
+
+A Service of type `LoadBalancer` also gets a node port by default, like a `NodePort` Service. With Cilium, clients send traffic to the load balancer address itself and Cilium on the node forwards it, so clients never use the node port. Set `spec.allocateLoadBalancerNodePorts: false` to create the Service without node ports.
+
 ## Which range to choose
 
 LB IPAM does not check that an address is reachable. It only hands out addresses from your pool. The range must be an address range that your network can deliver to the cluster nodes. In a cloud or a data centre, choose addresses that the network team reserved for this use. When the range lies in the same network as the nodes, L2 announcements can deliver it, as the next part shows. When it lies in another network, a routing protocol such as BGP must advertise it.
