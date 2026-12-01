@@ -16,7 +16,7 @@ Traffic across clusters needs care. A Service is shared only when every cluster 
 
 Each module has its own playground: two private `kind` clusters, `west` and `east`, that run Kubernetes v1.37 and Cilium. Start it from the first page of the module and keep it running while you read, because every page has commands to try. Two clusters with Cilium need more memory than one, so stop other playgrounds first.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in two fresh clusters and checks your result. Each module ends with a summary and a short knowledge check. The section ends with a capstone lab that combines its skills.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in two fresh clusters and checks your result. Each module ends with a summary and a short knowledge check.
 
 ## By the end of this section
 

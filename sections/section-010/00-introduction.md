@@ -15,7 +15,7 @@ The section moves from routing by model name to balancing load across model serv
 
 Each module has its own playground: a kind cluster that runs Kubernetes v1.37 with Envoy Gateway, Agent Router (formerly Envoy AI Gateway) and the Gateway API Inference Extension. Simulated model servers stand in for real models, so no GPU is needed. Start the playground from the first page of the module and keep it running while you read.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the capstone lab at the end combines the skills of the whole section.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check.
 
 ## By the end of this section
 

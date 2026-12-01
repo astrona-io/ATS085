@@ -197,33 +197,6 @@ modules:
     path: sections/section-010/module-20/quiz.yaml
     question_count: 10
     pass_score: 70
-  - type: reading
-    title: Serve Two Models And A Pool Through One Gateway — Task
-    path: sections/section-010/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Serve Two Models And A Pool Through One Gateway
-    path: sections/section-010/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 40m
-    topic: optimizing-llm-traffic
-    task_kind: build
-    learning_goals:
-    - The AIServiceBackend model-large uses the OpenAI schema and points at the Backend model-large
-    - The AIGatewayRoute starfleet-models sends starfleet-large to model-large and keeps the rule for starfleet-small
-    - The HTTPRoute pool-route matches pool.starfleet.test, sends every path to the InferencePool llama-pool and has a 120 second request timeout
-    - pool-route reports Accepted and ResolvedRefs as True
-    - shuttle gets HTTP 200 for both models through the gateway, and no 200 for a model without a rule
-    - shuttle gets HTTP 200 for starfleet-llama with the host name pool.starfleet.test, with the pool and the picker unchanged
-    tags:
-    - ckne
-    - advanced-traffic-management
-    - envoy-ai-gateway
-    - llm
-    resources:
-    - name: Agent Router documentation
-      url: https://theagentrouter.ai/docs/
-    - name: Gateway API Inference Extension
-      url: https://gateway-api-inference-extension.sigs.k8s.io/
 - id: module-020
   title: Implementing Routing to Expose Networks
   description: 'Exposes services from clusters without a cloud provider: the Cilium
@@ -231,9 +204,6 @@ modules:
     controller.'
   status: alpha
   content:
-  - type: reading
-    title: Serve Two Models And A Pool Through One Gateway — Solution
-    path: sections/section-010/capstone/labs/lab-01/solution.md
   - type: reading
     title: Implementing Routing to Expose Networks
     path: sections/section-020/00-introduction.md
@@ -307,6 +277,37 @@ modules:
   - type: reading
     title: Host Network Mode
     path: sections/section-020/module-10/course-030-host-network-mode.md
+  - type: reading
+    title: Attaching Routes To A Cilium Gateway
+    path: sections/section-020/module-10/course-040-attaching-routes-to-a-cilium-gateway.md
+  - type: reading
+    title: Publish A Gateway And Route Requests By Path — Task
+    path: sections/section-020/module-10/labs/lab-03/question.md
+  - type: lab
+    title: Publish A Gateway And Route Requests By Path
+    path: sections/section-020/module-10/labs/lab-03
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: gateway-api-and-lb-ipam
+    task_kind: build
+    learning_goals:
+    - Create a CiliumLoadBalancerIPPool that serves every Service and see the Gateway become Programmed
+    - Attach an HTTPRoute with a path rule and a catch-all rule to a Cilium gateway and read its conditions
+    - Prove both rules end to end from a client pod
+    tags:
+    - ckne
+    - advanced-traffic-management
+    - cilium
+    - gateway-api
+    - lb-ipam
+    resources:
+    - name: Cilium Gateway API
+      url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
+    - name: Cilium LB IPAM
+      url: https://docs.cilium.io/en/stable/network/lb-ipam/
+  - type: reading
+    title: Publish A Gateway And Route Requests By Path — Solution
+    path: sections/section-020/module-10/labs/lab-03/solution.md
   - type: reading
     title: Summary
     path: sections/section-020/module-10/course-100-summary.md
@@ -495,42 +496,12 @@ modules:
     path: sections/section-020/module-40/quiz.yaml
     question_count: 10
     pass_score: 70
-  - type: reading
-    title: Publish A Gateway On A Local Address — Task
-    path: sections/section-020/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Publish A Gateway On A Local Address
-    path: sections/section-020/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 45m
-    topic: gateway-api-and-lb-ipam
-    task_kind: build
-    learning_goals:
-    - Give a Gateway an address from a Cilium pool and announce it on the local network
-    - Attach an HTTPRoute with a path rule and a catch-all rule and read its conditions
-    - Prove the route end to end from a client pod
-    tags:
-    - ckne
-    - advanced-traffic-management
-    - cilium
-    - gateway-api
-    - lb-ipam
-    resources:
-    - name: Cilium Gateway API
-      url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
-    - name: Cilium LB IPAM
-      url: https://docs.cilium.io/en/stable/network/lb-ipam/
-    - name: Cilium L2 announcements
-      url: https://docs.cilium.io/en/stable/network/l2-announcements/
 - id: module-030
   title: Configuring Egress Gateways for Cluster Exit Traffic
   description: Gives selected Pods a stable source address for traffic that leaves
     the cluster with the Cilium egress gateway.
   status: alpha
   content:
-  - type: reading
-    title: Publish A Gateway On A Local Address — Solution
-    path: sections/section-020/capstone/labs/lab-01/solution.md
   - type: reading
     title: Configuring Egress Gateways for Cluster Exit Traffic
     path: sections/section-030/00-introduction.md
@@ -682,28 +653,6 @@ modules:
     path: sections/section-030/module-20/quiz.yaml
     question_count: 9
     pass_score: 70
-  - type: reading
-    title: Build An Egress Path For One Team — Task
-    path: sections/section-030/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Build An Egress Path For One Team
-    path: sections/section-030/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 30m
-    topic: egress-gateway
-    task_kind: build
-    learning_goals:
-    - Only the node ...-worker carries egress-node=true
-    - The policy selects app=shuttle in the namespace starfleet only
-    - The destination is 198.51.100.0/24 and 198.51.100.0/28 is excluded
-    tags:
-    - ckne
-    - advanced-traffic-management
-    - cilium
-    - egress-gateway
-    resources:
-    - name: Cilium egress gateway
-      url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
 - id: module-040
   title: Implementing Cross Cluster Service Discovery and Load Balancing
   description: Connects clusters with Cilium Cluster Mesh and shares Services between
@@ -711,9 +660,6 @@ modules:
     Services API.
   status: alpha
   content:
-  - type: reading
-    title: Build An Egress Path For One Team — Solution
-    path: sections/section-030/capstone/labs/lab-01/solution.md
   - type: reading
     title: Implementing Cross Cluster Service Discovery and Load Balancing
     path: sections/section-040/00-introduction.md
@@ -924,34 +870,6 @@ modules:
     path: sections/section-040/module-30/quiz.yaml
     question_count: 10
     pass_score: 70
-  - type: reading
-    title: Design The Traffic Between Two Clusters — Task
-    path: sections/section-040/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Design The Traffic Between Two Clusters
-    path: sections/section-040/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: cluster-mesh
-    task_kind: build
-    learning_goals:
-    - Make probe, scout and bridge global in both clusters
-    - Prefer local scout backends in west with failover
-    - Keep the bridge backends of west at home while west still uses east
-    - Verify the traffic view from both clusters
-    tags:
-    - ckne
-    - advanced-traffic-management
-    - cilium
-    - cluster-mesh
-    resources:
-    - name: Cilium Cluster Mesh
-      url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
-    - name: Cilium global services
-      url: https://docs.cilium.io/en/stable/network/clustermesh/services/
-  - type: reading
-    title: Design The Traffic Between Two Clusters — Solution
-    path: sections/section-040/capstone/labs/lab-01/solution.md
   - type: quiz
     title: 'Final Knowledge Check: Advanced Traffic Management'
     path: sections/final-domain-quiz.yaml

@@ -240,8 +240,7 @@ the model for the context guard; copy the shared lab files from
 
 - **Own namespaces.** Name each namespace `<role>-<training>-<section>-<module>-<lab>`
   from the lab's `metadata.name`: `starfleet-085-020-02-01`,
-  `outpost-085-020-02-01`. A capstone uses `cap` as its module:
-  `starfleet-085-020-cap-01`. Never a bare `starfleet` or `outpost`.
+  `outpost-085-020-02-01`. Never a bare `starfleet` or `outpost`.
 - **Keep the context guard; no hardcoded cluster.** Every script and helper
   refuses to run unless `kubectl config current-context` is the lab's own
   context, read from `${ASTRONA_KUBE_CONTEXT:-kind-astro-<lab>}` so the guard
@@ -273,13 +272,11 @@ the model for the context guard; copy the shared lab files from
   start), then `solution/apply.sh`, then `testing/wait-solved.sh`.
 - **Exam time.** The lab's `astrona.yaml` entry sets `estimated_duration`
   (for example `10m`): the exam time for a prepared student. A module lab
-  takes at most 20 minutes. A section capstone combines the section's skills
-  and takes at most 60 minutes. `question.md` carries no time line.
-- **Capstones are an exception.** The four section capstones stay as they
-  are (maintainer decision, 2026-12-01), even where they have more than the
-  3 to 5 checks or take longer than the 20 minutes that the ATS031 lab rules
-  allow. Do not split or trim a capstone to meet those limits; the limits
-  apply to module labs.
+  takes at most 20 minutes. `question.md` carries no time line.
+- **No capstones.** The course has no section capstones (maintainer
+  decision, 2026-12-01, which removed them). Every graded skill has a
+  module lab right after the part that teaches it; when a skill has no lab,
+  add one to that module instead of a section-wide task.
 - **No `examScope`.** `astrona-content` has no CKNE exam profile yet
   (`exams/kubestronaut/` has CKA, CKAD, CKS, KCNA and KCSA only), and every
   lab here installs Cilium or Envoy Gateway on a kind cluster without the
@@ -481,8 +478,7 @@ Cluster Mesh API server; the chart tarball stays checksummed. The lists:
   every check.
 
 - Playground: `ats-085-playground-<section>-<module>`.
-- Lab: `ats-085-lab-<section>-<module>-<lab>`; capstone
-  `ats-085-lab-<section>-cap-01`. The module part of `metadata.name` keeps
+- Lab: `ats-085-lab-<section>-<module>-<lab>`. The module part of `metadata.name` keeps
   the old two-digit number (`ats-085-lab-020-02-01` lives in `module-20`).
 - Example workloads: `bridge`, `scout`, `shuttle` and `probe` in
   `starfleet` and `outpost`. The names are labels only.
@@ -490,8 +486,7 @@ Cluster Mesh API server; the chart tarball stays checksummed. The lists:
 ### Playground and graded lab scope
 
 Each module has one private, ungraded playground (`module-N0/playground/`) and
-graded labs (`module-N0/labs/lab-NN/`). Each section ends with a capstone lab
-(`section-0N0/capstone/labs/lab-01/`) after its last module. Register each
+graded labs (`module-N0/labs/lab-NN/`). Register each
 graded task, its launch entry and its solution directly after the reading it
 practises. Use context guards and bounded waits; node commands may target only
 this environment's containers.
