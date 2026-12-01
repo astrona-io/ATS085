@@ -45,7 +45,7 @@ if wants('lease-exists'):
     l2_policy()
     leases = json.loads(kubectl('-n', 'kube-system', 'get', 'lease', '-o', 'json'))['items']
     names = [item['metadata']['name'] for item in leases]
-    assert 'cilium-l2announce-' + NS + '-bridge' in names, 'No lease cilium-l2announce-' + NS + '-bridge in kube-system: no node announces the address'
+    assert 'cilium-l2announce-' + NS + '.bridge' in names, 'No lease cilium-l2announce-' + NS + '.bridge in kube-system: no node announces the address'
 if wants('service-answers'):
     pool()
     l2_policy()

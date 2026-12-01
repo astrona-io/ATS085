@@ -26,7 +26,7 @@ The diagram shows two points. Only one node answers for an address. And the node
 
 Several nodes must not answer for the same address, or the client would receive conflicting replies. Cilium solves this with a Kubernetes `Lease` for each announced Service. The agents on the eligible nodes compete for the lease, and the holder answers the ARP requests. If the holder fails, the lease expires, another node takes it and announces the address. The new holder sends a gratuitous ARP so that clients update what they remember.
 
-Each lease is a normal object in the namespace `kube-system`, with a name that starts with `cilium-l2announce-`. The holder field names the node.
+Each lease is a normal object in the namespace `kube-system`, named `cilium-l2announce-<namespace>.<service>`, with a dot before the Service name. The holder field names the node.
 
 ## Enable the feature
 

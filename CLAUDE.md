@@ -450,6 +450,26 @@ Cluster Mesh API server; the chart tarball stays checksummed. The lists:
   so on). When you add or bump an image, update the list of every
   environment that uses it.
 
+**Bootstrap order and downloads.**
+
+- Section 010: install Envoy Gateway and wait for it before the Agent
+  Router charts. Envoy Gateway brings the Gateway API CRDs, and
+  `ai-gateway-controller` crashes on start without them (`no matches for
+  kind "Gateway"`). This is the upstream install order.
+- Apply release manifests from a URL through `apply_url` (curl with
+  `--retry 5 --retry-all-errors`, then `kubectl apply --server-side`).
+  GitHub release downloads fail now and then with a 5xx.
+- A bootstrap directory with several manifests applies in name order. Apply
+  the file that creates the namespace first, by name.
+- Section 040: the setup downloads the cilium CLI v0.20.3 into its work
+  directory, checks it against the release's sha256, and puts it first on
+  `PATH`. The CI runner has no cilium CLI.
+- Cilium names an L2 announcement lease
+  `cilium-l2announce-<namespace>.<service>` (a dot before the Service).
+- Before the setup ends, wait for any state a grader reads from the
+  datapath (for example the egress table), so the untouched lab fails
+  every check.
+
 - Playground: `ats-085-playground-<section>-<module>`.
 - Lab: `ats-085-lab-<section>-<module>-<lab>`; capstone
   `ats-085-lab-<section>-cap-01`. The module part of `metadata.name` keeps

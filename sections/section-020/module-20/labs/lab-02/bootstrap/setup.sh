@@ -24,6 +24,8 @@ kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s
 kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s
 kubectl -n kube-system rollout status deployment/hubble-ui --timeout=300s
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
-kubectl apply -f "$bootstrap_directory/manifests/"
+# start.yaml creates the namespace, so it goes before extra.yaml (a directory applies in name order).
+kubectl apply -f "$bootstrap_directory/manifests/start.yaml"
+kubectl apply -f "$bootstrap_directory/manifests/extra.yaml"
 kubectl -n "$namespace" rollout status deployment/bridge --timeout=180s
 kubectl -n "$namespace" wait --for=condition=Ready pod/shuttle --timeout=120s

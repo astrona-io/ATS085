@@ -26,3 +26,20 @@ kubectl label node "$cluster-worker" egress-node=true --overwrite
 sed "s/__CLUSTER__/$cluster/g" "$bootstrap_directory/manifests/start.yaml" | kubectl apply -f -
 kubectl -n starfleet-085-030-02-01 wait --for=condition=Ready pod/shuttle pod/decoy --timeout=120s
 kubectl apply -f "$bootstrap_directory/policy.yaml"
+# Wait until the agent on the second worker has programmed the wide policy for both Pods,
+# so the starting state is the one the task describes (decoy still routed through the gateway).
+agent="$(kubectl -n kube-system get pod -l k8s-app=cilium --field-selector spec.nodeName="$cluster-worker2" -o jsonpath='{.items[0].metadata.name}')"
+for pod in shuttle decoy; do
+  address="$(kubectl -n starfleet-085-030-02-01 get pod "$pod" -o jsonpath='{.status.podIP}')"
+  for attempt in $(seq 1 60); do
+    table="$(kubectl -n kube-system exec "$agent" -c cilium-agent -- cilium-dbg bpf egress list || true)"
+    if grep -qw -- "$address" <<<"$table"; then
+      break
+    fi
+    if [[ "$attempt" -eq 60 ]]; then
+      printf 'The egress table on %s has no row for %s after 120s\n' "$cluster-worker2" "$pod" >&2
+      exit 1
+    fi
+    sleep 2
+  done
+done

@@ -24,6 +24,20 @@ trap 'rm -rf "$work_dir"' EXIT
 curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$work_dir/cilium.tgz"
 echo "c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2  $work_dir/cilium.tgz" | shasum -a 256 -c -
 tar -xzf "$work_dir/cilium.tgz" -C "$work_dir"
+# The cilium CLI v0.20.3 runs Cluster Mesh below. It is downloaded and checked here, so the setup does not depend on a CLI on the host.
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cli_platform=linux-amd64 cli_sha256=b987ad0d195310d3fc96553aa7bcd41d1e97b64713ecdfee3eb48dd27e1ec7d7 ;;
+  Linux-aarch64 | Linux-arm64) cli_platform=linux-arm64 cli_sha256=fa1bd66b407ec205e88746fc0b17590a247f255bf71bb9dfb0008b14d158f68d ;;
+  Darwin-x86_64) cli_platform=darwin-amd64 cli_sha256=6141f85d8ddb9c2b26fb0ab7eb2ed7a5d0e9efe1fe59006419f30d8c2434b60c ;;
+  Darwin-arm64) cli_platform=darwin-arm64 cli_sha256=5a53acbe09f1515f52b7e625517872dd0d0e02e2f6082c919527cc507b110a15 ;;
+  *) printf 'No cilium CLI build for %s\n' "$(uname -sm)" >&2; exit 1 ;;
+esac
+curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120 \
+  "https://github.com/cilium/cilium-cli/releases/download/v0.20.3/cilium-$cli_platform.tar.gz" -o "$work_dir/cilium-cli.tar.gz"
+echo "$cli_sha256  $work_dir/cilium-cli.tar.gz" | shasum -a 256 -c -
+mkdir -p "$work_dir/bin"
+tar -xzf "$work_dir/cilium-cli.tar.gz" -C "$work_dir/bin" cilium
+export PATH="$work_dir/bin:$PATH"
 # One certificate authority for both clusters. Cluster Mesh needs every cluster to trust the certificates of the others.
 openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=Cilium CA" \
   -keyout "$work_dir/ca.key" -out "$work_dir/ca.crt" >/dev/null 2>&1

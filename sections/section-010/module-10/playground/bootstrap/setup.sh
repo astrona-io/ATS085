@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Gateway API Inference Extension CRDs, Agent Router and Envoy Gateway,
+# Installs Gateway API Inference Extension CRDs, Envoy Gateway and Agent Router,
 # then creates the starting state. Versions: GAIE CRDs v1.6.2, Agent Router v1.3.0, Envoy Gateway v1.10.0.
 # UNTESTED: static checks only.
 set -euo pipefail
@@ -8,13 +8,22 @@ if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-playground-010-
   exit 1
 fi
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
-kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.6.2/manifests.yaml
-helm upgrade --install aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
-helm upgrade --install aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
-kubectl wait --timeout=3m -n envoy-ai-gateway-system deployment/ai-gateway-controller --for=condition=Available
+# Downloads a release manifest with retries (GitHub answers with a 5xx now and then), then applies it.
+apply_url() {
+  local file
+  file="$(mktemp)"
+  curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120 "$1" -o "$file"
+  kubectl apply --server-side -f "$file"
+  rm -f "$file"
+}
+apply_url https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.6.2/manifests.yaml
+# Envoy Gateway first: it brings the Gateway API CRDs, which the Agent Router controller indexes on start.
 helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 --namespace envoy-gateway-system --create-namespace \
   -f "$bootstrap_directory/eg-values.yaml" -f "$bootstrap_directory/eg-addon.yaml"
 kubectl wait --timeout=3m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
+helm upgrade --install aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
+helm upgrade --install aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.3.0 --namespace envoy-ai-gateway-system --create-namespace
+kubectl wait --timeout=3m -n envoy-ai-gateway-system deployment/ai-gateway-controller --for=condition=Available
 kubectl apply -f "$bootstrap_directory/manifests/"
 kubectl -n starfleet rollout status deployment/model-small --timeout=180s
 kubectl -n starfleet rollout status deployment/model-large --timeout=180s

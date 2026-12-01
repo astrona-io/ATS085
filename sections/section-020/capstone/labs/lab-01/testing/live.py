@@ -55,7 +55,7 @@ if wants('policy-spec'):
 if wants('lease-exists'):
     l2_policy()
     leases = json.loads(kubectl('-n', 'kube-system', 'get', 'leases', '-o', 'json'))['items']
-    prefix = 'cilium-l2announce-' + NS + '-'
+    prefix = 'cilium-l2announce-' + NS + '.'
     found = [item for item in leases if item['metadata']['name'].startswith(prefix)]
     assert found and (found[0].get('spec') or {}).get('holderIdentity'), f'No node holds a lease named {prefix}...'
 if wants('route-accepted'):

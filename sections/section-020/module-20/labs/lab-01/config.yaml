@@ -78,7 +78,7 @@ validation:
     source: validation/validate-policy-spec.sh
     points: 1
   - name: lease-exists
-    description: "A node holds the lease cilium-l2announce-<namespace>-bridge for the Service"
+    description: "A node holds the lease cilium-l2announce-<namespace>.bridge for the Service"
     type: file
     source: validation/validate-lease-exists.sh
     points: 1

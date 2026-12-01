@@ -76,10 +76,10 @@ kubectl apply -f l2-policy.yaml
 
 ## Step 5: find the lease (check `lease-exists`)
 
-The nodes elect one announcer per Service through a Kubernetes lease in `kube-system`. The lease is named after the namespace and the Service:
+The nodes elect one announcer per Service through a Kubernetes lease in `kube-system`. The lease is named `cilium-l2announce-<namespace>.<service>`, with a dot before the Service name:
 
 ```sh
-kubectl -n kube-system get lease cilium-l2announce-starfleet-085-020-02-01-bridge
+kubectl -n kube-system get lease cilium-l2announce-starfleet-085-020-02-01.bridge
 ```
 
 The `HOLDER` column names the node that answers for the address. The lease appears a few seconds after the policy.

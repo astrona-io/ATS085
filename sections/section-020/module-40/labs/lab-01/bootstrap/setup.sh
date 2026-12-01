@@ -12,7 +12,15 @@ namespace=starfleet-085-020-04-01
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
 kubectl -n kube-system delete daemonset kube-proxy --ignore-not-found
 kubectl -n kube-system delete configmap kube-proxy --ignore-not-found
-kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/experimental-install.yaml
+# Downloads a release manifest with retries (GitHub answers with a 5xx now and then), then applies it.
+apply_url() {
+  local file
+  file="$(mktemp)"
+  curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120 "$1" -o "$file"
+  kubectl apply --server-side -f "$file"
+  rm -f "$file"
+}
+apply_url https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/experimental-install.yaml
 chart_path="$(mktemp)"
 trap 'rm -f "$chart_path"' EXIT
 curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$chart_path"

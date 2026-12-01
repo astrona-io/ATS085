@@ -69,10 +69,10 @@ kubectl apply -f l2-policy.yaml
 
 ## Step 5: find the lease (check `lease-exists`)
 
-The announcement lease is named `cilium-l2announce-<namespace>-<service>`. List the leases for this namespace:
+The announcement lease is named `cilium-l2announce-<namespace>.<service>`. List the leases for this namespace:
 
 ```sh
-kubectl -n kube-system get leases | grep cilium-l2announce-starfleet-085-020-cap-01-
+kubectl -n kube-system get leases | grep cilium-l2announce-starfleet-085-020-cap-01.
 ```
 
 The line ends with the name of the Gateway's Service, and the `HOLDER` column names the node that answers for the address.
