@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Make A Service Global In Two Clusters (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-040-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -31,41 +30,43 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two connected clusters, west and east, each with local Services probe and bridge. No Service is global."
+    description: "Two connected clusters, west and east, each with the local Services probe, bridge and scout and the client pod shuttle. No Service is global."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: probe-global-west
-    description: "The Service probe in west has the annotation service.cilium.io/global=true"
-    type: file
-    source: validation/validate-probe-global-west.sh
-    hint: "Annotate the Service in the namespace starfleet."
-  - name: probe-global-east
-    description: "The Service probe in east has the annotation service.cilium.io/global=true"
-    type: file
-    source: validation/validate-probe-global-east.sh
-    hint: "Both clusters need the annotation."
-  - name: west-sees-both
-    description: "Requests for probe from west are answered by both clusters"
-    type: file
-    source: validation/validate-west-sees-both.sh
-    hint: "Wait a few seconds after annotating."
-  - name: east-sees-both
-    description: "Requests for probe from east are answered by both clusters"
-    type: file
-    source: validation/validate-east-sees-both.sh
-    hint: "The merge is symmetric."
-  - name: bridge-stays-local
-    description: "Requests for bridge are answered only by the cluster of the client"
-    type: file
-    source: validation/validate-bridge-stays-local.sh
-    hint: "Do not annotate bridge."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-global
+    description: The Service probe has the annotation service.cilium.io/global=true in west and in east
+    type: file
+    source: validation/validate-probe-global.sh
+    points: 1
+  - name: west-sees-both
+    description: Requests for probe from shuttle in west are answered by both clusters
+    type: file
+    source: validation/validate-west-sees-both.sh
+    points: 1
+  - name: east-sees-both
+    description: Requests for probe from shuttle in east are answered by both clusters
+    type: file
+    source: validation/validate-east-sees-both.sh
+    points: 1
+  - name: bridge-stays-local
+    description: The Service bridge stays local; shuttle in each cluster is answered only by its own cluster
+    type: file
+    source: validation/validate-bridge-stays-local.sh
+    points: 1

@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Design The Traffic Between Two Clusters (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-040-cap-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -31,46 +30,48 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two connected clusters with local Services probe, bridge and scout. No Service is global."
+    description: "Two connected clusters, west and east, each with the local Services probe, bridge and scout and the client pod shuttle. No Service is global."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: all-global
-    description: "probe, scout and bridge are global in both clusters"
-    type: file
-    source: validation/validate-all-global.sh
-    hint: "Annotate every Service in both clusters."
-  - name: scout-affinity-local
-    description: "scout in west has affinity local"
-    type: file
-    source: validation/validate-scout-affinity-local.sh
-    hint: "Set service.cilium.io/affinity=local in west."
-  - name: bridge-not-shared
-    description: "bridge in west has shared false"
-    type: file
-    source: validation/validate-bridge-not-shared.sh
-    hint: "Set service.cilium.io/shared=false in west."
-  - name: east-defaults
-    description: "The Services in east have no affinity and no shared annotation"
-    type: file
-    source: validation/validate-east-defaults.sh
-    hint: "Change only the Services in west."
-  - name: west-view
-    description: "From west: probe and bridge show both clusters, scout only west"
-    type: file
-    source: validation/validate-west-view.sh
-    hint: "Wait a few seconds after annotating."
-  - name: east-view
-    description: "From east: probe and scout show both clusters, bridge only east"
-    type: file
-    source: validation/validate-east-view.sh
-    hint: "west must not offer bridge."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-global
+    description: probe is global in both clusters with the default balancing
+    type: file
+    source: validation/validate-probe-global.sh
+    points: 1
+  - name: scout-local-in-west
+    description: scout is global in both clusters and prefers local backends in west only
+    type: file
+    source: validation/validate-scout-local-in-west.sh
+    points: 1
+  - name: bridge-kept-in-west
+    description: bridge is global in both clusters and west does not share its backends
+    type: file
+    source: validation/validate-bridge-kept-in-west.sh
+    points: 1
+  - name: west-view
+    description: "From west: probe and bridge answer from both clusters, scout only from west"
+    type: file
+    source: validation/validate-west-view.sh
+    points: 1
+  - name: east-view
+    description: "From east: probe and scout answer from both clusters, bridge only from east"
+    type: file
+    source: validation/validate-east-view.sh
+    points: 1

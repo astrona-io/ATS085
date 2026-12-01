@@ -1,16 +1,10 @@
 # Export A Service With The MCS-API
 
-Solve this question on: `terminal`
+Clusters `west` (your current context) and `east` are connected with Cilium Cluster Mesh and the Multi-Cluster Services API turned on. Both run the Services `probe` and `bridge` in namespace `starfleet-085-040-03-01`, and nothing is exported yet.
 
-You have two connected clusters, `west` and `east`. Each has the namespace `starfleet` with the Services `probe` and `bridge`, and a client Pod `shuttle`. The Services answer with their cluster name, for example `probe from west`. Cilium runs with the Multi-Cluster Services API support, and nothing is exported yet.
+1. Export the Service `probe` from both clusters with a `ServiceExport`. Do not export `bridge`.
+2. Both clusters must have a `ServiceImport` named `probe`.
+3. From `shuttle` in `west`, `http://probe.starfleet-085-040-03-01.svc.clusterset.local` must be answered by `probe from west` and `probe from east`.
+4. From `shuttle` in `west`, `http://probe.starfleet-085-040-03-01.svc.cluster.local` must still be answered only by `probe from west`.
 
-Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use. The `east` cluster is a second context; `kubectl config get-contexts` lists both.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-040-03-01)"
-```
-
-1. Export the Service `probe` in the namespace `starfleet` from both clusters with a `ServiceExport`.
-2. Do not export `bridge`, and do not add the global annotation to any Service.
-
-When you finish, both clusters must have a `ServiceImport` named `probe`. Requests from the `shuttle` Pod in `west` to `http://probe.starfleet.svc.clusterset.local` must be answered by both `probe from west` and `probe from east`. Requests to `http://probe.starfleet.svc.cluster.local` must still be answered only by `probe from west`. Do not change the Deployments.
+Do not add the `service.cilium.io/global` annotation to any Service, and do not change the Deployments or the pods.

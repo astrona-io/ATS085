@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Prefer Local Backends And Stop Offering One Service (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-040-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -31,51 +30,43 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two connected clusters. The Services probe, bridge and scout are global in both and have no affinity or shared setting."
+    description: "Two connected clusters. The Services probe, bridge and scout are global in both and have no affinity or shared annotation."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: scout-affinity-local
-    description: "The Service scout in west has affinity local"
-    type: file
-    source: validation/validate-scout-affinity-local.sh
-    hint: "Set service.cilium.io/affinity to local."
-  - name: bridge-not-shared
-    description: "The Service bridge in west has shared false"
-    type: file
-    source: validation/validate-bridge-not-shared.sh
-    hint: "Set service.cilium.io/shared to false."
-  - name: still-global
-    description: "All Services are still global in both clusters"
-    type: file
-    source: validation/validate-still-global.sh
-    hint: "Do not remove the global annotation."
-  - name: east-unchanged
-    description: "The Services in east have no affinity and no shared annotation"
-    type: file
-    source: validation/validate-east-unchanged.sh
-    hint: "Change only the Services in west."
-  - name: west-scout-local
-    description: "Requests for scout from west are answered only by west"
-    type: file
-    source: validation/validate-west-scout-local.sh
-    hint: "Wait a few seconds after annotating."
-  - name: east-bridge-east-only
-    description: "Requests for bridge from east are answered only by east"
-    type: file
-    source: validation/validate-east-bridge-east-only.sh
-    hint: "west must not offer its backends."
-  - name: west-bridge-both
-    description: "Requests for bridge from west are answered by both clusters"
-    type: file
-    source: validation/validate-west-bridge-both.sh
-    hint: "shared false does not stop west from using remote backends."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: scout-prefers-local
+    description: scout in west has affinity local, and shuttle in west is answered only by west
+    type: file
+    source: validation/validate-scout-prefers-local.sh
+    points: 1
+  - name: bridge-not-shared
+    description: bridge in west has shared false, and shuttle in east is answered only by east
+    type: file
+    source: validation/validate-bridge-not-shared.sh
+    points: 1
+  - name: west-bridge-both
+    description: shuttle in west is still answered by bridge in both clusters
+    type: file
+    source: validation/validate-west-bridge-both.sh
+    points: 1
+  - name: others-unchanged
+    description: Every Service is still global, probe and the Services in east keep the defaults
+    type: file
+    source: validation/validate-others-unchanged.sh
+    points: 1

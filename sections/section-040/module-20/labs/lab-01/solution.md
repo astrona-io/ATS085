@@ -1,53 +1,66 @@
-# Prefer Local Backends And Stop Offering One Service: Solution
+# Prefer Local Backends And Stop Offering One Service — Solution
 
-Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with two annotations on Services in `west`. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+
+## Step 1: look at the starting state
+
+Store both context names. The current context is `west`; the other name in the list is `east`:
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-040-02-01)"
 WEST=$(kubectl config current-context)
 kubectl config get-contexts -o name
+EAST=<the-other-context>
+NS=starfleet-085-040-02-01
 ```
 
-Pick the name of the second context from the list and store it:
+List the Cilium annotations of the Services in both clusters:
 
 ```sh
-EAST=<the-east-context>
-```
-
-## Step 1: Look at the start state
-
-```sh
-for s in scout bridge; do
-  kubectl --context $WEST -n starfleet get svc $s -o jsonpath='{.metadata.name} {.metadata.annotations}{"\n"}'
+for c in "$WEST" "$EAST"; do
+  kubectl --context "$c" -n "$NS" get service probe bridge scout \
+    -o custom-columns='NAME:.metadata.name,ANNOTATIONS:.metadata.annotations'
 done
-kubectl --context $WEST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 30); do curl -s -m 3 http://scout; done' | sort | uniq -c
 ```
 
-Both Services carry only the global annotation, and the answers come from both clusters.
+Every Service has `service.cilium.io/global: true` and nothing else.
 
-## Step 2: Prefer local backends for scout
+## Step 2: prefer local backends for scout (check `scout-prefers-local`)
+
+The annotation `service.cilium.io/affinity` changes which backends a global Service uses. With `local`, a cluster sends requests to its own backends while it has healthy ones, and uses the backends of the other clusters only when none remain. That is the failover the task asks for. The annotation acts only in the cluster that has it, so `east` keeps the default.
 
 ```sh
-kubectl --context $WEST -n starfleet annotate svc scout service.cilium.io/affinity=local
+kubectl --context "$WEST" -n "$NS" annotate service scout service.cilium.io/affinity=local --overwrite
 ```
 
-## Step 3: Stop offering bridge
+## Step 3: stop sharing bridge from west (check `bridge-not-shared`)
+
+`service.cilium.io/shared: "false"` keeps a global Service from offering its local backends to the other clusters. `east` then sees only its own `bridge` backends.
 
 ```sh
-kubectl --context $WEST -n starfleet annotate svc bridge service.cilium.io/shared=false
+kubectl --context "$WEST" -n "$NS" annotate service bridge service.cilium.io/shared=false --overwrite
 ```
 
-## Step 4: Check
+## Step 4: test from both clusters (checks `west-bridge-both` and `others-unchanged`)
+
+`shared` works in one direction only. `west` still receives the backends that `east` shares, so `shuttle` in `west` keeps using both clusters:
 
 ```sh
-kubectl --context $WEST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 30); do curl -s -m 3 http://scout; done' | sort | uniq -c
-kubectl --context $EAST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 30); do curl -s -m 3 http://bridge; done' | sort | uniq -c
-kubectl --context $WEST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 30); do curl -s -m 3 http://bridge; done' | sort | uniq -c
+kubectl --context "$WEST" -n "$NS" exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 1 http://scout; done' | sort | uniq -c
+kubectl --context "$WEST" -n "$NS" exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 1 http://bridge; done' | sort | uniq -c
+kubectl --context "$EAST" -n "$NS" exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 1 http://bridge; done' | sort | uniq -c
 ```
 
-The first test shows only `scout from west`. The second shows only `bridge from east`. The third shows both clusters. Allow a few seconds for the agents to read the change, then repeat. Submit with `astrona submit -c sections/section-040/module-20/labs/lab-01`, then remove the environment with `astrona destroy ats-085-lab-040-02-01`.
+The first command lists only `scout from west`. The second lists both `bridge from west` and `bridge from east`. The third lists only `bridge from east`. Run the annotation listing from Step 1 again: `probe` and the Services in `east` still have only the global annotation.
+
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Set the annotations on the Services in `west`, not in `east`. Do not remove `service.cilium.io/global`, and do not change `probe`. The value of `shared` must be `false`, in lower case.
+> Do not remove `service.cilium.io/global` to keep `bridge` away from `east`. A Service that is not global stops using the backends of `east` too, and the `west` client loses half of `bridge`.
+>
+> Annotate only the Services in `west`. Setting `shared: "false"` on `bridge` in `east` as well would also hide the `east` backends from `west`.
+>
+> Use `affinity=local`, not `affinity=remote`. `remote` sends `west` clients to `east` first.

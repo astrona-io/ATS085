@@ -1,15 +1,10 @@
 # Allow Only One Cluster With A Network Policy
 
-Solve this question on: `terminal`
+Clusters `west` (your current context) and `east` share the global Service `probe` in namespace `starfleet-085-040-01-02`, and the pod `shuttle` (label `app=shuttle`) runs in both. Only clients of `west` may call `probe`, in either cluster.
 
-You have two connected clusters, `west` and `east`. In both, the Service `probe` in `starfleet` is global and answers with its cluster name, for example `probe from west`. The client Pod `shuttle` runs in both clusters. Only the clients of `west` may call `probe`, in both clusters.
+1. In `west`, create a `CiliumNetworkPolicy` named `probe-from-west` that selects the pods labelled `app=probe` and allows ingress only from pods labelled `app=shuttle` in the cluster `west`.
+2. Create the same policy in `east`.
+3. `shuttle` in `west` must still be answered by `probe` in both clusters.
+4. `shuttle` in `east` must get no answer from `probe`.
 
-Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use. The `east` cluster is a second context; `kubectl config get-contexts` lists both.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-040-01-02)"
-```
-
-Create a `CiliumNetworkPolicy` named `probe-from-west` in the namespace `starfleet` of **both** clusters. It selects the Pods with the label `app=probe`, and it allows ingress only from the Pods with the label `app=shuttle` in the cluster `west`, which the label `io.cilium.k8s.policy.cluster` identifies.
-
-When you finish, requests for `http://probe` from `shuttle` in `west` must be answered by both `probe from west` and `probe from east`, and requests from `shuttle` in `east` must receive no answer. Do not change the Deployments or the annotations.
+Do not change the Deployments, the pods or the Service annotations.

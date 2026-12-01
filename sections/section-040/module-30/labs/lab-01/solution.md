@@ -1,29 +1,31 @@
-# Export A Service With The MCS-API: Solution
+# Export A Service With The MCS-API — Solution
 
-Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one `ServiceExport`, applied in both clusters. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+
+## Step 1: look at the starting state
+
+Store both context names. The current context is `west`; the other name in the list is `east`:
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-040-03-01)"
 WEST=$(kubectl config current-context)
 kubectl config get-contexts -o name
+EAST=<the-other-context>
+NS=starfleet-085-040-03-01
 ```
 
-Pick the name of the second context from the list and store it:
+Check that the Multi-Cluster Services API resources exist and that nothing is exported:
 
 ```sh
-EAST=<the-east-context>
+kubectl --context "$WEST" api-resources --api-group=multicluster.x-k8s.io
+kubectl --context "$WEST" -n "$NS" get serviceexports,serviceimports
+kubectl --context "$EAST" -n "$NS" get serviceexports,serviceimports
 ```
 
-## Step 1: Look at the start state
+The first command lists `serviceexports` and `serviceimports`. The other two report that no resources are found.
 
-```sh
-kubectl --context $WEST -n starfleet get serviceexports,serviceimports
-kubectl --context $WEST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 10); do curl -s -m 3 http://probe; done' | sort | uniq -c
-```
+## Step 2: export probe from both clusters (check `probe-exported`)
 
-No export or import exists. Every answer is `probe from west`.
-
-## Step 2: Export the Service in both clusters
+A `ServiceExport` has no spec. Its name and namespace say which Service to export, so it must be called `probe` and live in the namespace of the Service. Each cluster exports only its own backends, so both clusters need the object.
 
 Save this as `serviceexport-probe.yaml`:
 
@@ -32,27 +34,47 @@ apiVersion: multicluster.x-k8s.io/v1beta1
 kind: ServiceExport
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-085-040-03-01
 ```
 
 Apply it in both clusters:
 
 ```sh
-kubectl --context $WEST apply -f serviceexport-probe.yaml
-kubectl --context $EAST apply -f serviceexport-probe.yaml
+kubectl --context "$WEST" apply -f serviceexport-probe.yaml
+kubectl --context "$EAST" apply -f serviceexport-probe.yaml
 ```
 
-## Step 3: Check
+## Step 3: read the ServiceImport (check `serviceimport`)
+
+When a Service is exported, Cilium creates a `ServiceImport` with the same name in every cluster of the set, and a derived Service that holds its virtual address:
 
 ```sh
-kubectl --context $WEST -n starfleet get serviceimport probe
-kubectl --context $WEST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 3 http://probe.starfleet.svc.clusterset.local; done' | sort | uniq -c
-kubectl --context $WEST -n starfleet exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 3 http://probe.starfleet.svc.cluster.local; done' | sort | uniq -c
+kubectl --context "$WEST" -n "$NS" get serviceimport probe -o yaml
+kubectl --context "$EAST" -n "$NS" get serviceimport probe
 ```
 
-The `ServiceImport` exists, the first test shows both answers and the second shows only `probe from west`. The import needs some seconds to appear. Submit with `astrona submit -c sections/section-040/module-30/labs/lab-01`, then remove the environment with `astrona destroy ats-085-lab-040-03-01`.
+Both clusters show the `ServiceImport` `probe`. If it is missing, wait a few seconds and read the conditions of the `ServiceExport` with `kubectl describe`.
+
+## Step 4: call both names (checks `clusterset-name` and `local-name-stays-local`)
+
+CoreDNS answers names in the zone `clusterset.local` with the virtual address of the imported Service, which reaches the backends of every exporting cluster. The `cluster.local` name still points at the local Service:
+
+```sh
+kubectl --context "$WEST" -n "$NS" exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 1 http://probe.starfleet-085-040-03-01.svc.clusterset.local; done' | sort | uniq -c
+kubectl --context "$WEST" -n "$NS" exec shuttle -- sh -c 'for i in $(seq 1 20); do curl -s -m 1 http://probe.starfleet-085-040-03-01.svc.cluster.local; done' | sort | uniq -c
+```
+
+The first command lists both `probe from west` and `probe from east`. The second lists only `probe from west`.
+
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A `ServiceExport` in only one cluster leaves the set with one exporter. The name must match the Service and the namespace. The `cluster.local` name never uses remote backends unless the Service is global by annotation.
+> A `ServiceExport` in `west` alone makes the `clusterset.local` name answer from `west` only. Every cluster whose backends should join must export the Service.
+>
+> The `ServiceExport` must have the same name and namespace as the Service. An export with another name exports nothing.
+>
+> Do not add `service.cilium.io/global` to `probe`. That would make the `cluster.local` name reach `east` too, and the task keeps it local.

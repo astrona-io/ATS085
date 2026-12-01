@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Export A Service With The MCS-API (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-040-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -31,41 +30,43 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two connected clusters, west and east, each with local Services probe and bridge. Nothing is exported."
+    description: "Two connected clusters with the Multi-Cluster Services API turned on, each with the local Services probe, bridge and scout. Nothing is exported."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: west-export
-    description: "The ServiceExport probe exists in west and bridge does not have one"
-    type: file
-    source: validation/validate-west-export.sh
-    hint: "Create a ServiceExport named probe in the namespace starfleet and none for bridge."
-  - name: east-export
-    description: "The ServiceExport probe exists in east and bridge does not have one"
-    type: file
-    source: validation/validate-east-export.sh
-    hint: "Create the same ServiceExport in the east cluster."
-  - name: serviceimport
-    description: "Both clusters have a ServiceImport named probe"
-    type: file
-    source: validation/validate-serviceimport.sh
-    hint: "Wait until the controller creates the ServiceImport objects."
-  - name: clusterset-name
-    description: "The name probe.starfleet.svc.clusterset.local is answered by both clusters"
-    type: file
-    source: validation/validate-clusterset-name.sh
-    hint: "Call the clusterset.local name from the shuttle Pod of west."
-  - name: local-name-stays-local
-    description: "The local name probe is still answered only by the cluster of the client"
-    type: file
-    source: validation/validate-local-name-stays-local.sh
-    hint: "Do not annotate the Service as global."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-exported
+    description: Both clusters have a ServiceExport probe, no ServiceExport bridge and no global annotation
+    type: file
+    source: validation/validate-probe-exported.sh
+    points: 1
+  - name: serviceimport
+    description: Both clusters have a ServiceImport named probe
+    type: file
+    source: validation/validate-serviceimport.sh
+    points: 1
+  - name: clusterset-name
+    description: The clusterset.local name of probe is answered by both clusters from shuttle in west
+    type: file
+    source: validation/validate-clusterset-name.sh
+    points: 1
+  - name: local-name-stays-local
+    description: The cluster.local name of probe is still answered only by west
+    type: file
+    source: validation/validate-local-name-stays-local.sh
+    points: 1

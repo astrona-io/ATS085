@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Find Why Global Services Do Not Merge (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-040-02-02
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -31,36 +30,43 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two connected clusters. The Service probe is global in both. The Service scout has the global annotation in west only, and the annotation on bridge in east has a spelling error."
+    description: "Two connected clusters. probe is global in both; scout is global only in west, and bridge in east carries a misspelt annotation."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: scout-annotated
-    description: "The Service scout has service.cilium.io/global=true in west and in east"
-    type: file
-    source: validation/validate-scout-annotated.sh
-    hint: "Annotate the Service scout in the cluster that misses the annotation."
-  - name: bridge-annotated
-    description: "The Service bridge has service.cilium.io/global=true in west and in east"
-    type: file
-    source: validation/validate-bridge-annotated.sh
-    hint: "Check the spelling of the annotation key on bridge in east."
-  - name: scout-merged
-    description: "Requests for scout from west are answered by both clusters"
-    type: file
-    source: validation/validate-scout-merged.sh
-    hint: "Both clusters must carry the annotation before the backends merge."
-  - name: bridge-merged
-    description: "Requests for bridge from east are answered by both clusters"
-    type: file
-    source: validation/validate-bridge-merged.sh
-    hint: "Fix the annotation key on bridge in east."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: scout-global
+    description: The Service scout has service.cilium.io/global=true in west and in east
+    type: file
+    source: validation/validate-scout-global.sh
+    points: 1
+  - name: bridge-global
+    description: The Service bridge has service.cilium.io/global=true in west and in east and no misspelt annotation
+    type: file
+    source: validation/validate-bridge-global.sh
+    points: 1
+  - name: scout-merged
+    description: shuttle in west is answered by scout in both clusters, and probe is still global
+    type: file
+    source: validation/validate-scout-merged.sh
+    points: 1
+  - name: bridge-merged
+    description: shuttle in east is answered by bridge in both clusters
+    type: file
+    source: validation/validate-bridge-merged.sh
+    points: 1

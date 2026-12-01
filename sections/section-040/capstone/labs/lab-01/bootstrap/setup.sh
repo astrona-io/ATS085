@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Two kind clusters: "west" (this environment) and "east" (the linked cluster).
 # Both run Cilium 1.20.4 with one shared certificate authority and are connected with Cluster Mesh.
-# UNTESTED: static checks only.
 set -euo pipefail
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-040-cap-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
 EAST_CONTEXT="${ASTRONA_CLUSTER_EAST_CONTEXT:?ASTRONA_CLUSTER_EAST_CONTEXT is not set}"
 if ! kubectl config get-contexts -o name | grep -qx "$EAST_CONTEXT"; then
   export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}:${ASTRONA_CLUSTER_EAST_KUBECONFIG:?ASTRONA_CLUSTER_EAST_KUBECONFIG is not set}"
 fi
-WEST_CONTEXT="$(kubectl config current-context)"
+WEST_CONTEXT="$context"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CILIUM_VERSION="v1.20.4"
 work_dir="$(mktemp -d)"
@@ -36,10 +40,10 @@ cilium clustermesh status --context "$WEST_CONTEXT" --wait
 cilium clustermesh status --context "$EAST_CONTEXT" --wait
 kubectl --context "$WEST_CONTEXT" apply -f "$DIR/bootstrap/manifests/west.yaml"
 kubectl --context "$EAST_CONTEXT" apply -f "$DIR/bootstrap/manifests/east.yaml"
-for context in "$WEST_CONTEXT" "$EAST_CONTEXT"; do
+for target in "$WEST_CONTEXT" "$EAST_CONTEXT"; do
   for name in probe bridge scout; do
-    kubectl --context "$context" -n starfleet rollout status "deployment/$name" --timeout=240s
+    kubectl --context "$target" -n starfleet-085-040-cap-01 rollout status "deployment/$name" --timeout=240s
   done
-  kubectl --context "$context" -n starfleet wait --for=condition=Ready pod/shuttle --timeout=240s
+  kubectl --context "$target" -n starfleet-085-040-cap-01 wait --for=condition=Ready pod/shuttle --timeout=240s
 done
 echo "[env] Ready."

@@ -731,13 +731,13 @@ modules:
     title: Make A Service Global In Two Clusters
     path: sections/section-040/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - The Service probe in west has the annotation service.cilium.io/global=true
-    - The Service probe in east has the annotation service.cilium.io/global=true
-    - Requests for probe from west are answered by both clusters
+    - Make the Service probe global in both clusters
+    - Verify that clients in both clusters reach backends in both clusters
+    - Keep a Service local by leaving it unannotated
     tags:
     - ckne
     - advanced-traffic-management
@@ -764,12 +764,12 @@ modules:
     title: Allow Only One Cluster With A Network Policy
     path: sections/section-040/module-10/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - Allow only one cluster with the cluster label in a network policy
-    - Apply the policy in both clusters
+    - Admit clients of one cluster with the io.cilium.k8s.policy.cluster label
+    - Apply the same CiliumNetworkPolicy in both clusters
     - Verify the allowed and the denied client
     tags:
     - ckne
@@ -809,13 +809,13 @@ modules:
     title: Prefer Local Backends And Stop Offering One Service
     path: sections/section-040/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - The Service scout in west has affinity local
-    - The Service bridge in west has shared false
-    - All Services are still global in both clusters
+    - Prefer local backends with service.cilium.io/affinity=local
+    - Stop a cluster from offering its backends with service.cilium.io/shared=false
+    - Verify that the other Services and the other cluster keep the default
     tags:
     - ckne
     - advanced-traffic-management
@@ -842,13 +842,13 @@ modules:
     title: Find Why Global Services Do Not Merge
     path: sections/section-040/module-20/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: cluster-mesh
     task_kind: troubleshooting
     learning_goals:
-    - Find Services that do not merge across clusters
-    - Fix a missing and a misspelled annotation
-    - Verify the merged backends
+    - Compare Service annotations across clusters
+    - Fix a missing and a misspelled global annotation
+    - Verify the merged backends from both clusters
     tags:
     - ckne
     - advanced-traffic-management
@@ -890,13 +890,13 @@ modules:
     title: Export A Service With The MCS-API
     path: sections/section-040/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - Export a Service from two clusters with ServiceExport
-    - Read the ServiceImport and the clusterset name
-    - Verify that the local name stays local
+    - Export a Service from two clusters with a ServiceExport
+    - Read the ServiceImport that Cilium creates
+    - Call the clusterset.local name and keep the cluster.local name local
     tags:
     - ckne
     - advanced-traffic-management
@@ -929,13 +929,14 @@ modules:
     title: Design The Traffic Between Two Clusters
     path: sections/section-040/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: cluster-mesh
     task_kind: build
     learning_goals:
-    - probe, scout and bridge are global in both clusters
-    - scout in west has affinity local
-    - bridge in west has shared false
+    - Make probe, scout and bridge global in both clusters
+    - Prefer local scout backends in west with failover
+    - Keep the bridge backends of west at home while west still uses east
+    - Verify the traffic view from both clusters
     tags:
     - ckne
     - advanced-traffic-management

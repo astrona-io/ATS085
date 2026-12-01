@@ -1,28 +1,29 @@
 # Cross-Cluster Service Discovery And Load Balancing
 
-This section explains how Services work across clusters. It covers what Cilium Cluster Mesh needs and how clusters are connected, how a global Service merges backends from several clusters, and how affinity, the shared annotation and the remote state cache control the traffic between them.
+Picture an application that runs in two clusters, one in each data centre. A client in the first cluster calls a Service by its usual name. When every backend in its own cluster is busy or broken, the request fails, even though healthy backends wait in the other cluster. Out of the box, a Kubernetes Service knows only the pods of its own cluster.
 
-## Modules
+Cilium Cluster Mesh connects clusters so that a Service can reach backends in all of them. Each cluster keeps its own control plane, and the Cilium agents learn about the pods and Services of the other clusters. You decide which Services cross the cluster boundary and how traffic spreads between clusters. The Multi-Cluster Services API (MCS-API) is the Kubernetes way to do the same with `ServiceExport` and `ServiceImport` objects and a `clusterset.local` name.
 
-**Connecting Clusters And Discovering Global Services**
+Traffic across clusters needs care. A Service is shared only when every cluster agrees, one wrong annotation key silently keeps a cluster out, and a network policy must say which cluster a client comes from.
 
-- Name the requirements for a Cluster Mesh.
-- Enable and connect two clusters with the cilium command-line tool.
-- Mark a Service as global and verify the merged backends.
+## What you will learn
 
-**Failover, Affinity And Shared Services**
+- **Connecting Clusters And Discovering Global Services.** What Cluster Mesh needs, how to connect two clusters with the `cilium` command-line tool, how a global Service merges the backends of both clusters, and how a network policy admits clients of one cluster only.
+- **Failover, Affinity And Shared Services.** Prefer local or remote backends with the affinity annotation, fail over to another cluster, stop a cluster from offering its backends, and find out why a Service does not merge.
+- **Multi-Cluster Services API.** Export a Service with a `ServiceExport`, read the `ServiceImport` that Cilium creates, call the `clusterset.local` name, and choose between global Services and the MCS-API.
 
-- Prefer local or remote backends with the affinity annotation.
-- Explain failover to another cluster.
-- Stop a cluster from offering its backends with shared false.
-- Explain the cache of remote state.
+## How this section works
 
-**Multi-Cluster Services API**
+Each module has its own playground: two private `kind` clusters, `west` and `east`, that run Kubernetes v1.35 and Cilium. Start it from the first page of the module and keep it running while you read, because every page has commands to try. Two clusters with Cilium need more memory than one, so stop other playgrounds first.
 
-- Export a Service with a ServiceExport and read the ServiceImport.
-- Call the clusterset.local name.
-- Explain conflicts and removal of exports.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in two fresh clusters and checks your result. Each module ends with a summary and a short knowledge check. The section ends with a capstone lab that combines its skills.
 
-## Labs and quiz
+## By the end of this section
 
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+You will be able to:
+
+- connect two clusters with Cluster Mesh and check that the connection is healthy;
+- make a Service global and prove that clients in both clusters reach the backends of both;
+- admit the clients of one cluster only with a `CiliumNetworkPolicy`;
+- keep traffic local with failover, and stop one cluster from sharing its backends;
+- export a Service with the MCS-API and call it by its `clusterset.local` name.
