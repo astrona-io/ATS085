@@ -464,6 +464,12 @@ Cluster Mesh API server; the chart tarball stays checksummed. The lists:
 - Section 040: the setup downloads the cilium CLI v0.20.3 into its work
   directory, checks it against the release's sha256, and puts it first on
   `PATH`. The CI runner has no cilium CLI.
+- Section 040: `cilium clustermesh enable` makes certgen (a Job) sign the
+  Cluster Mesh certificates for 365 days, and certgen refuses when the
+  shared CA expires sooner. The setup's CA is valid for 1095 days.
+- Section 010: the `EnvoyProxy` `starfleet-proxy` sets
+  `envoyService.type: ClusterIP`. kind has no load balancer, so a
+  LoadBalancer Service stays pending and the Gateway is never Programmed.
 - Cilium names an L2 announcement lease
   `cilium-l2announce-<namespace>.<service>` (a dot before the Service).
 - Before the setup ends, wait for any state a grader reads from the

@@ -40,7 +40,8 @@ mkdir -p "$work_dir/bin"
 tar -xzf "$work_dir/cilium-cli.tar.gz" -C "$work_dir/bin" cilium
 export PATH="$work_dir/bin:$PATH"
 # One certificate authority for both clusters. Cluster Mesh needs every cluster to trust the certificates of the others.
-openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=Cilium CA" \
+# The CA must outlive the 365-day leaf certificates, or certgen (cilium clustermesh enable) refuses to sign them.
+openssl req -x509 -newkey rsa:2048 -nodes -days 1095 -subj "/CN=Cilium CA" \
   -keyout "$work_dir/ca.key" -out "$work_dir/ca.crt" >/dev/null 2>&1
 CA_CERT="$(base64 < "$work_dir/ca.crt" | tr -d '\n')"
 CA_KEY="$(base64 < "$work_dir/ca.key" | tr -d '\n')"

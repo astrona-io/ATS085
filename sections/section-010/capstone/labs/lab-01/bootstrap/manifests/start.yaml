@@ -383,6 +383,9 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
+      # kind has no load balancer: a LoadBalancer Service never gets an address and the Gateway never becomes Programmed.
+      envoyService:
+        type: ClusterIP
       envoyDeployment:
         container:
           # Same image as the Envoy Gateway v1.10.0 default, by tag so config.yaml can preload it.
