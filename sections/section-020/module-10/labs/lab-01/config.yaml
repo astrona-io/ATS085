@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Route Requests With An HTTPRoute (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-020-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -17,47 +17,48 @@ runtime:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
     preloadImages:
-      - hashicorp/http-echo:1.0
-      - curlimages/curl:8.22.0
-      - registry.k8s.io/e2e-test-images/agnhost:2.66.1
+    - hashicorp/http-echo:1.0
+    - curlimages/curl:8.22.0
 bootstrap:
   init:
-  - name: start-state
-    description: "The Gateway has an address and a listener on port 80. No HTTPRoute exists."
+  - name: seed-lab
+    description: "Cilium 1.20.4 without kube-proxy. starfleet-gateway takes 192.168.250.200 through the io.cilium/lb-ipam-ips annotation, and scout-route sends every request to scout-v1."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: route-accepted
-    description: "The HTTPRoute scout-route is Accepted and its references are resolved"
-    type: file
-    source: validation/validate-route-accepted.sh
-    hint: "Check the route status conditions and the Service names and ports."
-  - name: route-has-three-rules
-    description: "The route attaches to starfleet-gateway and has a path rule and a header rule"
-    type: file
-    source: validation/validate-route-has-three-rules.sh
-    hint: "Use parentRefs, a /canary path match and an x-team header match."
-  - name: default-goes-to-v1
-    description: "A request for / is answered by scout v1"
-    type: file
-    source: validation/validate-default-goes-to-v1.sh
-    hint: "Make the first rule send the prefix / to scout-v1."
-  - name: canary-goes-to-v2
-    description: "A request for /canary is answered by scout v2"
-    type: file
-    source: validation/validate-canary-goes-to-v2.sh
-    hint: "Add a rule for the prefix /canary that sends to scout-v2."
-  - name: header-goes-to-v2
-    description: "A request with the header x-team: bridge is answered by scout v2"
-    type: file
-    source: validation/validate-header-goes-to-v2.sh
-    hint: "Add a rule with a header match on x-team with the value bridge."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: fixed-pool
+    description: The pool gateway-fixed holds only 192.168.250.210 and is enabled, and starfleet-pool is unchanged
+    type: file
+    source: validation/validate-fixed-pool.sh
+    points: 1
+  - name: gateway-address
+    description: starfleet-gateway asks for 192.168.250.210 in spec.addresses and no longer carries the io.cilium/lb-ipam-ips annotation
+    type: file
+    source: validation/validate-gateway-address.sh
+    points: 1
+  - name: gateway-programmed
+    description: starfleet-gateway is Programmed, status.addresses is 192.168.250.210 and its LoadBalancer Service has that address
+    type: file
+    source: validation/validate-gateway-programmed.sh
+    points: 1
+  - name: scout-answers
+    description: shuttle gets scout v1 from http://192.168.250.210/
+    type: file
+    source: validation/validate-scout-answers.sh
+    points: 1

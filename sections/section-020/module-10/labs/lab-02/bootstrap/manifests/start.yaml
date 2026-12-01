@@ -1,8 +1,14 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-085-020-01-02
 ---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: outpost-085-020-01-02
+---
+# Serves only the Services of the starfleet team.
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:
@@ -10,13 +16,16 @@ metadata:
 spec:
   blocks:
   - start: 192.168.250.200
-    stop: 192.168.250.220
+    stop: 192.168.250.205
+  serviceSelector:
+    matchLabels:
+      io.kubernetes.service.namespace: starfleet-085-020-01-02
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: scout-v1
-  namespace: starfleet
+  namespace: starfleet-085-020-01-02
 spec:
   replicas: 2
   selector:
@@ -39,45 +48,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: scout-v1
-  namespace: starfleet
+  namespace: starfleet-085-020-01-02
 spec:
   selector:
     app: scout-v1
-  ports:
-  - port: 80
-    targetPort: 5678
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: scout-v2
-  namespace: starfleet
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: scout-v2
-  template:
-    metadata:
-      labels:
-        app: scout-v2
-    spec:
-      containers:
-      - name: scout-v2
-        image: hashicorp/http-echo:1.0
-        args:
-        - -text=scout v2
-        ports:
-        - containerPort: 5678
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: scout-v2
-  namespace: starfleet
-spec:
-  selector:
-    app: scout-v2
   ports:
   - port: 80
     targetPort: 5678
@@ -86,7 +60,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-085-020-01-02
   labels:
     app: shuttle
 spec:
@@ -99,7 +73,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: starfleet-gateway
-  namespace: starfleet
+  namespace: starfleet-085-020-01-02
 spec:
   gatewayClassName: cilium
   listeners:
@@ -109,3 +83,79 @@ spec:
     allowedRoutes:
       namespaces:
         from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: scout-route
+  namespace: starfleet-085-020-01-02
+spec:
+  parentRefs:
+  - name: starfleet-gateway
+  rules:
+  - backendRefs:
+    - name: scout-v1
+      port: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: outpost-085-020-01-02
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: probe
+  template:
+    metadata:
+      labels:
+        app: probe
+    spec:
+      containers:
+      - name: probe
+        image: hashicorp/http-echo:1.0
+        args:
+        - -text=probe outpost
+        ports:
+        - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe
+  namespace: outpost-085-020-01-02
+spec:
+  selector:
+    app: probe
+  ports:
+  - port: 80
+    targetPort: 5678
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: outpost-gateway
+  namespace: outpost-085-020-01-02
+spec:
+  gatewayClassName: cilium
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+    allowedRoutes:
+      namespaces:
+        from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: probe-route
+  namespace: outpost-085-020-01-02
+spec:
+  parentRefs:
+  - name: outpost-gateway
+  rules:
+  - backendRefs:
+    - name: probe
+      port: 80

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Gateway API Routing With Cilium (PLAYGROUND). Ungraded sandbox: no task, no submit. UNTESTED: static checks only.
+# Exposing A Gateway With Cilium (PLAYGROUND). Ungraded sandbox: no task, no submit. UNTESTED: static checks only.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-playground-020-01
@@ -21,7 +21,7 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two-node kind cluster with Cilium 1.20.4 (Gateway API on), an address pool, a Gateway with no route, two versions of an application and a client pod."
+    description: "Two-node kind cluster with Cilium 1.20.4 (Gateway API on), an address pool, a Gateway with a route to scout-v1, two versions of an application and a client pod."
     type: file
     source: bootstrap/setup.sh
 teardown:

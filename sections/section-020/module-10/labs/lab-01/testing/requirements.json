@@ -1,0 +1,35 @@
+{
+  "context": "kind-astro-ats-085-lab-020-01-01",
+  "cluster": "astro-ats-085-lab-020-01-01",
+  "namespace": "starfleet-085-020-01-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "scout-v1",
+      "namespace": "starfleet-085-020-01-01",
+      "expected": {
+        "metadata": {
+          "name": "scout-v1",
+          "namespace": "starfleet-085-020-01-01"
+        },
+        "spec": {
+          "replicas": 2
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-085-020-01-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-085-020-01-01"
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

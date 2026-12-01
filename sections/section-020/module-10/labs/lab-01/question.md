@@ -1,19 +1,10 @@
-# Route Requests With An HTTPRoute
+# Give A Gateway A Fixed Address
 
-Solve this question on: `terminal`
+The Gateway `starfleet-gateway` in namespace `starfleet-085-020-01-01` must move to the fixed address `192.168.250.210`, requested the way the Gateway API defines it.
 
-The `starfleet` namespace has two versions of an application: the Service `scout-v1` answers `scout v1` and the Service `scout-v2` answers `scout v2`, both on port 80. The Gateway `starfleet-gateway` of the class `cilium` has a listener on port 80 and no route. The `shuttle` pod is a client.
+1. Create a `CiliumLoadBalancerIPPool` named `gateway-fixed` that holds only `192.168.250.210`.
+2. Make `starfleet-gateway` ask for `192.168.250.210` in `spec.addresses` (type `IPAddress`), and remove the annotation `io.cilium/lb-ipam-ips` that pins it to its old address.
+3. `starfleet-gateway` is `Programmed`, reports `192.168.250.210` in `status.addresses`, and its `LoadBalancer` Service has that address.
+4. A request from pod `shuttle` to `http://192.168.250.210/` returns `scout v1`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-01-01)"
-```
-
-Create one `HTTPRoute` named `scout-route` in `starfleet`. It attaches to `starfleet-gateway` and has these rules:
-
-1. Requests with the path prefix `/` go to `scout-v1`.
-2. Requests with the path prefix `/canary` go to `scout-v2`.
-3. Requests with the header `x-team: bridge` go to `scout-v2`, whatever their path.
-
-When you finish, the route must report `Accepted` and `ResolvedRefs` as `True`, and requests from `shuttle` to the address of the gateway must be answered as the rules say. Do not change the gateway, the Services or the Deployments.
+Do not change `starfleet-pool`, `scout-route` or the Service that Cilium generates for the gateway.

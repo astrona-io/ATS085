@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-085-020-01-01
 ---
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
@@ -10,13 +10,13 @@ metadata:
 spec:
   blocks:
   - start: 192.168.250.200
-    stop: 192.168.250.220
+    stop: 192.168.250.205
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: scout-v1
-  namespace: starfleet
+  namespace: starfleet-085-020-01-01
 spec:
   replicas: 2
   selector:
@@ -39,45 +39,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: scout-v1
-  namespace: starfleet
+  namespace: starfleet-085-020-01-01
 spec:
   selector:
     app: scout-v1
-  ports:
-  - port: 80
-    targetPort: 5678
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: scout-v2
-  namespace: starfleet
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: scout-v2
-  template:
-    metadata:
-      labels:
-        app: scout-v2
-    spec:
-      containers:
-      - name: scout-v2
-        image: hashicorp/http-echo:1.0
-        args:
-        - -text=scout v2
-        ports:
-        - containerPort: 5678
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: scout-v2
-  namespace: starfleet
-spec:
-  selector:
-    app: scout-v2
   ports:
   - port: 80
     targetPort: 5678
@@ -86,7 +51,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-085-020-01-01
   labels:
     app: shuttle
 spec:
@@ -95,13 +60,17 @@ spec:
     image: curlimages/curl:8.22.0
     command: ["sh", "-c", "while true; do sleep 30; done"]
 ---
+# The gateway still asks for its address with the older annotation.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: starfleet-gateway
-  namespace: starfleet
+  namespace: starfleet-085-020-01-01
 spec:
   gatewayClassName: cilium
+  infrastructure:
+    annotations:
+      io.cilium/lb-ipam-ips: "192.168.250.200"
   listeners:
   - name: http
     protocol: HTTP
@@ -109,3 +78,16 @@ spec:
     allowedRoutes:
       namespaces:
         from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: scout-route
+  namespace: starfleet-085-020-01-01
+spec:
+  parentRefs:
+  - name: starfleet-gateway
+  rules:
+  - backendRefs:
+    - name: scout-v1
+      port: 80

@@ -325,24 +325,24 @@ questions:
   - id: ats085-final-q15
     type: single_choice
     difficulty: intermediate
-    learning_objective: "Pick the TLS mode"
+    learning_objective: "Predict which address a Cilium gateway gets"
     source_readings:
-      - sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
-    prompt: "Which listener setting ends TLS at the gateway?"
+      - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+    prompt: "A Gateway has the annotation `io.cilium/lb-ipam-ips: 192.168.250.200` in `spec.infrastructure` and asks for `192.168.250.210` in `spec.addresses`. Which address does it get?"
     options:
       - id: a
-        text: "`tls.mode: Passthrough`."
-        explanation: "The gateway forwards encrypted bytes."
+        text: "192.168.250.210, because `spec.addresses` is the standard field."
+        explanation: "Cilium ignores `spec.addresses` while the annotation is set."
       - id: b
-        text: "`protocol: HTTP`."
-        explanation: "HTTP has no TLS."
+        text: "Both addresses."
+        explanation: "The generated Service gets the address the annotation asks for."
       - id: c
-        text: "A `RequestRedirect` filter."
-        explanation: "A redirect answers requests."
+        text: "192.168.250.200, because the annotation wins over `spec.addresses`."
+        explanation: "Correct. Remove the annotation to let `spec.addresses` decide."
       - id: d
-        text: "`tls.mode: Terminate` with a `certificateRefs` Secret."
-        explanation: "Correct. The gateway then sends plain HTTP to the backend."
-    correct_option: d
+        text: "No address, because the two requests conflict."
+        explanation: "There is no conflict; the annotation simply decides."
+    correct_option: c
     explanation: "Correct. The gateway then sends plain HTTP to the backend."
 
   - id: ats085-final-q16

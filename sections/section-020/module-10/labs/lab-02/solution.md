@@ -1,123 +1,68 @@
-# Serve HTTPS And Redirect HTTP On A Gateway: Solution
+# Give A Second Team Its Own Address Pool — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one new pool. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-01-02)"
-```
-
-## Step 1: Read the start state
+## Step 1: look at the starting state
 
 ```sh
-kubectl -n starfleet get gateway starfleet-gateway
-kubectl -n starfleet get secret scout-tls
+kubectl get ciliumloadbalancerippools -o yaml
+kubectl -n outpost-085-020-01-02 get gateway outpost-gateway
+kubectl -n outpost-085-020-01-02 get service
 ```
 
-The Gateway has one listener, and the Secret has the type `kubernetes.io/tls`.
+`outpost-gateway` is not `Programmed` and its `LoadBalancer` Service shows `<pending>`. `kubectl describe` on that Service shows the condition `io.cilium/lb-ipam-request-satisfied` with the reason `no_pool`: the selector of `starfleet-pool` matches only the starfleet namespace.
 
-## Step 2: Add the HTTPS listener
+## Step 2: create the outpost pool (check `outpost-pool`)
 
-Save this as `gateway-starfleet.yaml`:
+A pool's `serviceSelector` can match the special label `io.kubernetes.service.namespace`, which every Service has. Save this as `ciliumloadbalancerippool-outpost-pool.yaml`:
 
 ```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
 metadata:
-  name: starfleet-gateway
-  namespace: starfleet
+  name: outpost-pool
 spec:
-  gatewayClassName: cilium
-  listeners:
-  - name: http
-    protocol: HTTP
-    port: 80
-    allowedRoutes:
-      namespaces:
-        from: Same
-  - name: https
-    protocol: HTTPS
-    port: 443
-    hostname: scout.starfleet.test
-    tls:
-      mode: Terminate
-      certificateRefs:
-      - kind: Secret
-        name: scout-tls
-    allowedRoutes:
-      namespaces:
-        from: Same
+  blocks:
+  - start: 192.168.250.230
+    stop: 192.168.250.235
+  serviceSelector:
+    matchLabels:
+      io.kubernetes.service.namespace: outpost-085-020-01-02
 ```
-
-Apply it:
 
 ```sh
-kubectl apply -f gateway-starfleet.yaml
+kubectl apply -f ciliumloadbalancerippool-outpost-pool.yaml
 ```
 
-## Step 3: Add the two routes
-
-Save this as `httproute-scout-https.yaml`:
-
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: scout-https
-  namespace: starfleet
-spec:
-  parentRefs:
-  - name: starfleet-gateway
-    sectionName: https
-  hostnames:
-  - scout.starfleet.test
-  rules:
-  - backendRefs:
-    - name: scout-v1
-      port: 80
-```
-
-Save this as `httproute-scout-redirect.yaml`:
-
-```yaml
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: scout-redirect
-  namespace: starfleet
-spec:
-  parentRefs:
-  - name: starfleet-gateway
-    sectionName: http
-  hostnames:
-  - scout.starfleet.test
-  rules:
-  - filters:
-    - type: RequestRedirect
-      requestRedirect:
-        scheme: https
-        statusCode: 301
-```
-
-Apply them:
+## Step 3: wait for the outpost gateway (check `outpost-gateway-programmed`)
 
 ```sh
-kubectl apply -f httproute-scout-https.yaml
-kubectl apply -f httproute-scout-redirect.yaml
+kubectl -n outpost-085-020-01-02 wait --for=condition=Programmed gateway/outpost-gateway --timeout=120s
+OUTPOST_IP=$(kubectl -n outpost-085-020-01-02 get gateway outpost-gateway -o jsonpath='{.status.addresses[0].value}')
+echo "$OUTPOST_IP"
 ```
 
-## Step 4: Check
+The address must lie between `192.168.250.230` and `192.168.250.235`.
+
+## Step 4: test both gateways (checks `outpost-answers` and `starfleet-kept`)
 
 ```sh
-GATEWAY_ADDRESS=$(kubectl -n starfleet get gateway starfleet-gateway -o jsonpath='{.status.addresses[0].value}')
-kubectl -n starfleet exec shuttle -- curl -sk --resolve scout.starfleet.test:443:$GATEWAY_ADDRESS https://scout.starfleet.test/
-kubectl -n starfleet exec shuttle -- curl -s -i -H 'Host: scout.starfleet.test' http://$GATEWAY_ADDRESS/
+kubectl -n starfleet-085-020-01-02 exec shuttle -- curl -s -m 5 "http://$OUTPOST_IP/"
+STARFLEET_IP=$(kubectl -n starfleet-085-020-01-02 get gateway starfleet-gateway -o jsonpath='{.status.addresses[0].value}')
+kubectl -n starfleet-085-020-01-02 exec shuttle -- curl -s -m 5 "http://$STARFLEET_IP/"
 ```
 
-The first request is answered by `scout v1`. The second shows the status `301` and a `Location` header that starts with `https://`. The proxy needs a few seconds to load the new listener.
+The first must print `probe outpost`, the second `scout v1`.
 
-Submit with `astrona submit -c sections/section-020/module-10/labs/lab-02`, then remove the environment with `astrona destroy ats-085-lab-020-01-02`.
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A route without `sectionName` attaches to every listener whose hostname matches. The Secret must be in the namespace of the Gateway, or a `ReferenceGrant` must allow it. A redirect rule needs no backend.
+> Do not leave out `serviceSelector`. A pool without one serves every Service in the cluster, so the next starfleet Service could take an outpost address.
+>
+> Do not change `starfleet-pool` to add the outpost namespace. The task keeps each team's addresses apart.
+>
+> Do not pin `outpost-gateway` to an address with `spec.addresses` or an annotation. The task asks only for the pool, and the gateway takes a free address from it.

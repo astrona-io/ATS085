@@ -238,28 +238,28 @@ modules:
     title: Implementing Routing to Expose Networks
     path: sections/section-020/00-introduction.md
   - type: reading
-    title: Gateway API Routing With Cilium
+    title: Exposing A Gateway With Cilium
     path: sections/section-020/module-10/course-000.md
   - type: reading
     title: How Cilium Serves The Gateway API
     path: sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
   - type: reading
-    title: HTTPRoute Matches, Weights And Status
-    path: sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
+    title: Gateway Addresses And The Generated Service
+    path: sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
   - type: reading
-    title: Route Requests With An HTTPRoute — Task
+    title: Give A Gateway A Fixed Address — Task
     path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
-    title: Route Requests With An HTTPRoute
+    title: Give A Gateway A Fixed Address
     path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - The HTTPRoute scout-route is Accepted and its references are resolved
-    - The route attaches to starfleet-gateway and has a path rule and a header rule
-    - A request for / is answered by scout v1
+    - Create a CiliumLoadBalancerIPPool that holds one fixed address
+    - Request the gateway address with spec.addresses instead of the io.cilium/lb-ipam-ips annotation
+    - Verify the address in the Gateway status, the generated Service and a request through the route
     tags:
     - ckne
     - advanced-traffic-management
@@ -269,29 +269,25 @@ modules:
     resources:
     - name: Cilium Gateway API
       url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
+    - name: Cilium LoadBalancer IP Address Management
+      url: https://docs.cilium.io/en/stable/network/lb-ipam/
   - type: reading
-    title: Route Requests With An HTTPRoute — Solution
+    title: Give A Gateway A Fixed Address — Solution
     path: sections/section-020/module-10/labs/lab-01/solution.md
   - type: reading
-    title: TLS On A Gateway Listener
-    path: sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
-  - type: reading
-    title: Header, Redirect And Rewrite Filters
-    path: sections/section-020/module-10/course-040-header-redirect-and-rewrite-filters.md
-  - type: reading
-    title: Serve HTTPS And Redirect HTTP On A Gateway — Task
+    title: Give A Second Team Its Own Address Pool — Task
     path: sections/section-020/module-10/labs/lab-02/question.md
   - type: lab
-    title: Serve HTTPS And Redirect HTTP On A Gateway
+    title: Give A Second Team Its Own Address Pool
     path: sections/section-020/module-10/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - Add an HTTPS listener with TLS terminate and a certificate Secret
-    - Redirect HTTP requests to HTTPS with a RequestRedirect filter
-    - Verify the redirect status and the HTTPS answer
+    - Read why a gateway Service gets no address from LB IPAM
+    - Create a pool whose serviceSelector serves only one namespace
+    - Verify that both gateways answer from their own pools
     tags:
     - ckne
     - advanced-traffic-management
@@ -303,16 +299,21 @@ modules:
     resources:
     - name: Cilium Gateway API
       url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
+    - name: Cilium LoadBalancer IP Address Management
+      url: https://docs.cilium.io/en/stable/network/lb-ipam/
   - type: reading
-    title: Serve HTTPS And Redirect HTTP On A Gateway — Solution
+    title: Give A Second Team Its Own Address Pool — Solution
     path: sections/section-020/module-10/labs/lab-02/solution.md
+  - type: reading
+    title: Host Network Mode
+    path: sections/section-020/module-10/course-030-host-network-mode.md
   - type: reading
     title: Summary
     path: sections/section-020/module-10/course-100-summary.md
   - type: quiz
-    title: 'Knowledge Check: Gateway API Routing With Cilium'
+    title: 'Knowledge Check: Exposing A Gateway With Cilium'
     path: sections/section-020/module-10/quiz.yaml
-    question_count: 11
+    question_count: 13
     pass_score: 70
   - type: reading
     title: 'Addresses For Services: LB IPAM And L2 Announcements'

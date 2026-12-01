@@ -1,35 +1,36 @@
-# Gateway API Routing With Cilium
+# Exposing A Gateway With Cilium
 
-A cluster must accept traffic from outside and decide which workload receives each request. The Kubernetes Gateway API describes that decision with three objects: a class of implementation, a gateway that listens, and routes that map requests to Services. Cilium is one implementation of this API. This module explains what Cilium builds from those objects, and how you write an `HTTPRoute` that sends requests to different backends by path, header and weight.
+A gateway is only useful when clients outside the cluster can reach it. That means it needs an address that the network knows, and a place where traffic for that address enters the cluster. This module is about that part: how Cilium gives a Gateway an address, how you choose that address, and how you can put the gateway listener straight on the nodes instead.
 
-Keep one sentence in mind: **the Gateway declares a listener, the HTTPRoute declares the rules, and Cilium turns both into configuration for its Envoy proxy on each node.** You will create a route, read the status that Cilium writes back, and send requests that match different rules.
+Keep one sentence in mind: **a Cilium Gateway is reached through a Service that Cilium creates for it, and the address of that Service decides where clients send their requests.**
 
-The module has four parts. The first part follows a request from the client to the backend and shows which Cilium component does each step. The second part writes the `HTTPRoute` rules that match on path and header, splits traffic by weight, and shows how to read the route status when a rule does not work. The third part adds an HTTPS listener with a certificate Secret. The fourth part changes requests with header, redirect, rewrite and mirror filters.
+The rules inside a gateway, such as `HTTPRoute` matches, weights and filters, are taught in the course on Service networking (ATS084). Certificates for HTTPS listeners are taught in the course on network security (ATS086). This module uses a ready-made route and does not explain it again.
 
 ## Learning objectives
 
 After this module you can:
 
-- Name the three Gateway API objects and say who owns each: the platform team or the application team.
-- State what Cilium needs before it serves the Gateway API.
-- Describe the path of a request through the eBPF datapath, the Envoy proxy and the backend pod.
-- Write an `HTTPRoute` that matches on path prefix, on a header and on weight.
-- Read the `Accepted` and `ResolvedRefs` conditions of a route and the address of a gateway.
-- Add an HTTPS listener with `tls.mode: Terminate` and a certificate Secret, and attach a route to it with `sectionName`.
-- Use the filters `RequestHeaderModifier`, `URLRewrite`, `RequestRedirect` and `RequestMirror`.
+- State what Cilium needs before it serves the Gateway API, and what it creates for each `Gateway`.
+- Follow one request from the gateway address through the eBPF datapath and the Envoy proxy to a backend pod.
+- Give a `Gateway` a fixed address with `spec.addresses` and a `CiliumLoadBalancerIPPool`.
+- Read `status.addresses`, the `Programmed` condition and the generated `LoadBalancer` Service to see which address a gateway really has.
+- Explain why the `io.cilium/lb-ipam-ips` annotation wins over `spec.addresses`, and why you should move away from it.
+- Keep the addresses of two teams apart with a pool that serves only one namespace.
+- Describe host network mode, when to use it and what it changes.
 
 ## Before you start
 
-You need to know what a Service is and what a Deployment is. A Service gives a set of pods one stable address, and a Deployment keeps a set of identical pods running.
+You need to know what a Service is and what the types `ClusterIP`, `NodePort` and `LoadBalancer` mean. You also need to recognise a `Gateway` and an `HTTPRoute`.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35. Cilium 1.20.4 is the network plugin, it replaces kube-proxy, and its Gateway API support is on. A pool of addresses is configured so that the gateway receives an address. The example workloads are two versions of one application.
+Your playground is a two-node kind cluster running Kubernetes 1.35. Cilium 1.20.4 is the network plugin, it replaces kube-proxy, and its Gateway API support is on.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
 | `starfleet` | Deployments and Services `scout-v1`, `scout-v2` | Two versions of one application; each answers with its own name |
-| `starfleet` | Gateway `starfleet-gateway` | A listener on port 80 of the class `cilium`; no route is attached yet |
+| `starfleet` | Gateway `starfleet-gateway` | A listener on port 80 of the class `cilium` |
+| `starfleet` | HTTPRoute `scout-route` | Sends every request to `scout-v1` |
 | `starfleet` | Pod `shuttle` | A client pod with `curl` |
-| cluster | CiliumLoadBalancerIPPool `starfleet-pool` | The addresses that gateways and load balancer Services can receive |
+| cluster | CiliumLoadBalancerIPPool `starfleet-pool` | The addresses `192.168.250.200` to `192.168.250.220` |
 
 `kubectl` already points at the playground cluster. Launch the playground now and keep it running while you read the parts:
 

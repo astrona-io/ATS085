@@ -10,7 +10,7 @@ provenance: Original practice material written for this course; not official exa
 scope:
   type: section
   id: section-020
-  title: Gateway API Routing With Cilium
+  title: Exposing A Gateway With Cilium
 placement:
   position: after
   reading: sections/section-020/module-10/course-100-summary.md
@@ -103,157 +103,201 @@ questions:
     explanation: The port does not matter.
   correct_option: c
   explanation: Correct. LB IPAM needs a pool that serves the Service.
-- id: ats085-020-q05
+- id: ats085-020-q42
   type: single_choice
   difficulty: intermediate
-  learning_objective: Predict a weighted split
+  learning_objective: Request a fixed gateway address
   source_readings:
-  - sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
-  prompt: A rule has two backends with weights 90 and 10. What share of requests goes to the second one?
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: How does a Gateway ask Cilium for the fixed address `192.168.250.210` the way the Gateway API defines it?
   options:
   - id: a
-    text: 90 percent.
-    explanation: That is the weight of the first backend.
+    text: Set `spec.addresses` to one entry of type `IPAddress` with the value `192.168.250.210`.
+    explanation: Correct. Cilium passes the address to LB IPAM for the generated Service.
   - id: b
-    text: 10 percent of the total weight of 100.
-    explanation: Correct. The share is the weight divided by the sum.
+    text: Set `status.addresses` on the Gateway.
+    explanation: The controller writes the status; you do not.
   - id: c
-    text: 50 percent.
-    explanation: Weights decide the split.
+    text: Edit the generated Service and set its external IP.
+    explanation: Cilium owns that Service and writes it back from the Gateway.
   - id: d
-    text: None of the requests until the first fails.
-    explanation: Weights are used all the time.
-  correct_option: b
-  explanation: Correct. The share is the weight divided by the sum.
-- id: ats085-020-q06
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Choose a match type
-  source_readings:
-  - sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
-  prompt: Which path match type sends `/v2/items` and `/v2` to the same backend?
-  options:
-  - id: a
-    text: '`PathPrefix` with the value `/v2`.'
-    explanation: Correct. It matches on path segments, so both paths match.
-  - id: b
-    text: '`Exact` with the value `/v2`.'
-    explanation: An exact match accepts only `/v2`.
-  - id: c
-    text: '`RegularExpression` with the value `/v2`.'
-    explanation: This is implementation specific and does not describe the intent.
-  - id: d
-    text: A `Host` match.
-    explanation: A host match does not look at the path.
+    text: Add the address as a listener `hostname`.
+    explanation: A hostname matches the Host header, not an address.
   correct_option: a
-  explanation: Correct. It matches on path segments, so both paths match.
-- id: ats085-020-q07
+  explanation: Correct. Cilium passes the address to LB IPAM for the generated Service.
+- id: ats085-020-q43
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why spec.addresses is ignored
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: 'A Gateway has `spec.addresses` set to `.210`, but it keeps the address `.200`. Its `spec.infrastructure.annotations` still has `io.cilium/lb-ipam-ips: "192.168.250.200"`. Why?'
+  options:
+  - id: a
+    text: '`spec.addresses` takes effect only after the Cilium agents restart.'
+    explanation: No restart is needed.
+  - id: b
+    text: While the annotation is set, Cilium ignores `spec.addresses`.
+    explanation: Correct. Remove the annotation to let `spec.addresses` decide.
+  - id: c
+    text: '`spec.addresses` accepts host names only.'
+    explanation: Cilium supports the `IPAddress` type.
+  - id: d
+    text: The Gateway needs a second listener.
+    explanation: Listeners do not choose the address.
+  correct_option: b
+  explanation: Correct. Remove the annotation to let `spec.addresses` decide.
+- id: ats085-020-q44
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a pool that holds one address
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: Which `CiliumLoadBalancerIPPool` block holds exactly the one address `192.168.250.210`?
+  options:
+  - id: a
+    text: '`cidr: 192.168.250.210/24`'
+    explanation: That holds 256 addresses.
+  - id: b
+    text: '`cidr: 192.168.250.210/32`'
+    explanation: Correct. A /32 prefix holds one address.
+  - id: c
+    text: '`start: 192.168.250.210` in one item and `stop: 192.168.250.210` in another item.'
+    explanation: '`start` and `stop` belong in the same item.'
+  - id: d
+    text: '`cidr: 192.168.250.210/0`'
+    explanation: That holds every IPv4 address.
+  correct_option: b
+  explanation: Correct. A /32 prefix holds one address.
+- id: ats085-020-q45
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Limit a pool to one namespace
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: Which `serviceSelector` makes a pool serve only Services in the namespace `outpost`?
+  options:
+  - id: a
+    text: '`matchLabels: {namespace: outpost}`'
+    explanation: That matches a Service label called `namespace`, which Services do not get by default.
+  - id: b
+    text: No selector, because pools are namespaced.
+    explanation: Pools are cluster-wide, and a pool without a selector serves every Service.
+  - id: c
+    text: '`matchLabels: {io.kubernetes.service.namespace: outpost}`'
+    explanation: Correct. This special key matches the namespace of the Service.
+  - id: d
+    text: '`matchLabels: {io.kubernetes.service.name: outpost}`'
+    explanation: That key matches the name of the Service.
+  correct_option: c
+  explanation: Correct. This special key matches the namespace of the Service.
+- id: ats085-020-q46
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the address of a gateway
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: Where does a working Gateway show the address it was given?
+  options:
+  - id: a
+    text: In `spec.listeners[].hostname`.
+    explanation: That is the host name the listener matches.
+  - id: b
+    text: Only in the logs of the Cilium operator.
+    explanation: The address is on the objects themselves.
+  - id: c
+    text: In the HTTPRoute `status.parents`.
+    explanation: The route status says whether the gateway accepted it.
+  - id: d
+    text: In `status.addresses` of the Gateway and the external IP of its generated `LoadBalancer` Service.
+    explanation: Correct. Both show the address LB IPAM gave.
+  correct_option: d
+  explanation: Correct. Both show the address LB IPAM gave.
+- id: ats085-020-q47
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the effect of a disabled pool
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: 'You set `disabled: true` on a pool that gave a Gateway its address. What happens?'
+  options:
+  - id: a
+    text: The pool gives out no new addresses, but the Gateway keeps its address.
+    explanation: Correct. Existing addresses stay.
+  - id: b
+    text: The Gateway loses its address at once.
+    explanation: Existing allocations stay.
+  - id: c
+    text: The pool is deleted.
+    explanation: Disabling does not delete the pool.
+  - id: d
+    text: Cilium moves the Gateway to host network mode.
+    explanation: A pool does not change the mode.
+  correct_option: a
+  explanation: Correct. Existing addresses stay.
+- id: ats085-020-q48
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe host network mode
+  source_readings:
+  - sections/section-020/module-10/course-030-host-network-mode.md
+  prompt: What changes when you set `gatewayAPI.hostNetwork.enabled=true`?
+  options:
+  - id: a
+    text: Each Gateway gets a second address from LB IPAM.
+    explanation: Load balancer mode is off in host network mode.
+  - id: b
+    text: Envoy listens on the nodes on the listener ports, and the gateway Services become `NodePort` Services for every gateway in the cluster.
+    explanation: Correct. The two modes cannot run together.
+  - id: c
+    text: Only Gateways with a `hostNetwork` annotation change.
+    explanation: The setting is cluster-wide.
+  - id: d
+    text: Gateways can use `TCPRoute` and `UDPRoute` for the first time.
+    explanation: Host network mode does not work with those routes.
+  correct_option: b
+  explanation: Correct. The two modes cannot run together.
+- id: ats085-020-q49
   type: single_choice
   difficulty: advanced
-  learning_objective: Read route status
+  learning_objective: Bind a privileged port in host network mode
   source_readings:
-  - sections/section-020/module-10/course-020-httproute-matches-weights-and-status.md
-  prompt: Which condition tells you that the route found every Service it names?
+  - sections/section-020/module-10/course-030-host-network-mode.md
+  prompt: In host network mode, a listener on port 80 does not come up, while one on 8080 works. What is missing?
   options:
   - id: a
-    text: '`Accepted`.'
-    explanation: It says that a Gateway accepted the route.
+    text: A pool that serves port 80.
+    explanation: Pools hold addresses, not ports.
   - id: b
-    text: '`Programmed`.'
-    explanation: It belongs to the Gateway.
+    text: A second Gateway for port 80.
+    explanation: The port is the problem, not the number of gateways.
   - id: c
-    text: '`Ready`.'
-    explanation: It is not a route condition.
+    text: '`envoy.securityContext.capabilities.keepCapNetBindService=true` and the capability `NET_BIND_SERVICE` for the process that runs Envoy.'
+    explanation: Correct. Ports up to 1023 are privileged on Linux.
   - id: d
-    text: '`ResolvedRefs`.'
-    explanation: Correct. It is `True` when the backend references resolve.
-  correct_option: d
-  explanation: Correct. It is `True` when the backend references resolve.
-- id: ats085-020-q13
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Configure TLS on a listener
-  source_readings:
-  - sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
-  prompt: Which settings end TLS at a Gateway listener?
-  options:
-  - id: a
-    text: '`protocol: TCP` and `tls.mode: Passthrough`.'
-    explanation: Passthrough forwards the encrypted bytes without opening them.
-  - id: b
-    text: '`protocol: HTTPS`, `tls.mode: Terminate` and a `certificateRefs` entry for a Secret.'
-    explanation: Correct. The gateway holds the certificate and sends plain HTTP to the backend.
-  - id: c
-    text: '`protocol: HTTP` and an annotation.'
-    explanation: An HTTP listener has no TLS settings.
-  - id: d
-    text: Only a `ReferenceGrant`.
-    explanation: A grant allows a reference across namespaces and does not configure TLS.
-  correct_option: b
-  explanation: Correct. The gateway holds the certificate and sends plain HTTP to the backend.
-- id: ats085-020-q14
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Select a listener from a route
-  source_readings:
-  - sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
-  prompt: A Gateway has an HTTP listener and an HTTPS listener. Which field of the route's `parentRefs` entry attaches the route to the HTTPS listener only?
-  options:
-  - id: a
-    text: '`namespace`.'
-    explanation: This field names the namespace of the Gateway.
-  - id: b
-    text: '`kind`.'
-    explanation: This field names the kind of the parent.
-  - id: c
-    text: '`sectionName`.'
-    explanation: Correct. The section name is the name of the listener.
-  - id: d
-    text: '`port` of the backend.'
-    explanation: The backend port does not select a listener.
+    text: '`kubeProxyReplacement=false`.'
+    explanation: The Gateway API needs kube-proxy replacement on.
   correct_option: c
-  explanation: Correct. The section name is the name of the listener.
-- id: ats085-020-q15
+  explanation: Correct. Ports up to 1023 are privileged on Linux.
+- id: ats085-020-q50
   type: single_choice
   difficulty: intermediate
-  learning_objective: Pick the redirect filter
+  learning_objective: Choose gateway nodes
   source_readings:
-  - sections/section-020/module-10/course-040-header-redirect-and-rewrite-filters.md
-  prompt: Which filter answers a request with a `301` status and needs no backend?
+  - sections/section-020/module-10/course-030-host-network-mode.md
+  prompt: 'In host network mode, how do you make only nodes labelled `role: infra` listen for gateways?'
   options:
   - id: a
-    text: '`URLRewrite`.'
-    explanation: This filter changes the path or host before the backend.
+    text: 'Set `gatewayAPI.hostNetwork.nodes.matchLabels` to `role: infra`.'
+    explanation: Correct. The node selector works only in host network mode.
   - id: b
-    text: '`RequestMirror`.'
-    explanation: This filter copies the request to a second backend.
+    text: Add a `nodeSelector` to the Gateway.
+    explanation: The Gateway has no such field.
   - id: c
-    text: '`RequestHeaderModifier`.'
-    explanation: This filter sets, adds or removes headers.
+    text: Taint every other node.
+    explanation: Taints control pod scheduling, not where Envoy listens.
   - id: d
-    text: '`RequestRedirect`.'
-    explanation: Correct. The gateway answers with the status and a `Location` header.
-  correct_option: d
-  explanation: Correct. The gateway answers with the status and a `Location` header.
-- id: ats085-020-q16
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Tell rewrite from redirect
-  source_readings:
-  - sections/section-020/module-10/course-040-header-redirect-and-rewrite-filters.md
-  prompt: What does `URLRewrite` change?
-  options:
-  - id: a
-    text: The path or host of the request before it reaches the backend, without telling the client.
-    explanation: Correct. The client sees no change.
-  - id: b
-    text: The status code of the response.
-    explanation: A redirect sets a status code.
-  - id: c
-    text: The certificate of the listener.
-    explanation: Certificates belong to listeners.
-  - id: d
-    text: The weight of the backends.
-    explanation: Weights are set in `backendRefs`.
+    text: Put a `serviceSelector` on the pool.
+    explanation: Pools do not apply in host network mode.
   correct_option: a
-  explanation: Correct. The client sees no change.
+  explanation: Correct. The node selector works only in host network mode.
