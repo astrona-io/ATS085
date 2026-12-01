@@ -420,6 +420,32 @@ the Gateway API CRD pin of section 020.
 Record exact versions in each `bootstrap/` script and verify tool syntax
 against the official documentation before use.
 
+**Preload every image.** Every lab and playground lists the images its
+bootstrap, solution and workloads pull in `runtime.kind.preloadImages`, and
+in `preloadImages` of each linked cluster (`east` in section 040), so a batch
+of clusters pulls each image once on the host and does not hit registry
+rate limits. Preload by tag only, never `image@sha256:...`: a digest
+reference does not match the image that kind loads. The Cilium chart pins its
+images by digest, so the `values.yaml` files (sections 020 and 030) and the
+`cilium install` flags (section 040) set `useDigest: false` for the agent,
+operator, Envoy, Hubble relay, Hubble UI frontend and backend, and the
+Cluster Mesh API server; the chart tarball stays checksummed. The lists:
+
+- Sections 020 to 040: `quay.io/cilium/cilium`, `operator-generic` and
+  `hubble-relay` `v1.21.0-pre.4`, `cilium-envoy`
+  `v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`,
+  `hubble-ui` and `hubble-ui-backend` `v0.13.6`; section 040 adds
+  `clustermesh-apiserver` `v1.21.0-pre.4` on both clusters.
+- Section 010: `docker.io/envoyproxy/gateway:v1.10.0`,
+  `ai-gateway-controller:v1.3.0` and `ai-gateway-extproc:v1.3.0` (from
+  `helm template` of the charts). Envoy Gateway v1.10.0 pins the Envoy proxy
+  image (`envoyproxy/envoy:distroless-v1.40.2`) by digest in its code, so it
+  is not preloaded.
+- Plus the workload images of each environment (`curlimages/curl`,
+  `llm-d-inference-sim`, the endpoint picker, `http-echo`, `agnhost`, FRR and
+  so on). When you add or bump an image, update the list of every
+  environment that uses it.
+
 - Playground: `ats-085-playground-<section>-<module>`.
 - Lab: `ats-085-lab-<section>-<module>-<lab>`; capstone
   `ats-085-lab-<section>-cap-01`. The module part of `metadata.name` keeps

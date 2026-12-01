@@ -34,6 +34,9 @@ install_cilium() {
   local context="$1" cluster_name="$2" cluster_id="$3"
   cilium install --context "$context" --version "$CILIUM_VERSION" --chart-directory "$work_dir/cilium" \
     --set hubble.relay.enabled=true --set hubble.ui.enabled=true \
+    --set image.useDigest=false --set operator.image.useDigest=false --set envoy.image.useDigest=false \
+    --set hubble.relay.image.useDigest=false --set hubble.ui.frontend.image.useDigest=false \
+    --set hubble.ui.backend.image.useDigest=false --set clustermesh.apiserver.image.useDigest=false \
     --set cluster.name="$cluster_name" --set cluster.id="$cluster_id" \
     --set ipam.mode=kubernetes --set operator.replicas=1 \
     --set tls.ca.cert="$CA_CERT" --set tls.ca.key="$CA_KEY" \
