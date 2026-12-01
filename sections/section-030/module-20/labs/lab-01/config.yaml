@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-030-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 2
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - quay.io/cilium/cilium:v1.21.0-pre.4
+      - quay.io/cilium/operator-generic:v1.21.0-pre.4
+      - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+      - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+      - quay.io/cilium/hubble-ui:v0.13.6
+      - quay.io/cilium/hubble-ui-backend:v0.13.6
+      - curlimages/curl:8.22.0
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: start-state
+    description: "The node <cluster>-worker is labelled egress-node=true. The policy starfleet-egress sends every Pod of starfleet-085-030-02-01 to 0.0.0.0/0 through it. shuttle and decoy run on <cluster>-worker2."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: policy-selector
+    description: "starfleet-egress selects only the Pods labelled egress=required in starfleet-085-030-02-01"
+    type: file
+    source: validation/validate-policy-selector.sh
+    points: 1
+  - name: policy-destination
+    description: "The destination is only 198.51.100.0/24 and 198.51.100.0/28 is excluded"
+    type: file
+    source: validation/validate-policy-destination.sh
+    points: 1
+  - name: shuttle-narrow
+    description: "The egress table has a 198.51.100.0/24 row for shuttle and no 0.0.0.0/0 row"
+    type: file
+    source: validation/validate-shuttle-narrow.sh
+    points: 1
+  - name: decoy-released
+    description: "decoy has no row in the egress table"
+    type: file
+    source: validation/validate-decoy-released.sh
+    points: 1

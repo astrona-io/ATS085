@@ -1,71 +1,88 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Build An Egress Path For One Team (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-030-cap-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 2
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
     preloadImages:
+      - quay.io/cilium/cilium:v1.21.0-pre.4
+      - quay.io/cilium/operator-generic:v1.21.0-pre.4
+      - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+      - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+      - quay.io/cilium/hubble-ui:v0.13.6
+      - quay.io/cilium/hubble-ui-backend:v0.13.6
       - curlimages/curl:8.22.0
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: start-state
-    description: "Two workers, no gateway label and no policy. shuttle and decoy run in starfleet and dock in harbor, all on the second worker."
+    description: "Two workers, no gateway label and no policy. shuttle and decoy run in starfleet-085-030-cap-01 and dock in harbor-085-030-cap-01, all on <cluster>-worker2."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: gateway-labelled
-    description: "Only the node ...-worker carries egress-node=true"
+    description: "Only the node <cluster>-worker carries egress-node=true"
     type: file
     source: validation/validate-gateway-labelled.sh
-    hint: "Label the worker that does not run the Pods."
+    points: 1
   - name: policy-selector
-    description: "The policy selects app=shuttle in the namespace starfleet only"
+    description: "starfleet-egress selects app=shuttle in starfleet-085-030-cap-01 only, not decoy and not dock"
     type: file
     source: validation/validate-policy-selector.sh
-    hint: "Add the namespace label to the pod selector."
+    points: 1
   - name: policy-destinations
     description: "The destination is 198.51.100.0/24 and 198.51.100.0/28 is excluded"
     type: file
     source: validation/validate-policy-destinations.sh
-    hint: "Set destinationCIDRs and excludedCIDRs."
+    points: 1
   - name: policy-gateway
-    description: "The gateway selects egress-node=true and uses the interface eth0"
+    description: "The gateway is the nodes labelled egress-node=true with the interface eth0"
     type: file
     source: validation/validate-policy-gateway.sh
-    hint: "Set egressGateway.nodeSelector and interface."
-  - name: shuttle-has-entry
-    description: "The agent lists an entry for shuttle that names the gateway node"
+    points: 1
+  - name: egress-entries
+    description: "The egress table has a row for shuttle that names <cluster>-worker, and none for decoy or dock"
     type: file
-    source: validation/validate-shuttle-has-entry.sh
-    hint: "Wait a few seconds after applying the policy."
-  - name: decoy-has-no-entry
-    description: "decoy has no egress entry"
-    type: file
-    source: validation/validate-decoy-has-no-entry.sh
-    hint: "Select only app=shuttle."
-  - name: dock-has-no-entry
-    description: "dock in the namespace harbor has no egress entry"
-    type: file
-    source: validation/validate-dock-has-no-entry.sh
-    hint: "Add io.kubernetes.pod.namespace to the pod selector."
-teardown:
-  keepCluster: false
+    source: validation/validate-egress-entries.sh
+    points: 1

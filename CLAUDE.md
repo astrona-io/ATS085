@@ -37,12 +37,19 @@ Strict guidelines:
   has a task, a step-by-step solution and a short intro. Keep each file to its
   job. Do not add "Prerequisite: ... Next: ..." navigation lines to pages;
   the landing page and the course outline already give the order.
+- **Name files in steps of ten.** The folder view shows the reading order.
+  A section starts with `00-introduction.md`. Modules are `module-10`,
+  `module-20`, `module-30`. In a module, the landing page is `course-000.md`,
+  the parts are `course-010-<slug>.md`, `course-020-<slug>.md`, and the
+  summary is always `course-100-summary.md`. Lab folders and lab names keep
+  their own numbers, and question `id`s never change.
 - **Keep each part short.** One idea per part, about 5 to 8 minutes of
   reading and at most about 8 command blocks, so a learner can finish it with
   the playground in one sitting of about 15 minutes. Split at a natural seam
   where each half ends with something the learner has seen work. Never split
-  only to hit a number. When you split, renumber the files, fix every "Part N"
-  reference in the module and `astrona.yaml`.
+  only to hit a number. When you split, give the new part a free step-ten
+  number (or renumber the parts), fix every "Part N" reference in the module
+  and `astrona.yaml`.
 - **Read like a book, not like a web page.** Each part reads as a chapter of
   a technical book. Open with a short paragraph on the problem it solves and
   why it matters. Link each paragraph to the next with a transition sentence.
@@ -54,7 +61,7 @@ Strict guidelines:
   one or two sentences on what to run and why, the command, the real output,
   then a sentence or two on what it shows.
 - **The module ends with a summary.** The last page of every module is
-  `course-0N-summary.md` with the title `# Summary`: a few short prose
+  `course-100-summary.md` with the title `# Summary`: a few short prose
   paragraphs on what the reader learned, organised by idea, optionally with
   one short list of key facts. It names no parts, modules, sections or
   chapters, and has no links, lab table, quiz or commands. Its last line is
@@ -112,9 +119,29 @@ Strict guidelines:
   old, run it again"), background facts, optional extra steps, and plain
   information. Never a command snippet, never two in a row, and most pages
   need zero or one tip. Each part ends with a
-  `## Common pitfalls` `> [!WARNING]` block for that part only. Use a Mermaid
-  diagram for a flow, an order or a state change, keep it under about 12
-  boxes, and follow it with one sentence that says what it shows.
+  `## Common pitfalls` `> [!WARNING]` block for that part only. Draw a
+  picture wherever it explains a flow, an order, a state change or who does
+  what better than text. Prefer a hand-drawn SVG in the module's `images/`
+  folder (shown with `![Diagram: what it shows](images/<name>.svg)`): light
+  box fills with dark text so it reads on light and dark pages, green for
+  allowed, red dashed for dropped, real names in monospace, a `<title>` and
+  `<desc>`. When an image has a version for each theme, name the pair
+  `<name>.light.svg` and `<name>.dark.svg` (or `.png`) and show it with a
+  `<picture>` element, the dark file as the `prefers-color-scheme: dark`
+  source and the light file as the `<img>`:
+
+  ```html
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/gateway-address-flow.dark.svg">
+    <img src="images/gateway-address-flow.light.svg" alt="How a Cilium Gateway gets its address">
+  </picture>
+  ```
+
+  A dark image without `.dark.` in its name is shown on the light theme, so
+  never give a dark drawing a plain name. One image that reads on both
+  themes keeps a plain name and the Markdown image link above.
+  Mermaid is still fine for a quick flow. Keep either under about
+  12 boxes, and follow it with one sentence that says what it shows.
 - **Labs come right after the part they practise.** Do not collect all
   graded labs at the end of a module. In `astrona.yaml`, put each lab (its
   `question.md` reading and the `lab` entry) right after the reading part it
@@ -123,7 +150,7 @@ Strict guidelines:
   `## Your mission` section or lab commands, because the platform shows the
   lab right after it.
 - **Renew the playground before hands-on work.** Every reading part that
-  runs commands has `<!-- astrona:playground:renew -->` exactly once, on its
+  runs commands has ` ` exactly once, on its
   own line, right before the first hands-on step (the first "Save this as"
   or the first command block), so the playground timer is reset before the
   learner needs the playground. Not on landing pages (they carry
@@ -143,22 +170,26 @@ Strict guidelines:
 - **Every course starts with an Introduction.** It lives in `sections/intro/`
   and is the first entry in `astrona.yaml` (`id: module-intro`, title
   "Introduction"). It has exactly these four pages, in this order:
-  - `README.md`, `# Introduction`: what the introduction covers and its three
+  - `00-introduction.md`, `# Introduction`: what the introduction covers and its three
     pages, named in prose (no links), ending with the topic the course starts
     with.
-  - `course-01-welcome.md`, `# Welcome To The Course`: who the course is for,
+  - `10-welcome.md`, `# Welcome To The Course`: who the course is for,
     the exam domain and what the reader can do at the end, the words the
     course uses, the example app, how the course is laid out and how to read
     a page.
-  - `course-02-get-your-machine-ready.md`, `# Get Your Machine Ready`: the
+  - `20-get-your-machine-ready.md`, `# Get Your Machine Ready`: the
     tools to install, the `astrona` commands used every day, and what to do
     when a start goes wrong.
-  - `course-03-how-this-course-is-made.md`, `# How This Course Is Made`: how
-    content is written and checked, the maintainers, how to report a mistake,
-    and the license.
+  - `30-how-this-course-is-made.md`, `# How This Course Is Made`: how
+    content is written and checked, "About the authors" (one HTML
+    `<table>` per author or maintainer, no header row: 320 × 320 PNG photo, shown at 120 × 120, from
+    `images/author/<handle>.png` beside one cell with three lines split by `<br>`:
+    the bold name, a short bio, then the GitHub link and optional LinkedIn link; roles live only in `AUTHORS.md`; the format is in CONTRIBUTING.md;
+    it must match `AUTHORS.md`, and `scripts/ci/check-authors.py` checks it),
+    how to report a mistake, and the license.
   The Introduction teaches no product content and has no playground, labs or
   summary. Its only links are the repository's contributors page, issues
-  page and license.
+  page and license, and the GitHub and LinkedIn profiles of the authors.
 - **No links to other course files.** A course page (every reading listed in
   `astrona.yaml`, the playground guide `docs/overview.md`, and a lab's
   `question.md` and `solution.md`) never links to or points the reader at
@@ -169,7 +200,7 @@ Strict guidelines:
   path. Name a thing in plain words when the reader needs it ("the task is on
   the next page"), and state a fact on the page itself instead of sending the
   reader somewhere else. Repository files for authors (the root `README.md`,
-  a lab's or playground's `README.md`) may link.
+  a playground's `README.md`) may link.
 - **No links to outside sources.** Course pages, labs and playground docs do
   not link to or point at outside websites (the one exception is the
   `resources` field of a lab entry in `astrona.yaml`) (official docs, GitHub, blogs,
@@ -197,20 +228,130 @@ Strict guidelines:
   names that say what they do (`check_route`, `count_versions`,
   `$SERVICE_URL`), never single letters.
 
+## Exam-ready labs (CKNE trainings ATS083–ATS087)
+
+Graded labs follow the exam-ready lab convention of the CKS trainings, so a
+lab can later join a full lab exam where several labs share one cluster. The
+full convention, with a before and after example, is
+`authoring/exam-ready-labs.md` in `astrona-io/astrona-content`. ATS020 (CNPE:
+Observability and Operations) is the model training format, and ATS031 is
+the model for the context guard; copy the shared lab files from
+`scripts/ci/lab-files/`. In short:
+
+- **Own namespaces.** Name each namespace `<role>-<training>-<section>-<module>-<lab>`
+  from the lab's `metadata.name`: `starfleet-085-020-02-01`,
+  `outpost-085-020-02-01`. A capstone uses `cap` as its module:
+  `starfleet-085-020-cap-01`. Never a bare `starfleet` or `outpost`.
+- **Keep the context guard; no hardcoded cluster.** Every script and helper
+  refuses to run unless `kubectl config current-context` is the lab's own
+  context, read from `${ASTRONA_KUBE_CONTEXT:-kind-astro-<lab>}` so the guard
+  also passes on an exam cluster. Never remove the guard to make a lab
+  portable. Scripts that exec into a node read `ASTRONA_KIND_CLUSTER` and
+  `ASTRONA_CONTAINER_ENGINE` with the lab mode value as fallback and run
+  `"$engine" exec "$cluster-worker"`, never `podman exec astro-<lab>-worker`.
+  `live.py` uses `NODE`, `WORKER`, `ENGINE` and `node_exec()`. The
+  two-cluster labs of section 040 guard the first cluster (`west`) like any
+  other lab. The second cluster (`east`) has a fixed context name: the
+  `west` context with `-east` added, `kind-astro-<metadata.name>-east`
+  (`${context}-east` in scripts, `CONTEXT + '-east'` in `live.py`). Scripts
+  read `${ASTRONA_CLUSTER_EAST_CONTEXT:-${context}-east}`, refuse any other
+  value, and merge `ASTRONA_CLUSTER_EAST_KUBECONFIG` when the context is
+  missing. `question.md`, `solution.md` and the playground docs name both
+  contexts; they never tell the student to find the east context with
+  `kubectl config get-contexts`.
+- **One grader per outcome.** `config.yaml` lists `validation.scripts`, one
+  per outcome, each with `description` and `points`, sourced from
+  `validation/validate-<outcome>.sh` (ATS020's layout). Each is the same
+  wrapper that runs `validate.sh <outcome>` and `testing/check.py`, which
+  prints one `PASS:` or `FAIL:` line. `check.py`, `verify-start.sh`,
+  `wait-solved.sh` and the wrappers are identical in every lab; do not edit
+  them per lab. Tag `requirements.json` entries with `"outcome"` and put
+  `live.py` checks under `if wants('<id>'):`. Checks without an outcome are
+  guards and run with every outcome. Every outcome fails on the unsolved lab
+  and passes for the reference solution.
+- **`testing.init`.** `testing/verify-start.sh` (every outcome fails at the
+  start), then `solution/apply.sh`, then `testing/wait-solved.sh`.
+- **Exam time.** The lab's `astrona.yaml` entry sets `estimated_duration`
+  (for example `10m`): the exam time for a prepared student. A module lab
+  takes at most 20 minutes. A section capstone combines the section's skills
+  and takes at most 60 minutes. `question.md` carries no time line.
+- **Capstones are an exception.** The four section capstones stay as they
+  are (maintainer decision, 2026-12-01), even where they have more than the
+  3 to 5 checks or take longer than the 20 minutes that the ATS031 lab rules
+  allow. Do not split or trim a capstone to meet those limits; the limits
+  apply to module labs.
+- **No `examScope`.** `astrona-content` has no CKNE exam profile yet
+  (`exams/kubestronaut/` has CKA, CKAD, CKS, KCNA and KCSA only), and every
+  lab here installs Cilium or Envoy Gateway on a kind cluster without the
+  default network plugin. Do not set `examScope` until a CKNE profile exists.
+- **Verify end to end.** `astrona validate <lab-dir>` and
+  `astrona test <lab-dir> --accept-terms --headless` must both pass.
+- **Hands off** `task_kind`, `tags` and `topic`: other tooling owns them.
+
+### Lab docs: question and solution
+
+Model: ATS031 `sections/section-010/module-10/labs/lab-01`. A lab folder has
+no `README.md`. `question.md` and `solution.md` have no front matter and no
+kubeconfig or context lines: the student is already inside the lab. The one
+exception is section 040, where both docs name the fixed contexts of `west`
+and `east`.
+
+`question.md` reads like one real exam task, about 15 lines:
+
+- `# <Title>`, then one or two sentences of scenario: which namespace, which
+  objects, what must be true.
+- The task as 3 to 5 numbered points. Each point matches one grader outcome
+  in `config.yaml`, so a lab has 3 to 5 `validation.scripts`. Merge or split
+  outcomes in `live.py`, `config.yaml` and `validation/` when a lab has fewer
+  or more.
+- One closing line of constraints (what must not be created or changed).
+- No starting-state section (that is `docs/case-study.md`), no "check your
+  work" commands, no hints, no time line.
+
+`solution.md` is a guide that solves the task step by step:
+
+- `# <Title> — Solution`, then one paragraph: keep `astrona submit --watch`
+  running in a second terminal; each check passes as its task is done.
+- `## Step 1: look at the starting state` with read-only commands.
+- One `## Step N: <what> (check `<outcome>`)` per task. Explain why it works
+  before or after the YAML; follow "Configuration goes to a file first".
+- A test step with the lab's own client or `kubectl` commands and the result
+  each must print. Show only output the code makes certain; never invent it.
+- `## Step N: submit`: stop the watch and run `astrona submit`, which grades
+  for real, ends the attempt and removes the lab.
+- `## Common pitfalls` as one `> [!WARNING]` block, taken from what the
+  graders reject.
+
+All or nothing, checked for every lab:
+
+- **Untouched lab fails every check.** Start the lab, change nothing, submit:
+  every outcome prints `FAIL:`, none crashes. Start each `if wants('<id>'):`
+  block with the guard that needs the student's object, so a missing object
+  fails at once.
+- **Reference solution passes every check.** After `solution/apply.sh` every
+  outcome prints `PASS:`.
+- **`solution.md` is the reference solution.** Its YAML and commands are the
+  same as the files in `solution/`, and its steps cover the outcomes in the
+  order `question.md` lists them. A student who follows it passes every check.
+- `astrona test` proves both states (`verify-start.sh`, then `apply.sh`,
+  then `wait-solved.sh`). Until it has run, say a lab was checked by reading,
+  not tested.
+
 ## About this repo (ATS085 only)
 
-Everything above is the shared writing guidance copied from ATS015. This section
-defines the scope of this repository. Product names in the shared examples are
-examples of style; use the actual technology of this domain in new material.
+The course covers **Advanced Traffic Management**, worth **20%** of
+**Certified Kubernetes Network Engineer (CKNE)**. It is part of **ATP017**.
+The official objectives are listed in `astrona.yaml`, and `README.md` lists the
+modules under each one.
 
-### What the student is trying to learn
-
-The goal is the **Advanced Traffic Management** domain of **Certified Kubernetes Network Engineer (CKNE)**,
-worth **20%** of the published curriculum. This series is one
-stage of **ATP017**. The exam format is under development; confirm the exam format before authoring.
-
-The official objectives, checked on 2026-10-10, are the competencies in
-`astrona.yaml`. Each objective has an initial section reserved for authoring:
+The CKNE exam is published (CNCF launch 2026-11-10): an online, proctored,
+performance-based exam of 2 hours, solved in a Linux remote desktop with a
+terminal and web-based interfaces. The exam's instructions name Cilium,
+Istio, Envoy, the Gateway API, Hubble, Prometheus, Helm, Jaeger and
+cert-manager as tools that may appear. The Linux Foundation recommends CKA
+skills first, and pairing with the Cilium Certified Associate (CCA) or the
+Istio Certified Associate (ICA); this domain leans on Cilium, so Cilium depth
+is welcome.
 
 | Section | Curriculum objective |
 | --- | --- |
@@ -219,91 +360,228 @@ The official objectives, checked on 2026-10-10, are the competencies in
 | 030 | Configuring Egress Gateways for Cluster Exit Traffic |
 | 040 | Implementing Cross Cluster Service Discovery and Load Balancing |
 
-The outline is a starting point. Split broad objectives into several modules
-when writing content. Keep every objective covered and update the manifest and
-curriculum map together.
+Basic Gateway API objects (Gateway, HTTPRoute matches, filters and weights)
+belong to ATS084, and TLS certificates for the Gateway API belong to ATS086.
+Pages here may use them but do not teach them again; say in one sentence
+what the reader needs and move on.
 
-### Build status
+### Environments, versions and naming
 
-The maintainer lifted the earlier reading-only limit. Playgrounds, graded labs,
-capstones and quizzes are in scope. Every module has landing page, two reading
-parts, a summary, a playground and a graded lab. Every section has a capstone
-lab and a quiz, and the course has a final domain quiz. Everything is
-**UNTESTED**: it passed static checks only (`astrona validate`, `bash -n`, a
-YAML parse). Do not claim that any environment has been run or verified.
+One kind cluster per lab or playground (`kindest/node:v1.37.0`, pinned by
+digest), unless stated:
 
-CKNE is under development. Its published domains are provisional. Recheck the development page before building content, and keep this course outside the 16 current Golden Kubestronaut requirements.
+- Section 010: Envoy Gateway v1.10.0 with Agent Router v1.3.0, the Gateway
+  API Inference Extension CRDs v1.6.2 and the llm-d-router CRDs v1.0.0
+  (`InferenceObjective` and `InferenceModelRewrite` moved there from the
+  extension in v1.6.0), with the llm-d endpoint picker v1.0.0 and simulated
+  model servers (no GPU).
+- Section 020: Cilium 1.21.0-pre.4 without kube-proxy (Gateway API v1.6.3
+  CRDs, LB IPAM, L2 announcements, the BGP control plane against an FRR
+  router container, and Ingress).
+- Section 030: the Cilium 1.21.0-pre.4 egress gateway.
+- Section 040: Cilium 1.21.0-pre.4 Cluster Mesh across two kind clusters,
+  `west` and `east` (`runtime.kind.clusters`), and the Multi-Cluster
+  Services API (`multicluster.x-k8s.io/v1beta1`). `cilium install` gets the
+  chart from the downloaded, checksummed tarball (`--chart-directory`).
+- Sections 020 to 040: Hubble with relay and UI. Every lab and playground
+  forwards `svc/hubble-ui` (port 80, `kube-system`) to host port 28081 and
+  shows it as a browser tab `Hubble UI` (ATS087's pattern:
+  `runtime.portForwards` plus a top-level `tabs` entry). Section 040 adds the
+  `east` UI on host port 28082 (`cluster: east`). Setup waits for the
+  `hubble-relay` and `hubble-ui` deployments.
 
-### Environment plans and terminology
+Kubernetes is 1.37, the version the CKNE exam uses, with the kind v0.33.0
+default node image
+`kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5`.
+Envoy Gateway v1.10 lists Kubernetes 1.37 as supported; Agent Router
+v1.3.0 needs Envoy Gateway v1.10. Agent Router is the new name of Envoy AI
+Gateway: pages say "Agent Router" and introduce it once as "Agent Router
+(formerly Envoy AI Gateway)". The Helm charts
+(`oci://docker.io/envoyproxy/ai-gateway-helm`, `ai-gateway-crds-helm`), the
+`envoy-ai-gateway-system` namespace, the `ai-gateway-controller` deployment,
+the API group `aigateway.envoyproxy.io` and the vendored upstream files keep
+their names.
 
-Pinned stack, one kind cluster (Kubernetes v1.35.0) per lab unless stated:
+The course pins a Cilium pre-release, chart `1.21.0-pre.4`
+(`https://helm.cilium.io/cilium-1.21.0-pre.4.tgz`, SHA-256
+`c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2`), because
+1.21 is the first Cilium line tested on Kubernetes 1.37 (1.20 stops at 1.36).
+Move every Cilium pin (the chart URL and its SHA-256, `values.yaml`
+comments, `CILIUM_VERSION` in section 040, and the page text) to v1.21.0 GA
+when it ships, and take the image tags again from `helm template`. The chart
+pins its images by digest; from `helm template` of 1.21.0-pre.4:
+`cilium`, `operator-generic`, `hubble-relay` and `clustermesh-apiserver`
+`v1.21.0-pre.4`, `cilium-envoy`
+`v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`, `hubble-ui`
+and `hubble-ui-backend` `v0.13.6` (all `quay.io/cilium/`). Cilium
+1.21.0-pre.4 vendors Gateway API v1.6.3 (its `go.mod` and docs), which is
+the Gateway API CRD pin of section 020.
 
-- Section 010: Envoy Gateway with Gateway API and the Gateway API Inference Extension, with simulated model servers (no GPU).
-- Section 020: Cilium (network plugin, Gateway API, LB IPAM and L2 announcements).
-- Section 030: Cilium egress policy and the Cilium egress gateway.
-- Section 040: Cilium Cluster Mesh across two kind clusters (`runtime.kind.clusters`).
+Record exact versions in each `bootstrap/` script and verify tool syntax
+against the official documentation before use.
 
-Record exact versions in each `bootstrap/` script. Verify tool syntax against
-official documentation before use.
+**Preload every image.** Every lab and playground lists the images its
+bootstrap, solution and workloads pull in `runtime.kind.preloadImages`, and
+in `preloadImages` of each linked cluster (`east` in section 040), so a batch
+of clusters pulls each image once on the host and does not hit registry
+rate limits. Preload by tag only, never `image@sha256:...`: a digest
+reference does not match the image that kind loads. The Cilium chart pins its
+images by digest, so the `values.yaml` files (sections 020 and 030) and the
+`cilium install` flags (section 040) set `useDigest: false` for the agent,
+operator, Envoy, Hubble relay, Hubble UI frontend and backend, and the
+Cluster Mesh API server; the chart tarball stays checksummed. The lists:
 
-Define acronyms and use the technology's own terms. Example workload names may
-use `bridge`, `scout`, `shuttle`, `probe`, `starfleet` and `outpost` when an
-application helps teach the objective. Build only the workloads needed for the
-exercise. Do not copy Istio-specific images, ports, identities, API objects or
-version pins from ATS015 into an unrelated domain.
+- Sections 020 to 040: `quay.io/cilium/cilium`, `operator-generic` and
+  `hubble-relay` `v1.21.0-pre.4`, `cilium-envoy`
+  `v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`,
+  `hubble-ui` and `hubble-ui-backend` `v0.13.6`; section 040 adds
+  `clustermesh-apiserver` `v1.21.0-pre.4` on both clusters.
+- Section 010: `docker.io/envoyproxy/gateway:v1.10.0`,
+  `ai-gateway-controller:v1.3.0` and `ai-gateway-extproc:v1.3.0` (from
+  `helm template` of the charts), and the Envoy proxy
+  `docker.io/envoyproxy/envoy:distroless-v1.40.2`. Envoy Gateway v1.10.0
+  pins that image by digest in its code (`sha256:09ca6f21...eded`, the same
+  image as the tag), so the bootstrap `EnvoyProxy` `starfleet-proxy` (the
+  Gateway's `spec.infrastructure.parametersRef`) sets
+  `envoyDeployment.container.image` to the tag, as ATS084 section 060 does.
+  Keep that in the bootstrap, never in what the student writes.
+- Plus the workload images of each environment (`curlimages/curl`,
+  `llm-d-inference-sim`, the endpoint picker, `http-echo`, `agnhost`, FRR and
+  so on). When you add or bump an image, update the list of every
+  environment that uses it.
 
-### Course and lab metadata
+**Bootstrap order and downloads.**
 
-The introduction is first in `astrona.yaml`, followed by the planned sections.
-Each section starts with its overview, then its modules. When a module is built,
-add short reading parts, a playground if it needs one, labs immediately after
-the parts they practise, and a final summary. The summary ends with
-`<!-- astrona:playground:destroy -->` when the module has a playground.
-
-Every future lab needs `difficulty`, `estimated_duration`, `topic`, `task_kind`,
-`tags`, `learning_goals` and `resources`. Difficulty is `beginner`, `intermediate`
-or `advanced`. Task kind is `build`, `troubleshooting` or `migration`. Use
-`advanced-traffic-management` as the initial topic. Extend the topic list only when a
-module needs a distinct learner-facing filter.
-
-Initial tag vocabulary: `ckne`, `advanced-traffic-management`. Add the actual
-resource, protocol and tool names before creating a lab; each lab needs 4 to 8
-relevant tags. Use 2 or 3 learning goals beginning with verbs and 1 to 4 official
-documentation resources. Never invent a quiz answer or command output.
-
-### Running things when environments exist
-
-These are the naming conventions for future environments, not runnable examples
-in this preparation commit:
+- Section 010: install Envoy Gateway before the Agent Router charts.
+  Envoy Gateway brings the Gateway API CRDs, and `ai-gateway-controller`
+  crashes on start without them (`no matches for kind "Gateway"`). Wait for
+  the `envoy-gateway` Deployment only after the Agent Router chart is
+  installed: that chart ships the ClusterRole that lets the `envoy-gateway`
+  service account list InferencePools. Without it the cache never syncs
+  (`cannot list resource "inferencepools"`) and the Deployment never
+  becomes Available.
+- Apply release manifests from a URL through `apply_url` (curl with
+  `--retry 5 --retry-all-errors`, then `kubectl apply --server-side`).
+  GitHub release downloads fail now and then with a 5xx.
+- A bootstrap directory with several manifests applies in name order. Apply
+  the file that creates the namespace first, by name.
+- Section 040: the setup downloads the cilium CLI v0.20.3 into its work
+  directory, checks it against the release's sha256, and puts it first on
+  `PATH`. The CI runner has no cilium CLI.
+- Section 040: `cilium clustermesh enable` makes certgen (a Job) sign the
+  Cluster Mesh certificates for 365 days, and certgen refuses when the
+  shared CA expires sooner. The setup's CA is valid for 1095 days.
+- Section 010: the `EnvoyProxy` `starfleet-proxy` sets
+  `envoyService.type: ClusterIP`. kind has no load balancer, so a
+  LoadBalancer Service stays pending and the Gateway is never Programmed.
+- Cilium names an L2 announcement lease
+  `cilium-l2announce-<namespace>.<service>` (a dot before the Service).
+- Before the setup ends, wait for any state a grader reads from the
+  datapath (for example the egress table), so the untouched lab fails
+  every check.
 
 - Playground: `ats-085-playground-<section>-<module>`.
-- Lab: `ats-085-lab-<section>-<module>-<lab>`.
-- Repository: `ssh://git@github.com/astrona-io/ATS085.git`.
-- Local author commands: `astrona run -c <environment-path>`,
-  `astrona validate -c <environment-path>` and `astrona test -c <lab-path>`.
-- Learner commands: `astrona run --git ssh://git@github.com/astrona-io/ATS085.git -c <environment-path>`,
-  `astrona submit -c <lab-path>` and `astrona destroy <metadata.name>`.
+- Lab: `ats-085-lab-<section>-<module>-<lab>`; capstone
+  `ats-085-lab-<section>-cap-01`. The module part of `metadata.name` keeps
+  the old two-digit number (`ats-085-lab-020-02-01` lives in `module-20`).
+- Example workloads: `bridge`, `scout`, `shuttle` and `probe` in
+  `starfleet` and `outpost`. The names are labels only.
 
-Confirm command flags with the installed CLI before documenting them. Every
-completed lab must pass validation and its reference-solution check. Grade the
-behaviour the task asks for. Never pin a bootstrap script to a maintainer's kube
-context. Run one test cluster at a time on the maintainer's machine and never
-touch an environment you did not create.
+### Playground and graded lab scope
 
-### Trusted sources
+Each module has one private, ungraded playground (`module-N0/playground/`) and
+graded labs (`module-N0/labs/lab-NN/`). Each section ends with a capstone lab
+(`section-0N0/capstone/labs/lab-01/`) after its last module. Register each
+graded task, its launch entry and its solution directly after the reading it
+practises. Use context guards and bounded waits; node commands may target only
+this environment's containers.
 
-The curriculum source was checked on 2026-10-10. Recheck it before authoring and
-record tool versions when environments are built. Official documentation is for
-author research; learner pages follow the shared rules for outside links.
+The labs and playgrounds have not been run end to end yet. Do not write
+command output you have not seen, and keep the sentence in
+`sections/intro/30-how-this-course-is-made.md` that says the authors are still
+running every lab until they all pass.
 
-- <https://training.linuxfoundation.org/kubernetes-network-engineer-program/>
-- <https://kubernetes.io/docs/concepts/services-networking/>
-- <https://gateway-api.sigs.k8s.io/>
-- <https://www.cni.dev/>
+### Teaching structure and depth
 
-### Authoring workflow
+Every section begins with its own introduction and measurable learning outcomes.
+Every module contains a landing page, developed teaching lessons and a final
+`# Summary` page. Put the summary after all its lessons and before the next
+module. The summary ends with <!-- astrona:playground:destroy --> on its own line.
 
-Plan the domain, refine its outline, build one module at a time, then write and
-check its labs, playground, quiz and assessment. The `astrona-course-*` skills
-may support these jobs when installed. Preparation does not imply they have
-been run. Build state is tracked in `.astrona/build-state.yaml`.
+Explain mechanisms, responsible components, realistic examples and the limits
+of each claim. Include worked reasoning and relevant failure cases. Avoid thin
+outlines, repetitive filler and invented command output. Split broad topics when
+needed; do not force a fixed number of lessons. The shared plain-English,
+self-contained-page and Mermaid rules apply throughout. Where the exam can use
+a web interface (Hubble UI for flows through a gateway or an egress node),
+show it as a browser tab next to the terminal.
+
+### Reusable question data
+
+Write original single-choice questions as YAML question banks. Each module has
+one `sections/section-0N0/module-N0/quiz.yaml` with 5–15 questions, and the course
+ends with `sections/final-domain-quiz.yaml`. Use the versioned contract in
+`scripts/ci/question-bank.schema.json`: stable IDs, one correct option, per-option
+feedback, a measurable learning objective and source reading paths for author
+traceability.
+
+Register every bank in astrona.yaml as a `type: quiz` entry with `path`,
+`question_count` (equal to the number of questions) and `pass_score`, after the
+module summary it checks. Content sync turns the bank into a knowledge-check page
+that grades in the browser. `scripts/ci/check-assessments.py` checks that every
+bank is registered, matches the schema and comes after the readings it uses.
+These public banks are practice material, not secure or official exam questions.
+
+### Review and authoring checks
+
+Preserve the shared CLAUDE.md prefix. Keep course IDs, official domain weights
+and ATP links unchanged. Course pages (`00-introduction.md`, `course-*.md` and
+the intro pages) and a lab's `question.md` and `solution.md` have no front
+matter; a lab's `docs/` pages keep theirs. ATP017 is published in
+`astrona-content` with `maturity: alpha`.
+
+The repository holds only what the platform and CI read: no planning,
+coverage, sources or authoring files (`AUTHORING.yaml`, `CURRICULUM.md`,
+`.astrona/` and the like were removed on purpose). Do not add them back.
+
+Check facts against primary sources: the official CKNE objectives
+(https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/,
+last checked 2026-12-01), the exam's important instructions
+(https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-ckne),
+the Kubernetes networking documentation it links, and each tool's own docs.
+Do not claim live verification until the actual runtime result has been
+recorded.
+
+Run the same checks as CI (`.github/workflows/labs.yml`) before a pull request:
+
+```sh
+python3 -m pip install -r scripts/ci/requirements.txt
+python3 scripts/ci/test-course-structure.py
+python3 scripts/ci/check-course-structure.py   # registration, module order, lab layout
+python3 scripts/ci/test-assessments.py
+python3 scripts/ci/check-assessments.py        # quiz banks against the schema
+python3 scripts/ci/check-authors.py            # intro page 30 against AUTHORS.md
+```
+
+CI boots only the labs and playgrounds a pull request changes
+(`scripts/ci/list-environments.sh`).
+
+### Releases: a locked OCI copy of the course
+
+Publishing a GitHub release runs `.github/workflows/release.yml`. It needs a
+tag such as `v1.2.0` (or `v1.2.0-rc.1`) on a commit that is already on `main`.
+It runs the five course checks above and then pushes the course to
+`ghcr.io/<owner>/courses/<repo>:<version>`, with the `v` dropped from the tag.
+Labs are not run again; pull requests test them.
+
+- Artifact type `application/vnd.astrona.course.v1`, one layer
+  `application/vnd.astrona.course.content.v1.tar+gzip`: `git archive` of the
+  tag under one folder `<REPO>-<version>/`, the same shape as a GitHub tarball,
+  built with `gzip -n`, so one tag always gives the same bytes.
+- The annotations carry the version, commit, commit time, source repository
+  and `io.astrona.training.id`.
+- A version is published once. If the tag already exists in the registry, the
+  run fails instead of overwriting it. To change the content, make a new
+  release.
+- The tarball, its `.sha256` file and the artifact digest are attached to the
+  GitHub release.

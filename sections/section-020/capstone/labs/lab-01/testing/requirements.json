@@ -1,0 +1,12 @@
+{
+  "context": "kind-astro-ats-085-lab-020-cap-01",
+  "cluster": "astro-ats-085-lab-020-cap-01",
+  "namespace": "starfleet-085-020-cap-01",
+  "resources": [
+    {"kind": "deployment", "name": "scout-v1", "namespace": "starfleet-085-020-cap-01", "expected": {"spec": {"replicas": 2}}, "state": "deployment"},
+    {"kind": "deployment", "name": "scout-v2", "namespace": "starfleet-085-020-cap-01", "expected": {"spec": {"replicas": 2}}, "state": "deployment"},
+    {"kind": "pod", "name": "shuttle", "namespace": "starfleet-085-020-cap-01", "expected": {"metadata": {"name": "shuttle"}}, "state": "pod"},
+    {"kind": "gateway", "name": "starfleet-gateway", "namespace": "starfleet-085-020-cap-01", "expected": {"spec": {"gatewayClassName": "cilium", "listeners": [{"name": "http", "port": 80}]}}}
+  ],
+  "behavior": []
+}

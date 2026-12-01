@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-085-010-cap-01
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   replicas: 1
   selector:
@@ -39,7 +39,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   selector:
     app: model-small
@@ -51,7 +51,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   replicas: 1
   selector:
@@ -83,7 +83,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   selector:
     app: model-large
@@ -95,7 +95,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: llama-pool
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   replicas: 3
   selector:
@@ -127,7 +127,7 @@ apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
   name: llama-pool
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   targetPorts:
   - number: 8000
@@ -144,13 +144,13 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   selector:
     app: llama-pool-epp
@@ -164,7 +164,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   replicas: 1
   selector:
@@ -184,7 +184,7 @@ spec:
         - --pool-name
         - "llama-pool"
         - --pool-namespace
-        - "starfleet"
+        - "starfleet-085-010-cap-01"
         - --v
         - "4"
         - --zap-encoder
@@ -222,7 +222,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: llama-pool-epp-plugins
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 data:
   default-plugins.yaml: |
     apiVersion: llm-d.ai/v1
@@ -251,8 +251,11 @@ kind: Role
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: llama-pool-epp-pod-read
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 rules:
+- apiGroups: ["llm-d.ai"]
+  resources: ["inferenceobjectives", "inferencemodelrewrites"]
+  verbs: ["get", "watch", "list"]
 - apiGroups: ["inference.networking.k8s.io"]
   resources: ["inferencepools"]
   verbs: ["get", "watch", "list"]
@@ -264,11 +267,11 @@ kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: llama-pool-epp-pod-read-binding
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 subjects:
 - kind: ServiceAccount
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -277,7 +280,7 @@ roleRef:
 kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: llama-pool-epp-auth-reviewer
+  name: llama-pool-epp-auth-reviewer-085-010-cap-01
 rules:
 - apiGroups: ["authentication.k8s.io"]
   resources: ["tokenreviews"]
@@ -289,21 +292,21 @@ rules:
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: llama-pool-epp-auth-reviewer-binding
+  name: llama-pool-epp-auth-reviewer-binding-085-010-cap-01
 subjects:
 - kind: ServiceAccount
   name: llama-pool-epp
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: llama-pool-epp-auth-reviewer
+  name: llama-pool-epp-auth-reviewer-085-010-cap-01
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
   labels:
     app: shuttle
 spec:
@@ -316,29 +319,29 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   endpoints:
   - fqdn:
-      hostname: model-small.starfleet.svc.cluster.local
+      hostname: model-small.starfleet-085-010-cap-01.svc.cluster.local
       port: 8000
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
   name: model-large
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   endpoints:
   - fqdn:
-      hostname: model-large.starfleet.svc.cluster.local
+      hostname: model-large.starfleet-085-010-cap-01.svc.cluster.local
       port: 8000
 ---
 apiVersion: aigateway.envoyproxy.io/v1beta1
 kind: AIServiceBackend
 metadata:
   name: model-small
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   schema:
     name: OpenAI
@@ -358,7 +361,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: starfleet-gateway
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   gatewayClassName: starfleet-ai
   listeners:
@@ -375,20 +378,25 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
   name: starfleet-proxy
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   provider:
     type: Kubernetes
     kubernetes:
+      # kind has no load balancer: a LoadBalancer Service never gets an address and the Gateway never becomes Programmed.
+      envoyService:
+        type: ClusterIP
       envoyDeployment:
         container:
+          # Same image as the Envoy Gateway v1.10.0 default, by tag so config.yaml can preload it.
+          image: docker.io/envoyproxy/envoy:distroless-v1.40.2
           resources: {}
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
   name: client-buffer-limit
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   targetRefs:
   - group: gateway.networking.k8s.io
@@ -401,7 +409,7 @@ apiVersion: aigateway.envoyproxy.io/v1beta1
 kind: AIGatewayRoute
 metadata:
   name: starfleet-models
-  namespace: starfleet
+  namespace: starfleet-085-010-cap-01
 spec:
   parentRefs:
   - name: starfleet-gateway

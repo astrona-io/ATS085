@@ -1,0 +1,113 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-040-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+      - quay.io/cilium/cilium:v1.21.0-pre.4
+      - quay.io/cilium/operator-generic:v1.21.0-pre.4
+      - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+      - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+      - quay.io/cilium/hubble-ui:v0.13.6
+      - quay.io/cilium/hubble-ui-backend:v0.13.6
+      - quay.io/cilium/clustermesh-apiserver:v1.21.0-pre.4
+      - hashicorp/http-echo:1.0
+      - curlimages/curl:8.22.0
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.241.0.0/16
+      serviceSubnet: 10.101.0.0/16
+    clusters:
+    - name: east
+      image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+      preloadImages:
+        - quay.io/cilium/cilium:v1.21.0-pre.4
+        - quay.io/cilium/operator-generic:v1.21.0-pre.4
+        - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+        - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+        - quay.io/cilium/hubble-ui:v0.13.6
+        - quay.io/cilium/hubble-ui-backend:v0.13.6
+        - quay.io/cilium/clustermesh-apiserver:v1.21.0-pre.4
+        - hashicorp/http-echo:1.0
+        - curlimages/curl:8.22.0
+      networking:
+        disableDefaultCNI: true
+        podSubnet: 10.242.0.0/16
+        serviceSubnet: 10.102.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI of the cluster west, service map and flow list
+  - name: hubble-ui-east
+    cluster: east
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28082
+    targetPort: 80
+    scheme: http
+    description: Hubble UI of the cluster east, service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI (west)
+  type: browser
+  portForward: hubble-ui
+  path: /
+- name: hubble-ui-east
+  title: Hubble UI (east)
+  type: browser
+  portForward: hubble-ui-east
+  path: /
+bootstrap:
+  init:
+  - name: start-state
+    description: "Two connected clusters, west and east, each with the local Services probe, bridge and scout and the client pod shuttle. No Service is global."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-global
+    description: The Service probe has the annotation service.cilium.io/global=true in west and in east
+    type: file
+    source: validation/validate-probe-global.sh
+    points: 1
+  - name: west-sees-both
+    description: Requests for probe from shuttle in west are answered by both clusters
+    type: file
+    source: validation/validate-west-sees-both.sh
+    points: 1
+  - name: east-sees-both
+    description: Requests for probe from shuttle in east are answered by both clusters
+    type: file
+    source: validation/validate-east-sees-both.sh
+    points: 1
+  - name: bridge-stays-local
+    description: The Service bridge stays local; shuttle in each cluster is answered only by its own cluster
+    type: file
+    source: validation/validate-bridge-stays-local.sh
+    points: 1

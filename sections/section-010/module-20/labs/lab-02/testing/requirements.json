@@ -1,0 +1,43 @@
+{
+  "context": "kind-astro-ats-085-lab-010-02-02",
+  "cluster": "astro-ats-085-lab-010-02-02",
+  "namespace": "starfleet-085-010-02-02",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "llama-pool",
+      "expected": {
+        "spec": {
+          "replicas": 3
+        }
+      },
+      "state": "deployment",
+      "namespace": "starfleet-085-010-02-02"
+    },
+    {
+      "kind": "deployment",
+      "name": "llama-pool-epp",
+      "expected": {
+        "spec": {
+          "replicas": 1
+        }
+      },
+      "state": "deployment",
+      "namespace": "starfleet-085-010-02-02"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "expected": {
+        "metadata": {
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod",
+      "namespace": "starfleet-085-010-02-02"
+    }
+  ],
+  "behavior": []
+}

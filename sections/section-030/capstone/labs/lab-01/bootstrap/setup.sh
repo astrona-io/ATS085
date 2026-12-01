@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
-# Removes kube-proxy, installs Cilium 1.20.4 with Helm and creates the starting state.
-# UNTESTED: static checks only.
+# Removes kube-proxy, installs Cilium 1.21.0-pre.4 with Helm and creates the starting state.
 set -euo pipefail
-if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-lab-030-cap-01" ]]; then
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-030-cap-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
   printf 'Refusing to operate on another Kubernetes context\n' >&2
   exit 1
 fi
+cluster="${ASTRONA_KIND_CLUSTER:-astro-ats-085-lab-030-cap-01}"
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
 kubectl -n kube-system delete daemonset kube-proxy --ignore-not-found
 kubectl -n kube-system delete configmap kube-proxy --ignore-not-found
 chart_path="$(mktemp)"
 trap 'rm -f "$chart_path"' EXIT
-curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.4.tgz -o "$chart_path"
-echo "505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed  $chart_path" | shasum -a 256 -c -
-helm upgrade --install cilium "$chart_path" --namespace kube-system --values "$bootstrap_directory/values.yaml" --wait --timeout 300s
+curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$chart_path"
+echo "c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2  $chart_path" | shasum -a 256 -c -
+helm upgrade --install cilium "$chart_path" --namespace kube-system --values "$bootstrap_directory/values.yaml" \
+  --set k8sServiceHost="$cluster-control-plane" --wait --timeout 300s
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s
+kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s
+kubectl -n kube-system rollout status deployment/hubble-ui --timeout=300s
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
-kubectl apply -f "$bootstrap_directory/manifests/"
-kubectl -n starfleet wait --for=condition=Ready pod/shuttle --timeout=120s
-kubectl -n starfleet wait --for=condition=Ready pod/decoy --timeout=120s
-kubectl -n harbor wait --for=condition=Ready pod/dock --timeout=120s
+# The example Pods run on the second worker; the manifest names it through __CLUSTER__.
+sed "s/__CLUSTER__/$cluster/g" "$bootstrap_directory/manifests/start.yaml" | kubectl apply -f -
+kubectl -n starfleet-085-030-cap-01 wait --for=condition=Ready pod/shuttle pod/decoy --timeout=120s
+kubectl -n harbor-085-030-cap-01 wait --for=condition=Ready pod/dock --timeout=120s

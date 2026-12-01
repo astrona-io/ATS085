@@ -1,24 +1,11 @@
----
-draft: true
-exam_objectives:
-- Implementing Cross Cluster Service Discovery and Load Balancing
----
 # Design The Traffic Between Two Clusters
 
-Solve this question on: `terminal`
+Clusters `west` (your current context, `kind-astro-ats-085-lab-040-cap-01`) and `east` (context `kind-astro-ats-085-lab-040-cap-01-east`) are connected with Cilium Cluster Mesh. Both run the Services `probe`, `scout` and `bridge` in namespace `starfleet-085-040-cap-01`, and the pod `shuttle` calls them. No Service is global yet.
 
-You have two connected clusters, `west` and `east`. Both run the Services `probe`, `bridge` and `scout` in the namespace `starfleet` and a client Pod `shuttle`. The Services answer with their cluster name, for example `scout from east`. No Service is global.
+1. `probe` is global in both clusters with the default balancing over all backends.
+2. `scout` is global in both clusters. Clients in `west` use `west` backends and fail over to `east` when `west` has none; clients in `east` keep the default balancing.
+3. `bridge` is global in both clusters. `west` does not offer its backends to `east`, but clients in `west` use the backends of both clusters.
+4. From `shuttle` in `west`: `http://probe` and `http://bridge` are answered by both clusters, `http://scout` only by `scout from west`.
+5. From `shuttle` in `east`: `http://probe` and `http://scout` are answered by both clusters, `http://bridge` only by `bridge from east`.
 
-Connect to the `west` cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use. The `east` cluster is a second context; `kubectl config get-contexts` lists both.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-040-cap-01)"
-```
-
-Set up the traffic between the clusters as follows:
-
-1. `probe` is a global Service in both clusters, with the default balancing over all backends.
-2. `scout` is a global Service in both clusters. Clients in `west` must use `west` backends, and the Service must fail over to `east` if `west` has none. Clients in `east` keep the default balancing.
-3. `bridge` is a global Service in both clusters. `west` must not offer its backends to `east`, but clients in `west` must be able to use the backends of both clusters.
-
-When you finish, from `shuttle` in `west`: `http://probe` is answered by both clusters, `http://scout` only by `scout from west` and `http://bridge` by both clusters. From `shuttle` in `east`: `http://probe` and `http://scout` are answered by both clusters, and `http://bridge` only by `bridge from east`. Do not change the Deployments or the Pods.
+Change only Service annotations. Do not change the Deployments or the pods.

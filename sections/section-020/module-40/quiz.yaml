@@ -1,0 +1,237 @@
+# Knowledge check for section 020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-020-04
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: Ingress With Cilium And The Move To Gateway API
+placement:
+  position: after
+  reading: sections/section-020/module-40/course-100-summary.md
+questions:
+- id: ats085-020-q32
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the class
+  source_readings:
+  - sections/section-020/module-40/course-010-how-cilium-serves-an-ingress.md
+  prompt: Which `ingressClassName` makes Cilium serve an Ingress?
+  options:
+  - id: a
+    text: '`cilium`.'
+    explanation: Correct. Cilium installs an IngressClass with this name when the controller is on.
+  - id: b
+    text: '`nginx`.'
+    explanation: This is the class of another controller.
+  - id: c
+    text: '`envoy`.'
+    explanation: Cilium does not use this class name.
+  - id: d
+    text: '`gateway`.'
+    explanation: This is not an IngressClass.
+  correct_option: a
+  explanation: Correct. Cilium installs an IngressClass with this name when the controller is on.
+- id: ats085-020-q33
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the requirements
+  source_readings:
+  - sections/section-020/module-40/course-010-how-cilium-serves-an-ingress.md
+  prompt: Which settings does the Cilium Ingress controller need?
+  options:
+  - id: a
+    text: '`bgpControlPlane.enabled=true` only.'
+    explanation: This enables BGP.
+  - id: b
+    text: '`ingressController.enabled=true` and kube-proxy replacement.'
+    explanation: Correct. The controller is off by default.
+  - id: c
+    text: '`egressGateway.enabled=true`.'
+    explanation: This enables the egress gateway.
+  - id: d
+    text: '`hubble.enabled=true`.'
+    explanation: This enables observability.
+  correct_option: b
+  explanation: Correct. The controller is off by default.
+- id: ats085-020-q34
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the generated Service
+  source_readings:
+  - sections/section-020/module-40/course-010-how-cilium-serves-an-ingress.md
+  prompt: In dedicated mode, what does the Cilium operator create for an Ingress named `scout`?
+  options:
+  - id: a
+    text: A Deployment named `scout-proxy`.
+    explanation: The Envoy proxy runs in the agent.
+  - id: b
+    text: A `ClusterIP` Service named `scout`.
+    explanation: The generated Service is a load balancer.
+  - id: c
+    text: A `LoadBalancer` Service named `cilium-ingress-scout`.
+    explanation: Correct. The pool gives it an address.
+  - id: d
+    text: A Gateway named `scout`.
+    explanation: An Ingress does not create a Gateway.
+  correct_option: c
+  explanation: Correct. The pool gives it an address.
+- id: ats085-020-q35
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Match a prefix
+  source_readings:
+  - sections/section-020/module-40/course-020-host-and-path-rules.md
+  prompt: A path `/api` has the `pathType` `Prefix`. Which request path does it not match?
+  options:
+  - id: a
+    text: '`/api`.'
+    explanation: It matches.
+  - id: b
+    text: '`/api/v1`.'
+    explanation: It matches.
+  - id: c
+    text: '`/api/`.'
+    explanation: It matches.
+  - id: d
+    text: '`/apis`.'
+    explanation: Correct. A prefix matches whole path elements split at `/`.
+  correct_option: d
+  explanation: Correct. A prefix matches whole path elements split at `/`.
+- id: ats085-020-q36
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Resolve overlap
+  source_readings:
+  - sections/section-020/module-40/course-020-host-and-path-rules.md
+  prompt: Two paths match a request. Which one wins?
+  options:
+  - id: a
+    text: The longest match.
+    explanation: Correct. An `Exact` match wins over a `Prefix` of the same length.
+  - id: b
+    text: The first path in the file.
+    explanation: The order in the file does not decide.
+  - id: c
+    text: The last path in the file.
+    explanation: The order in the file does not decide.
+  - id: d
+    text: The path with the shortest string.
+    explanation: The longest match wins.
+  correct_option: a
+  explanation: Correct. An `Exact` match wins over a `Prefix` of the same length.
+- id: ats085-020-q37
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use the default backend
+  source_readings:
+  - sections/section-020/module-40/course-020-host-and-path-rules.md
+  prompt: A request uses a host that no rule names. What answers it when the Ingress has a default backend?
+  options:
+  - id: a
+    text: The first rule.
+    explanation: Rules apply only when the host matches.
+  - id: b
+    text: The default backend.
+    explanation: Correct. Without a default backend, the proxy answers `404`.
+  - id: c
+    text: The control plane.
+    explanation: The control plane serves no traffic.
+  - id: d
+    text: Nothing. The connection is dropped.
+    explanation: The proxy answers.
+  correct_option: b
+  explanation: Correct. Without a default backend, the proxy answers `404`.
+- id: ats085-020-q38
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Place the certificate
+  source_readings:
+  - sections/section-020/module-40/course-030-tls-and-load-balancer-annotations.md
+  prompt: Where must the TLS Secret for an Ingress be?
+  options:
+  - id: a
+    text: In `kube-system`.
+    explanation: Only the default certificate is read from a fixed namespace.
+  - id: b
+    text: In any namespace.
+    explanation: The Secret must be in the namespace of the Ingress.
+  - id: c
+    text: In the same namespace as the Ingress, with the type `kubernetes.io/tls`.
+    explanation: Correct. A Secret in another namespace is not found.
+  - id: d
+    text: In the namespace of the node.
+    explanation: Nodes are not in namespaces.
+  correct_option: c
+  explanation: Correct. A Secret in another namespace is not found.
+- id: ats085-020-q39
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the mode
+  source_readings:
+  - sections/section-020/module-40/course-030-tls-and-load-balancer-annotations.md
+  prompt: Which annotation lets an Ingress use the shared Service instead of its own address?
+  options:
+  - id: a
+    text: '`ingress.cilium.io/service-type: shared`.'
+    explanation: The service type is `LoadBalancer` or `NodePort`.
+  - id: b
+    text: '`lbipam.cilium.io/sharing-key: shared`.'
+    explanation: This key shares addresses between Services.
+  - id: c
+    text: '`ingress.cilium.io/force-ssl-redirect: shared`.'
+    explanation: This annotation takes `true` or `false`.
+  - id: d
+    text: '`ingress.cilium.io/loadbalancer-mode: shared`.'
+    explanation: Correct. Several Ingresses then use one address.
+  correct_option: d
+  explanation: Correct. Several Ingresses then use one address.
+- id: ats085-020-q40
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Map to Gateway API
+  source_readings:
+  - sections/section-020/module-40/course-040-moving-from-ingress-to-gateway-api.md
+  prompt: Which Gateway API field replaces the `tls` section of an Ingress?
+  options:
+  - id: a
+    text: A listener with `tls.certificateRefs` on a Gateway.
+    explanation: Correct. The platform team owns the Gateway and its certificate.
+  - id: b
+    text: '`backendRefs` of an HTTPRoute.'
+    explanation: This field maps the backend.
+  - id: c
+    text: '`parentRefs` of an HTTPRoute.'
+    explanation: This field attaches a route to a Gateway.
+  - id: d
+    text: '`gatewayClassName`.'
+    explanation: This field selects the controller.
+  correct_option: a
+  explanation: Correct. The platform team owns the Gateway and its certificate.
+- id: ats085-020-q41
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Order a migration
+  source_readings:
+  - sections/section-020/module-40/course-040-moving-from-ingress-to-gateway-api.md
+  prompt: What is the safe order for a migration from an Ingress to the Gateway API?
+  options:
+  - id: a
+    text: Delete the Ingress, then create the Gateway.
+    explanation: This drops traffic.
+  - id: b
+    text: Create the Gateway and routes, test the new address, move DNS, then delete the Ingress.
+    explanation: Correct. The old entry point runs until the new one is proven.
+  - id: c
+    text: Move DNS, then create the Gateway.
+    explanation: DNS would point at nothing.
+  - id: d
+    text: Create the Gateway and delete the Ingress at once.
+    explanation: Nothing is tested.
+  correct_option: b
+  explanation: Correct. The old entry point runs until the new one is proven.

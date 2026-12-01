@@ -1,0 +1,25 @@
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIGatewayRoute
+metadata:
+  name: starfleet-models
+  namespace: starfleet-085-010-cap-01
+spec:
+  parentRefs:
+  - name: starfleet-gateway
+    kind: Gateway
+    group: gateway.networking.k8s.io
+  rules:
+  - matches:
+    - headers:
+      - type: Exact
+        name: x-ai-eg-model
+        value: starfleet-small
+    backendRefs:
+    - name: model-small
+  - matches:
+    - headers:
+      - type: Exact
+        name: x-ai-eg-model
+        value: starfleet-large
+    backendRefs:
+    - name: model-large

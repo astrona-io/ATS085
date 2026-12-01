@@ -1,26 +1,19 @@
----
-draft: true
-exam_objectives:
-- Implementing Routing to Expose Networks
----
-# Publish A Gateway On A Local Address: Solution
+# Publish A Gateway On A Local Address — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this capstone with a pool, an announcement policy and an HTTPRoute. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+
+## Step 1: look at the starting state
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-cap-01)"
+kubectl -n starfleet-085-020-cap-01 get gateway,httproute,services
+kubectl get ciliumloadbalancerippools,ciliuml2announcementpolicies
 ```
 
-## Step 1: Look at the Gateway
+The Gateway shows no address. Among the Services is one of type `LoadBalancer` that Cilium created for the Gateway; its external address is `<pending>`. No pool, no policy and no HTTPRoute exist.
 
-```sh
-kubectl -n starfleet get gateway starfleet-gateway
-kubectl -n starfleet get svc
-```
+## Step 2: create the pool (check `pool-spec`)
 
-Cilium created a Service of type `LoadBalancer` for the Gateway. Its address is pending and the Gateway shows no address, because no pool exists.
-
-## Step 2: Create the pool
+The Gateway's address comes from its `LoadBalancer` Service, and that Service needs a pool. A pool without `serviceSelector` serves every Service.
 
 Save this as `pool.yaml`:
 
@@ -35,16 +28,25 @@ spec:
     stop: 192.168.250.220
 ```
 
-Apply it and read the Gateway:
+Apply it:
 
 ```sh
 kubectl apply -f pool.yaml
-kubectl -n starfleet get gateway starfleet-gateway
 ```
 
-The pool has no selector, so it serves the Service of the Gateway. The Gateway receives an address from the range.
+## Step 3: read the Gateway address (check `gateway-has-address`)
 
-## Step 3: Announce the address
+Cilium copies the address of the Service into the status of the Gateway:
+
+```sh
+kubectl -n starfleet-085-020-cap-01 get gateway starfleet-gateway
+```
+
+The `ADDRESS` column shows an address from the block after a few seconds.
+
+## Step 4: announce the address (check `policy-spec`)
+
+A policy without `serviceSelector` announces every Service that has a load balancer address.
 
 Save this as `l2-policy.yaml`:
 
@@ -59,14 +61,25 @@ spec:
   loadBalancerIPs: true
 ```
 
-Apply it and look for the lease:
+Apply it:
 
 ```sh
 kubectl apply -f l2-policy.yaml
-kubectl -n kube-system get lease | grep cilium-l2announce
 ```
 
-## Step 4: Route to the scouts
+## Step 5: find the lease (check `lease-exists`)
+
+The announcement lease is named `cilium-l2announce-<namespace>.<service>`. List the leases for this namespace:
+
+```sh
+kubectl -n kube-system get leases | grep cilium-l2announce-starfleet-085-020-cap-01.
+```
+
+The line ends with the name of the Gateway's Service, and the `HOLDER` column names the node that answers for the address.
+
+## Step 6: attach the route (check `route-accepted`)
+
+An HTTPRoute attaches to a Gateway through `parentRefs`. Rules are matched by the most specific path, so the `/v2` rule wins over the rule without a match, which catches everything else.
 
 Save this as `route.yaml`:
 
@@ -75,7 +88,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: scout-route
-  namespace: starfleet
+  namespace: starfleet-085-020-cap-01
 spec:
   parentRefs:
   - name: starfleet-gateway
@@ -92,23 +105,43 @@ spec:
       port: 80
 ```
 
-Apply it:
+Apply it and read its conditions:
 
 ```sh
 kubectl apply -f route.yaml
+kubectl -n starfleet-085-020-cap-01 get httproute scout-route -o jsonpath='{range .status.parents[*].conditions[*]}{.type}={.status}{"\n"}{end}'
 ```
 
-## Step 5: Check
+The output lists `Accepted=True` and `ResolvedRefs=True`.
+
+## Step 7: test the default rule (check `default-goes-to-v1`)
 
 ```sh
-ADDRESS=$(kubectl -n starfleet get gateway starfleet-gateway -o jsonpath='{.status.addresses[0].value}')
-kubectl -n starfleet exec shuttle -- curl -s http://$ADDRESS/
-kubectl -n starfleet exec shuttle -- curl -s http://$ADDRESS/v2
+ADDRESS=$(kubectl -n starfleet-085-020-cap-01 get gateway starfleet-gateway -o jsonpath='{.status.addresses[0].value}')
+kubectl -n starfleet-085-020-cap-01 exec shuttle -- curl -s -m 5 "http://$ADDRESS/"
 ```
 
-The first request prints `scout v1` and the second prints `scout v2`. Allow a few seconds after the last step. Submit with `astrona submit -c sections/section-020/capstone/labs/lab-01`, then remove the environment with `astrona destroy ats-085-lab-020-cap-01`.
+The second command prints `scout v1`. The proxy needs a few seconds to load a new route, so try again if the first answer is empty.
+
+## Step 8: test the `/v2` rule (check `v2-path-goes-to-v2`)
+
+```sh
+kubectl -n starfleet-085-020-cap-01 exec shuttle -- curl -s -m 5 "http://$ADDRESS/v2"
+```
+
+The command prints `scout v2`.
+
+## Step 9: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Without a pool the Gateway has no address, and without a policy with `loadBalancerIPs: true` nothing announces it. A route with no `parentRefs` entry for the Gateway is not accepted. Put the more specific path rule first, or write it so that it does not depend on order, and keep the catch-all rule last.
+> The task asks for a pool and a policy without selectors. A selector that does not match the Gateway's Service leaves the Gateway without an address or without an announcement.
+>
+> Without `loadBalancerIPs: true` the policy announces nothing, and no lease appears.
+>
+> The HTTPRoute must live in the Gateway's namespace: the listener accepts routes only from the same namespace.
+>
+> Do not edit the `LoadBalancer` Service of the Gateway. Cilium owns it and writes it back.

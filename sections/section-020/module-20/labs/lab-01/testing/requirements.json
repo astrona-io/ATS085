@@ -1,0 +1,28 @@
+{
+  "context": "kind-astro-ats-085-lab-020-02-01",
+  "cluster": "astro-ats-085-lab-020-02-01",
+  "namespace": "starfleet-085-020-02-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "bridge",
+      "namespace": "starfleet-085-020-02-01",
+      "expected": {"spec": {"replicas": 2}},
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-085-020-02-01",
+      "expected": {"metadata": {"name": "shuttle"}},
+      "state": "pod"
+    },
+    {
+      "kind": "service",
+      "name": "bridge",
+      "namespace": "starfleet-085-020-02-01",
+      "expected": {"metadata": {"labels": {"pool": "starfleet"}}, "spec": {"type": "LoadBalancer"}}
+    }
+  ],
+  "behavior": []
+}

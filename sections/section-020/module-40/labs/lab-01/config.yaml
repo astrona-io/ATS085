@@ -1,0 +1,89 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-020-04-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+      - quay.io/cilium/cilium:v1.21.0-pre.4
+      - quay.io/cilium/operator-generic:v1.21.0-pre.4
+      - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+      - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+      - quay.io/cilium/hubble-ui:v0.13.6
+      - quay.io/cilium/hubble-ui-backend:v0.13.6
+      - hashicorp/http-echo:1.0
+      - curlimages/curl:8.22.0
+      - registry.k8s.io/e2e-test-images/agnhost:2.66.1
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Cilium 1.21.0-pre.4 without kube-proxy, with the ingress controller in dedicated mode. The IngressClass cilium and a pool without a selector exist. The Services scout-v1 and scout-v2 answer scout v1 and scout v2. No Ingress exists."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: ingress-uses-cilium
+    description: "The Ingress scout uses the class cilium and has an address"
+    type: file
+    source: validation/validate-ingress-uses-cilium.sh
+    points: 1
+  - name: host-rule
+    description: "The Ingress has a rule for the host scout.starfleet.test whose prefix /v2 sends to scout-v2 on port 80"
+    type: file
+    source: validation/validate-host-rule.sh
+    points: 1
+  - name: v2-path
+    description: "A request for /v2 with the host scout.starfleet.test is answered by scout v2"
+    type: file
+    source: validation/validate-v2-path.sh
+    points: 1
+  - name: v1-path
+    description: "A request for /v1 with the host scout.starfleet.test is answered by scout v1"
+    type: file
+    source: validation/validate-v1-path.sh
+    points: 1
+  - name: default-backend
+    description: "The default backend is scout-v1 on port 80 and answers a request for another host"
+    type: file
+    source: validation/validate-default-backend.sh
+    points: 1

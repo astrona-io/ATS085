@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-085-lab-020-01-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+    preloadImages:
+    - quay.io/cilium/cilium:v1.21.0-pre.4
+    - quay.io/cilium/operator-generic:v1.21.0-pre.4
+    - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+    - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+    - quay.io/cilium/hubble-ui:v0.13.6
+    - quay.io/cilium/hubble-ui-backend:v0.13.6
+    - hashicorp/http-echo:1.0
+    - curlimages/curl:8.22.0
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Cilium 1.21.0-pre.4 without kube-proxy. starfleet-pool serves only the starfleet namespace, so starfleet-gateway has an address and outpost-gateway has none."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: outpost-pool
+    description: The pool outpost-pool holds 192.168.250.230 to 192.168.250.235 and serves only Services in outpost-085-020-01-02
+    type: file
+    source: validation/validate-outpost-pool.sh
+    points: 1
+  - name: outpost-gateway-programmed
+    description: outpost-gateway is Programmed with an address from outpost-pool
+    type: file
+    source: validation/validate-outpost-gateway-programmed.sh
+    points: 1
+  - name: outpost-answers
+    description: shuttle gets probe outpost from the address of outpost-gateway
+    type: file
+    source: validation/validate-outpost-answers.sh
+    points: 1
+  - name: starfleet-kept
+    description: starfleet-pool is unchanged and shuttle still gets scout v1 from starfleet-gateway at an address from starfleet-pool
+    type: file
+    source: validation/validate-starfleet-kept.sh
+    points: 1

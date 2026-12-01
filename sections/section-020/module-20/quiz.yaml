@@ -1,0 +1,215 @@
+# Knowledge check for section 020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-020-02
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: 'Addresses For Services: LB IPAM And L2 Announcements'
+placement:
+  position: after
+  reading: sections/section-020/module-20/course-100-summary.md
+questions:
+- id: ats085-020-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the object that holds addresses
+  source_readings:
+  - sections/section-020/module-20/course-010-load-balancer-ip-pools.md
+  prompt: Which object lists the address ranges that LB IPAM hands out?
+  options:
+  - id: a
+    text: '`CiliumL2AnnouncementPolicy`.'
+    explanation: It announces addresses and does not list them.
+  - id: b
+    text: '`CiliumNetworkPolicy`.'
+    explanation: It controls traffic.
+  - id: c
+    text: '`CiliumLoadBalancerIPPool`.'
+    explanation: Correct. Its blocks define the ranges.
+  - id: d
+    text: '`GatewayClass`.'
+    explanation: It names a controller.
+  correct_option: c
+  explanation: Correct. Its blocks define the ranges.
+- id: ats085-020-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a valid block
+  source_readings:
+  - sections/section-020/module-20/course-010-load-balancer-ip-pools.md
+  prompt: How must a range from 192.168.250.200 to 192.168.250.220 be written in `spec.blocks`?
+  options:
+  - id: a
+    text: As two list items, one with `start` and one with `stop`.
+    explanation: Each item is then incomplete and invalid.
+  - id: b
+    text: As one list item with `start` and `stop`.
+    explanation: Correct. Both keys belong to the same block.
+  - id: c
+    text: As the string `192.168.250.200-192.168.250.220`.
+    explanation: A block takes a `cidr` or a `start` and `stop`.
+  - id: d
+    text: As an annotation on the Service.
+    explanation: Ranges belong in the pool.
+  correct_option: b
+  explanation: Correct. Both keys belong to the same block.
+- id: ats085-020-q10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the allocation result
+  source_readings:
+  - sections/section-020/module-20/course-010-load-balancer-ip-pools.md
+  prompt: Which Service condition shows whether LB IPAM satisfied the address request?
+  options:
+  - id: a
+    text: '`io.cilium/lb-ipam-request-satisfied`.'
+    explanation: Correct. Its reason `no_pool` says that no pool matches.
+  - id: b
+    text: '`Ready`.'
+    explanation: It is not set by LB IPAM.
+  - id: c
+    text: '`Programmed`.'
+    explanation: It belongs to a Gateway.
+  - id: d
+    text: '`Available`.'
+    explanation: It belongs to Deployments.
+  correct_option: a
+  explanation: Correct. Its reason `no_pool` says that no pool matches.
+- id: ats085-020-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the role of the policy
+  source_readings:
+  - sections/section-020/module-20/course-020-layer-2-announcements.md
+  prompt: A pool works and the Service has an address, but a machine on the network cannot reach it. What is missing?
+  options:
+  - id: a
+    text: A larger pool.
+    explanation: The address is already given.
+  - id: b
+    text: A second Service.
+    explanation: Another Service does not announce the address.
+  - id: c
+    text: A `NetworkPolicy`.
+    explanation: A network policy filters traffic and does not announce addresses.
+  - id: d
+    text: A `CiliumL2AnnouncementPolicy` that selects the Service.
+    explanation: Correct. Without it no node answers ARP for the address.
+  correct_option: d
+  explanation: Correct. Without it no node answers ARP for the address.
+- id: ats085-020-q12
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Describe the lease
+  source_readings:
+  - sections/section-020/module-20/course-020-layer-2-announcements.md
+  prompt: What does the Kubernetes `Lease` do for L2 announcements?
+  options:
+  - id: a
+    text: It stores the address of the Service.
+    explanation: The Service status stores the address.
+  - id: b
+    text: It limits the bandwidth of the node.
+    explanation: A lease does not limit bandwidth.
+  - id: c
+    text: It elects one node that answers ARP, and another node takes over if it fails.
+    explanation: Correct. Only one node must answer for an address.
+  - id: d
+    text: It spreads requests over all nodes.
+    explanation: One node holds the lease at a time.
+  correct_option: c
+  explanation: Correct. Only one node must answer for an address.
+- id: ats085-020-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Select Services for a pool
+  source_readings:
+  - sections/section-020/module-20/course-030-selecting-services-and-sharing-addresses.md
+  prompt: What does a pool without a `serviceSelector` do?
+  options:
+  - id: a
+    text: It accepts no Service.
+    explanation: An empty selector does not close the pool.
+  - id: b
+    text: It accepts every Service that asks for an address.
+    explanation: Correct. A selector narrows the pool to labelled Services.
+  - id: c
+    text: It accepts only Services in `kube-system`.
+    explanation: The namespace does not limit a pool without a selector.
+  - id: d
+    text: It is invalid and the operator rejects it.
+    explanation: The field is optional.
+  correct_option: b
+  explanation: Correct. A selector narrows the pool to labelled Services.
+- id: ats085-020-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Share an address
+  source_readings:
+  - sections/section-020/module-20/course-030-selecting-services-and-sharing-addresses.md
+  prompt: Two Services use different ports and the same value of `lbipam.cilium.io/sharing-key`. What happens?
+  options:
+  - id: a
+    text: Both stay pending.
+    explanation: They get an address when a pool matches.
+  - id: b
+    text: The second Service gets a new key.
+    explanation: Cilium does not change annotations.
+  - id: c
+    text: They receive the same address.
+    explanation: Correct. The shared key lets Services with different ports use one address.
+  - id: d
+    text: They get the same address even with the same port.
+    explanation: Services that share an address must use different ports.
+  correct_option: c
+  explanation: Correct. The shared key lets Services with different ports use one address.
+- id: ats085-020-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Diagnose in order
+  source_readings:
+  - sections/section-020/module-20/course-040-diagnosing-pools-and-announcements.md
+  prompt: A Service has an address but no lease exists with the prefix `cilium-l2announce-`. Where do you look first?
+  options:
+  - id: a
+    text: At the pool blocks.
+    explanation: The address exists, so the pool worked.
+  - id: b
+    text: At the backend Pods.
+    explanation: Backends do not create leases.
+  - id: c
+    text: At the DNS records.
+    explanation: Leases do not depend on DNS.
+  - id: d
+    text: At the `CiliumL2AnnouncementPolicy`, `l2announcements.enabled` and the interface selection.
+    explanation: Correct. A missing lease points to the policy or the setting.
+  correct_option: d
+  explanation: Correct. A missing lease points to the policy or the setting.
+- id: ats085-020-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Diagnose a pending Service
+  source_readings:
+  - sections/section-020/module-20/course-040-diagnosing-pools-and-announcements.md
+  prompt: A `LoadBalancer` Service stays pending and its condition reason is `no_pool`. What is the cause?
+  options:
+  - id: a
+    text: No pool matches the Service.
+    explanation: Correct. Check the pool selector and the labels of the Service.
+  - id: b
+    text: The lease holder failed.
+    explanation: Leases appear after the address is assigned.
+  - id: c
+    text: The ARP table is full.
+    explanation: '`no_pool` is a pool matching problem.'
+  - id: d
+    text: The kube-proxy is missing.
+    explanation: This does not cause `no_pool`.
+  correct_option: a
+  explanation: Correct. Check the pool selector and the labels of the Service.

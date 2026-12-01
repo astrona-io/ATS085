@@ -1,0 +1,303 @@
+# Knowledge check for section 020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-020-01
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: Exposing A Gateway With Cilium
+placement:
+  position: after
+  reading: sections/section-020/module-10/course-100-summary.md
+questions:
+- id: ats085-020-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the prerequisites for the Cilium Gateway API
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: Which two settings does the Cilium Gateway API need?
+  options:
+  - id: a
+    text: '`l2announcements.enabled=true` and `egressGateway.enabled=true`.'
+    explanation: These are other features.
+  - id: b
+    text: '`kubeProxyReplacement=true` and `gatewayAPI.enabled=true`.'
+    explanation: Correct. Cilium handles the traffic in its datapath, and the Gateway API is switched on.
+  - id: c
+    text: '`hubble.enabled=true` and `ipam.mode=cluster-pool`.'
+    explanation: These do not enable the Gateway API.
+  - id: d
+    text: '`bgp.enabled=true` and `ingressController.enabled=true`.'
+    explanation: These are not the requirements.
+  correct_option: b
+  explanation: Correct. Cilium handles the traffic in its datapath, and the Gateway API is switched on.
+- id: ats085-020-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find the class name
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: What is the `gatewayClassName` that Cilium provides?
+  options:
+  - id: a
+    text: '`envoy`.'
+    explanation: That is not the Cilium class name.
+  - id: b
+    text: '`istio`.'
+    explanation: That belongs to another project.
+  - id: c
+    text: '`default`.'
+    explanation: There is no class with that name.
+  - id: d
+    text: '`cilium`.'
+    explanation: Correct. The class is created when the Gateway API is enabled.
+  correct_option: d
+  explanation: Correct. The class is created when the Gateway API is enabled.
+- id: ats085-020-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe what Cilium creates for a Gateway
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: What does Cilium create when you apply a `Gateway`?
+  options:
+  - id: a
+    text: A Service of type `LoadBalancer` and an Envoy configuration for the listeners.
+    explanation: Correct. The Service carries the address and the configuration tells the proxy what to do.
+  - id: b
+    text: A new node for each Gateway.
+    explanation: No node is created.
+  - id: c
+    text: A `Deployment` of the proxy in the namespace of the Gateway.
+    explanation: Cilium uses the Envoy it already runs on each node.
+  - id: d
+    text: A DNS zone for the host names.
+    explanation: No DNS zone is created.
+  correct_option: a
+  explanation: Correct. The Service carries the address and the configuration tells the proxy what to do.
+- id: ats085-020-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain a pending Gateway
+  source_readings:
+  - sections/section-020/module-10/course-010-how-cilium-serves-the-gateway-api.md
+  prompt: A Gateway has no address, and the Service of the Gateway shows `<pending>`. What is the most likely cause?
+  options:
+  - id: a
+    text: The `HTTPRoute` is missing.
+    explanation: A route is not needed for an address.
+  - id: b
+    text: The Deployments have too few replicas.
+    explanation: Replicas of the backends do not give the Gateway its address.
+  - id: c
+    text: No load balancer IP pool matches the Service.
+    explanation: Correct. LB IPAM needs a pool that serves the Service.
+  - id: d
+    text: The Gateway uses port 80.
+    explanation: The port does not matter.
+  correct_option: c
+  explanation: Correct. LB IPAM needs a pool that serves the Service.
+- id: ats085-020-q42
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Request a fixed gateway address
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: How does a Gateway ask Cilium for the fixed address `192.168.250.210` the way the Gateway API defines it?
+  options:
+  - id: a
+    text: Set `spec.addresses` to one entry of type `IPAddress` with the value `192.168.250.210`.
+    explanation: Correct. Cilium passes the address to LB IPAM for the generated Service.
+  - id: b
+    text: Set `status.addresses` on the Gateway.
+    explanation: The controller writes the status; you do not.
+  - id: c
+    text: Edit the generated Service and set its external IP.
+    explanation: Cilium owns that Service and writes it back from the Gateway.
+  - id: d
+    text: Add the address as a listener `hostname`.
+    explanation: A hostname matches the Host header, not an address.
+  correct_option: a
+  explanation: Correct. Cilium passes the address to LB IPAM for the generated Service.
+- id: ats085-020-q43
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why spec.addresses is ignored
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: 'A Gateway has `spec.addresses` set to `.210`, but it keeps the address `.200`. Its `spec.infrastructure.annotations` still has `io.cilium/lb-ipam-ips: "192.168.250.200"`. Why?'
+  options:
+  - id: a
+    text: '`spec.addresses` takes effect only after the Cilium agents restart.'
+    explanation: No restart is needed.
+  - id: b
+    text: While the annotation is set, Cilium ignores `spec.addresses`.
+    explanation: Correct. Remove the annotation to let `spec.addresses` decide.
+  - id: c
+    text: '`spec.addresses` accepts host names only.'
+    explanation: Cilium supports the `IPAddress` type.
+  - id: d
+    text: The Gateway needs a second listener.
+    explanation: Listeners do not choose the address.
+  correct_option: b
+  explanation: Correct. Remove the annotation to let `spec.addresses` decide.
+- id: ats085-020-q44
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a pool that holds one address
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: Which `CiliumLoadBalancerIPPool` block holds exactly the one address `192.168.250.210`?
+  options:
+  - id: a
+    text: '`cidr: 192.168.250.210/24`'
+    explanation: That holds 256 addresses.
+  - id: b
+    text: '`cidr: 192.168.250.210/32`'
+    explanation: Correct. A /32 prefix holds one address.
+  - id: c
+    text: '`start: 192.168.250.210` in one item and `stop: 192.168.250.210` in another item.'
+    explanation: '`start` and `stop` belong in the same item.'
+  - id: d
+    text: '`cidr: 192.168.250.210/0`'
+    explanation: That holds every IPv4 address.
+  correct_option: b
+  explanation: Correct. A /32 prefix holds one address.
+- id: ats085-020-q45
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Limit a pool to one namespace
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: Which `serviceSelector` makes a pool serve only Services in the namespace `outpost`?
+  options:
+  - id: a
+    text: '`matchLabels: {namespace: outpost}`'
+    explanation: That matches a Service label called `namespace`, which Services do not get by default.
+  - id: b
+    text: No selector, because pools are namespaced.
+    explanation: Pools are cluster-wide, and a pool without a selector serves every Service.
+  - id: c
+    text: '`matchLabels: {io.kubernetes.service.namespace: outpost}`'
+    explanation: Correct. This special key matches the namespace of the Service.
+  - id: d
+    text: '`matchLabels: {io.kubernetes.service.name: outpost}`'
+    explanation: That key matches the name of the Service.
+  correct_option: c
+  explanation: Correct. This special key matches the namespace of the Service.
+- id: ats085-020-q46
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the address of a gateway
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: Where does a working Gateway show the address it was given?
+  options:
+  - id: a
+    text: In `spec.listeners[].hostname`.
+    explanation: That is the host name the listener matches.
+  - id: b
+    text: Only in the logs of the Cilium operator.
+    explanation: The address is on the objects themselves.
+  - id: c
+    text: In the HTTPRoute `status.parents`.
+    explanation: The route status says whether the gateway accepted it.
+  - id: d
+    text: In `status.addresses` of the Gateway and the external IP of its generated `LoadBalancer` Service.
+    explanation: Correct. Both show the address LB IPAM gave.
+  correct_option: d
+  explanation: Correct. Both show the address LB IPAM gave.
+- id: ats085-020-q47
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the effect of a disabled pool
+  source_readings:
+  - sections/section-020/module-10/course-020-gateway-addresses-and-the-generated-service.md
+  prompt: 'You set `disabled: true` on a pool that gave a Gateway its address. What happens?'
+  options:
+  - id: a
+    text: The pool gives out no new addresses, but the Gateway keeps its address.
+    explanation: Correct. Existing addresses stay.
+  - id: b
+    text: The Gateway loses its address at once.
+    explanation: Existing allocations stay.
+  - id: c
+    text: The pool is deleted.
+    explanation: Disabling does not delete the pool.
+  - id: d
+    text: Cilium moves the Gateway to host network mode.
+    explanation: A pool does not change the mode.
+  correct_option: a
+  explanation: Correct. Existing addresses stay.
+- id: ats085-020-q48
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe host network mode
+  source_readings:
+  - sections/section-020/module-10/course-030-host-network-mode.md
+  prompt: What changes when you set `gatewayAPI.hostNetwork.enabled=true`?
+  options:
+  - id: a
+    text: Each Gateway gets a second address from LB IPAM.
+    explanation: Load balancer mode is off in host network mode.
+  - id: b
+    text: Envoy listens on the nodes on the listener ports, and the gateway Services become `NodePort` Services for every gateway in the cluster.
+    explanation: Correct. The two modes cannot run together.
+  - id: c
+    text: Only Gateways with a `hostNetwork` annotation change.
+    explanation: The setting is cluster-wide.
+  - id: d
+    text: Gateways can use `TCPRoute` and `UDPRoute` for the first time.
+    explanation: Host network mode does not work with those routes.
+  correct_option: b
+  explanation: Correct. The two modes cannot run together.
+- id: ats085-020-q49
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Bind a privileged port in host network mode
+  source_readings:
+  - sections/section-020/module-10/course-030-host-network-mode.md
+  prompt: In host network mode, a listener on port 80 does not come up, while one on 8080 works. What is missing?
+  options:
+  - id: a
+    text: A pool that serves port 80.
+    explanation: Pools hold addresses, not ports.
+  - id: b
+    text: A second Gateway for port 80.
+    explanation: The port is the problem, not the number of gateways.
+  - id: c
+    text: '`envoy.securityContext.capabilities.keepCapNetBindService=true` and the capability `NET_BIND_SERVICE` for the process that runs Envoy.'
+    explanation: Correct. Ports up to 1023 are privileged on Linux.
+  - id: d
+    text: '`kubeProxyReplacement=false`.'
+    explanation: The Gateway API needs kube-proxy replacement on.
+  correct_option: c
+  explanation: Correct. Ports up to 1023 are privileged on Linux.
+- id: ats085-020-q50
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose gateway nodes
+  source_readings:
+  - sections/section-020/module-10/course-030-host-network-mode.md
+  prompt: 'In host network mode, how do you make only nodes labelled `role: infra` listen for gateways?'
+  options:
+  - id: a
+    text: 'Set `gatewayAPI.hostNetwork.nodes.matchLabels` to `role: infra`.'
+    explanation: Correct. The node selector works only in host network mode.
+  - id: b
+    text: Add a `nodeSelector` to the Gateway.
+    explanation: The Gateway has no such field.
+  - id: c
+    text: Taint every other node.
+    explanation: Taints control pod scheduling, not where Envoy listens.
+  - id: d
+    text: Put a `serviceSelector` on the pool.
+    explanation: Pools do not apply in host network mode.
+  correct_option: a
+  explanation: Correct. The node selector works only in host network mode.

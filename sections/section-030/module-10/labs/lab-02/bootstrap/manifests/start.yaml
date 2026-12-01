@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet-085-030-01-02
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shuttle
+  namespace: starfleet-085-030-01-02
+  labels:
+    app: "shuttle"
+    egress: "required"
+spec:
+  nodeName: __CLUSTER__-worker2
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: decoy
+  namespace: starfleet-085-030-01-02
+  labels:
+    app: "decoy"
+spec:
+  nodeName: __CLUSTER__-worker2
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]

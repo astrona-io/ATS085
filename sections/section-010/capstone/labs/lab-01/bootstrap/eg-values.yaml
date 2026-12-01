@@ -1,4 +1,4 @@
-# Vendored from Envoy AI Gateway v1.2.0 manifests/envoy-gateway-values.yaml
+# Vendored from Agent Router (formerly Envoy AI Gateway) v1.3.0 manifests/envoy-gateway-values.yaml
 # Copyright Envoy AI Gateway Authors
 # SPDX-License-Identifier: Apache-2.0
 # The full text of the Apache license is available in the LICENSE file at

@@ -1,0 +1,237 @@
+# Knowledge check for section 010. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-010-01
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: LLM Traffic And Model-Based Routing
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats085-010-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the routing key of an LLM request
+  source_readings:
+  - sections/section-010/module-10/course-010-what-makes-llm-traffic-different.md
+  prompt: Which part of an OpenAI-style chat request names the model that must answer?
+  options:
+  - id: a
+    text: The URL path `/v1/models`.
+    explanation: The path is the same for every model.
+  - id: b
+    text: The `model` field in the JSON body.
+    explanation: Correct. The body names the model, so a router must read the body.
+  - id: c
+    text: The `Host` header.
+    explanation: The host names the service, not the model.
+  - id: d
+    text: The TLS server name.
+    explanation: The server name does not carry the model.
+  correct_option: b
+  explanation: Correct. The body names the model, so a router must read the body.
+- id: ats085-010-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain how the model name reaches the route rules
+  source_readings:
+  - sections/section-010/module-10/course-020-routing-by-model-name.md
+  prompt: How does Agent Router make the model name usable in a route rule?
+  options:
+  - id: a
+    text: It adds the name to the DNS record of the gateway.
+    explanation: DNS is not involved.
+  - id: b
+    text: It asks each backend which model it serves.
+    explanation: Backends are not queried for each request.
+  - id: c
+    text: A filter reads the body and sets the header `x-ai-eg-model`, which the rule matches.
+    explanation: Correct. Rules match the header.
+  - id: d
+    text: It copies the name into the URL path.
+    explanation: The path is not changed.
+  correct_option: c
+  explanation: Correct. Rules match the header.
+- id: ats085-010-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the resource chain of an AI route
+  source_readings:
+  - sections/section-010/module-10/course-020-routing-by-model-name.md
+  prompt: What is the chain of objects from route rule to model server address in this stack?
+  options:
+  - id: a
+    text: '`AIGatewayRoute`, `AIServiceBackend`, `Backend`, then the Service address.'
+    explanation: 'Correct. Each link adds one fact: the rule, the API schema and the address.'
+  - id: b
+    text: '`HTTPRoute`, `Ingress`, `Pod`.'
+    explanation: These are not the objects that Agent Router uses.
+  - id: c
+    text: '`Gateway`, `ConfigMap`, `Secret`.'
+    explanation: These objects do not form the chain.
+  - id: d
+    text: '`AIServiceBackend`, `AIGatewayRoute`, `Backend`.'
+    explanation: The route comes first, and it refers to the others.
+  correct_option: a
+  explanation: 'Correct. Each link adds one fact: the rule, the API schema and the address.'
+- id: ats085-010-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Predict the effect of reapplying a route
+  source_readings:
+  - sections/section-010/module-10/course-020-routing-by-model-name.md
+  prompt: A route holds a rule for `starfleet-small`. You apply a file that holds only a rule for `starfleet-large`. What happens to `starfleet-small`?
+  options:
+  - id: a
+    text: It keeps working because rules are merged.
+    explanation: Applying replaces the whole rule list.
+  - id: b
+    text: It is sent to the large model.
+    explanation: There is no fallback to another rule.
+  - id: c
+    text: The gateway asks you to confirm the change.
+    explanation: The gateway does not ask.
+  - id: d
+    text: It loses its rule and no longer matches.
+    explanation: Correct. A file with one rule replaces the list, so the small rule is gone.
+  correct_option: d
+  explanation: Correct. A file with one rule replaces the list, so the small rule is gone.
+- id: ats085-010-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find what limits the size of a prompt
+  source_readings:
+  - sections/section-010/module-10/course-020-routing-by-model-name.md
+  prompt: Which object sets the buffer limit that decides the largest request body the proxy accepts?
+  options:
+  - id: a
+    text: '`BackendTrafficPolicy`.'
+    explanation: That policy sets timeouts and retries for a backend.
+  - id: b
+    text: '`AIServiceBackend`.'
+    explanation: It sets the API schema.
+  - id: c
+    text: '`ClientTrafficPolicy` with `connection.bufferLimit`.'
+    explanation: Correct. It applies to the client side of the listener.
+  - id: d
+    text: '`InferencePool`.'
+    explanation: The pool does not set a body limit.
+  correct_option: c
+  explanation: Correct. It applies to the client side of the listener.
+- id: ats085-010-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the setting for long generations
+  source_readings:
+  - sections/section-010/module-10/course-020-routing-by-model-name.md
+  prompt: A model needs 90 seconds to answer, and the default route timeout is shorter. Which setting fixes the timeout?
+  options:
+  - id: a
+    text: The replica count of the Deployment.
+    explanation: More replicas do not change a timeout.
+  - id: b
+    text: A `BackendTrafficPolicy` with `timeout.http.requestTimeout`.
+    explanation: Correct. It raises the time the proxy waits for the response.
+  - id: c
+    text: The label of the model Pod.
+    explanation: Labels do not set timeouts.
+  - id: d
+    text: The `bufferLimit` of the `ClientTrafficPolicy`.
+    explanation: The buffer limit is about body size, not time.
+  correct_option: b
+  explanation: Correct. It raises the time the proxy waits for the response.
+- id: ats085-010-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the field that sets the token cost metadata
+  source_readings:
+  - sections/section-010/module-10/course-030-counting-tokens-and-limiting-usage.md
+  prompt: Which field of an `AIGatewayRoute` turns the token counts of a response into metadata with names that you choose?
+  options:
+  - id: a
+    text: '`modelNameOverride`.'
+    explanation: This field maps a client-facing model name to a provider name.
+  - id: b
+    text: '`llmRequestCosts`.'
+    explanation: Correct. Each entry names a metadata key and the token count that fills it.
+  - id: c
+    text: '`parentRefs`.'
+    explanation: This field attaches the route to a gateway.
+  - id: d
+    text: '`backendRefs`.'
+    explanation: This field lists the backends of a rule.
+  correct_option: b
+  explanation: Correct. Each entry names a metadata key and the token count that fills it.
+- id: ats085-010-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain what a token-based rate limit measures
+  source_readings:
+  - sections/section-010/module-10/course-030-counting-tokens-and-limiting-usage.md
+  prompt: A `BackendTrafficPolicy` rate limit reads the metadata that `llmRequestCosts` writes as the response cost. What does the limit then count?
+  options:
+  - id: a
+    text: Requests for each client.
+    explanation: That is the default when no cost is set.
+  - id: b
+    text: Open connections for each backend.
+    explanation: A rate limit does not count connections.
+  - id: c
+    text: Tokens for each client.
+    explanation: Correct. The limit is a budget of tokens, not a count of requests.
+  - id: d
+    text: Bytes of the request body.
+    explanation: The body size is limited by the buffer limit, not by the rate limit.
+  correct_option: c
+  explanation: Correct. The limit is a budget of tokens, not a count of requests.
+- id: ats085-010-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Place the provider key
+  source_readings:
+  - sections/section-010/module-10/course-040-provider-credentials-and-backend-priority.md
+  prompt: Which object attaches a provider API key from a Secret to requests for chosen backends, so that clients never hold the key?
+  options:
+  - id: a
+    text: A `ClientTrafficPolicy` with a header.
+    explanation: This policy changes client connection settings.
+  - id: b
+    text: An `InferenceObjective`.
+    explanation: This object sets the priority of requests for an inference pool.
+  - id: c
+    text: A `Backend` with a password field.
+    explanation: A `Backend` lists addresses and holds no key.
+  - id: d
+    text: A `BackendSecurityPolicy` of type `APIKey` with `targetRefs`.
+    explanation: Correct. The policy reads the Secret and adds the key to requests for the backends it targets.
+  correct_option: d
+  explanation: Correct. The policy reads the Secret and adds the key to requests for the backends it targets.
+- id: ats085-010-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain backend priority
+  source_readings:
+  - sections/section-010/module-10/course-040-provider-credentials-and-backend-priority.md
+  prompt: 'A rule lists two backend references: one with `priority: 0` and one with `priority: 1`. When does the second backend receive requests?'
+  options:
+  - id: a
+    text: Only when the first backend is unhealthy.
+    explanation: Correct. A higher priority number is a fallback that is used when the primary cannot serve.
+  - id: b
+    text: For half of all requests.
+    explanation: Sharing load is the job of `weight`.
+  - id: c
+    text: Only for requests with a long prompt.
+    explanation: Priority does not depend on the prompt.
+  - id: d
+    text: Never, because only one backend per rule is allowed.
+    explanation: A rule can list several backend references.
+  correct_option: a
+  explanation: Correct. A higher priority number is a fallback that is used when the primary cannot serve.

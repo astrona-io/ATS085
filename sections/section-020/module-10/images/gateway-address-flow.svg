@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 360" width="840" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">How a Cilium Gateway gets its address</title>
+  <desc id="desc">The Gateway asks for 192.168.250.210 in spec.addresses. The Cilium operator creates a LoadBalancer Service for the Gateway and passes the request on. LB IPAM finds a pool that serves the Service and holds the address, and writes the address to the Service. Cilium copies it to status.addresses of the Gateway. An io.cilium/lb-ipam-ips annotation in spec.infrastructure wins over spec.addresses.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="ask" x="30" y="40" width="240" height="84" rx="8"/>
+  <text class="strong" x="150" y="66" text-anchor="middle">Gateway</text>
+  <text class="code" x="150" y="90" text-anchor="middle">spec.addresses:</text>
+  <text class="code" x="150" y="110" text-anchor="middle">IPAddress 192.168.250.210</text>
+
+  <rect class="box" x="320" y="40" width="220" height="84" rx="8"/>
+  <text class="strong" x="430" y="66" text-anchor="middle">Service, type LoadBalancer</text>
+  <text x="430" y="90" text-anchor="middle">created by the</text>
+  <text x="430" y="110" text-anchor="middle">Cilium operator</text>
+
+  <rect class="box" x="590" y="40" width="220" height="84" rx="8"/>
+  <text class="strong" x="700" y="66" text-anchor="middle">LB IPAM</text>
+  <text x="700" y="90" text-anchor="middle">finds a pool that serves</text>
+  <text x="700" y="110" text-anchor="middle">the Service and holds .210</text>
+
+  <path class="line" d="M270 82 H318" marker-end="url(#arrow)"/>
+  <path class="line" d="M540 82 H588" marker-end="url(#arrow)"/>
+  <text class="label" x="294" y="30" text-anchor="middle">request</text>
+
+  <rect class="ok" x="590" y="190" width="220" height="64" rx="8"/>
+  <text class="code" x="700" y="216" text-anchor="middle">CiliumLoadBalancerIPPool</text>
+  <text class="code" x="700" y="238" text-anchor="middle">192.168.250.210/32</text>
+  <path class="okline" d="M700 124 V188" marker-end="url(#arrowok)"/>
+
+  <rect class="ok" x="320" y="190" width="220" height="64" rx="8"/>
+  <text class="code" x="430" y="216" text-anchor="middle">status.loadBalancer</text>
+  <text class="code" x="430" y="238" text-anchor="middle">ingress: 192.168.250.210</text>
+  <path class="okline" d="M590 222 H542" marker-end="url(#arrowok)"/>
+
+  <rect class="ok" x="30" y="190" width="240" height="64" rx="8"/>
+  <text class="code" x="150" y="216" text-anchor="middle">Gateway status.addresses</text>
+  <text class="code" x="150" y="238" text-anchor="middle">192.168.250.210, Programmed</text>
+  <path class="okline" d="M320 222 H272" marker-end="url(#arrowok)"/>
+
+  <rect class="drop" x="30" y="290" width="510" height="50" rx="8"/>
+  <text x="285" y="312" text-anchor="middle"><tspan class="code">io.cilium/lb-ipam-ips</tspan> in <tspan class="code">spec.infrastructure.annotations</tspan></text>
+  <text class="bad" x="285" y="332" text-anchor="middle">wins: spec.addresses is then ignored</text>
+  <path class="dashed" d="M430 290 V256" marker-end="url(#arrowbad)"/>
+</svg>

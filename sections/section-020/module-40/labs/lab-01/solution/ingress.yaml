@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: scout
+  namespace: starfleet-085-020-04-01
+spec:
+  ingressClassName: cilium
+  defaultBackend:
+    service:
+      name: scout-v1
+      port:
+        number: 80
+  rules:
+  - host: scout.starfleet.test
+    http:
+      paths:
+      - path: /v2
+        pathType: Prefix
+        backend:
+          service:
+            name: scout-v2
+            port:
+              number: 80
+      - path: /v1
+        pathType: Prefix
+        backend:
+          service:
+            name: scout-v1
+            port:
+              number: 80

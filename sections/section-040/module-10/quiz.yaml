@@ -1,0 +1,237 @@
+# Knowledge check for section 040. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats085-040-01
+course_id: ATS085
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: Connecting Clusters And Discovering Global Services
+placement:
+  position: after
+  reading: sections/section-040/module-10/course-100-summary.md
+questions:
+- id: ats085-040-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the Cluster Mesh requirements
+  source_readings:
+  - sections/section-040/module-10/course-010-how-cluster-mesh-connects-clusters.md
+  prompt: Which set of conditions must clusters in a Cilium Cluster Mesh meet?
+  options:
+  - id: a
+    text: The same cluster name and ID, and overlapping Pod CIDRs.
+    explanation: Names and IDs must be unique and Pod CIDRs must not overlap.
+  - id: b
+    text: A unique name and ID, non-overlapping Pod CIDRs, a shared certificate authority and the same datapath mode.
+    explanation: Correct. These make remote Pods unambiguous and let the agents trust each other.
+  - id: c
+    text: The same Kubernetes API server address.
+    explanation: Each cluster keeps its own API server.
+  - id: d
+    text: A shared etcd and a shared Pod CIDR.
+    explanation: Clusters do not share one etcd or one Pod range.
+  correct_option: b
+  explanation: Correct. These make remote Pods unambiguous and let the agents trust each other.
+- id: ats085-040-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what the apiserver publishes
+  source_readings:
+  - sections/section-040/module-10/course-010-how-cluster-mesh-connects-clusters.md
+  prompt: What does the `clustermesh-apiserver` of a cluster do?
+  options:
+  - id: a
+    text: It replaces the Kubernetes API server.
+    explanation: It runs next to the API server.
+  - id: b
+    text: It schedules Pods in the other cluster.
+    explanation: It does not schedule Pods.
+  - id: c
+    text: It publishes the state of the cluster, which the agents of the other clusters read.
+    explanation: Correct. Each cluster reads the state of the others from it.
+  - id: d
+    text: It balances requests between clusters.
+    explanation: The datapath on each node does that.
+  correct_option: c
+  explanation: Correct. Each cluster reads the state of the others from it.
+- id: ats085-040-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the connect command
+  source_readings:
+  - sections/section-040/module-10/course-010-how-cluster-mesh-connects-clusters.md
+  prompt: What does `cilium clustermesh connect --context west --destination-context east` do?
+  options:
+  - id: a
+    text: It exchanges the connection details and certificates so that both clusters can read each other.
+    explanation: Correct. It works in both directions.
+  - id: b
+    text: It copies all Deployments from west to east.
+    explanation: It does not copy workloads.
+  - id: c
+    text: It merges the two Kubernetes API servers.
+    explanation: The API servers stay separate.
+  - id: d
+    text: It makes every Service global.
+    explanation: Services need the annotation.
+  correct_option: a
+  explanation: Correct. It works in both directions.
+- id: ats085-040-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the annotation
+  source_readings:
+  - sections/section-040/module-10/course-020-global-services.md
+  prompt: Which annotation makes a Service global?
+  options:
+  - id: a
+    text: '`service.cilium.io/shared: "true"`.'
+    explanation: That controls offering backends and is true by default.
+  - id: b
+    text: '`service.cilium.io/affinity: global`.'
+    explanation: Affinity takes local, remote or none.
+  - id: c
+    text: '`clustermesh/global: yes`.'
+    explanation: That is not a Cilium annotation.
+  - id: d
+    text: '`service.cilium.io/global: "true"`.'
+    explanation: Correct. Set it in every cluster that takes part.
+  correct_option: d
+  explanation: Correct. Set it in every cluster that takes part.
+- id: ats085-040-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Predict a one-sided annotation
+  source_readings:
+  - sections/section-040/module-10/course-020-global-services.md
+  prompt: The Service `probe` has the global annotation in `west` only. What do clients in `west` see?
+  options:
+  - id: a
+    text: Backends from both clusters.
+    explanation: The other cluster does not export its backends without the annotation.
+  - id: b
+    text: No backends at all.
+    explanation: The local backends stay.
+  - id: c
+    text: Only the local backends, because `east` does not take part.
+    explanation: Correct. Both sides must opt in.
+  - id: d
+    text: An error from the API server.
+    explanation: There is no error; the Service stays local.
+  correct_option: c
+  explanation: Correct. Both sides must opt in.
+- id: ats085-040-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State the merge rule
+  source_readings:
+  - sections/section-040/module-10/course-020-global-services.md
+  prompt: Which attributes must match for two Services to merge into one global Service?
+  options:
+  - id: a
+    text: The Pod labels and the image.
+    explanation: Selectors and images are not part of the rule.
+  - id: b
+    text: The name and the namespace.
+    explanation: Correct. Cilium shares the backends, not the Service object.
+  - id: c
+    text: The cluster IP address.
+    explanation: Each cluster has its own cluster IP.
+  - id: d
+    text: The node names.
+    explanation: Nodes are not part of the rule.
+  correct_option: b
+  explanation: Correct. Cilium shares the backends, not the Service object.
+- id: ats085-040-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the cluster label
+  source_readings:
+  - sections/section-040/module-10/course-030-network-policy-across-clusters.md
+  prompt: Which label carries the cluster name in a Cluster Mesh identity?
+  options:
+  - id: a
+    text: '`io.cilium.k8s.policy.name`.'
+    explanation: This label names the policy.
+  - id: b
+    text: '`io.cilium.k8s.policy.cluster`.'
+    explanation: Correct. A policy matches on it to allow one cluster.
+  - id: c
+    text: '`topology.kubernetes.io/zone`.'
+    explanation: This label names a zone.
+  - id: d
+    text: '`kubernetes.io/cluster`.'
+    explanation: This is not the Cilium label.
+  correct_option: b
+  explanation: Correct. A policy matches on it to allow one cluster.
+- id: ats085-040-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Place the policy
+  source_readings:
+  - sections/section-040/module-10/course-030-network-policy-across-clusters.md
+  prompt: Backends of a global Service run in two clusters. Where must the policy be?
+  options:
+  - id: a
+    text: In one cluster only.
+    explanation: The other cluster would not enforce it.
+  - id: b
+    text: In the cluster of the client only.
+    explanation: Ingress is enforced at the backend.
+  - id: c
+    text: In every cluster that runs backends.
+    explanation: Correct. Each cluster enforces only its own policies.
+  - id: d
+    text: In the clustermesh-apiserver.
+    explanation: The server does not enforce policy.
+  correct_option: c
+  explanation: Correct. Each cluster enforces only its own policies.
+- id: ats085-040-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Understand DNS
+  source_readings:
+  - sections/section-040/module-10/course-040-names-and-namespaces-across-clusters.md
+  prompt: What does CoreDNS of a cluster return for a global Service?
+  options:
+  - id: a
+    text: The address of a remote Pod.
+    explanation: DNS stays local.
+  - id: b
+    text: The address of the other cluster's DNS.
+    explanation: DNS does not forward the answer.
+  - id: c
+    text: No answer.
+    explanation: DNS answers with the local Service.
+  - id: d
+    text: The local ClusterIP of the Service.
+    explanation: Correct. Cilium then replaces it with a backend from all clusters.
+  correct_option: d
+  explanation: Correct. Cilium then replaces it with a backend from all clusters.
+- id: ats085-040-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Require the Service object
+  source_readings:
+  - sections/section-040/module-10/course-040-names-and-namespaces-across-clusters.md
+  prompt: A cluster has no Service `probe`, but remote clusters do. What happens when a client there calls `probe`?
+  options:
+  - id: a
+    text: The name fails to resolve.
+    explanation: Correct. Every cluster needs the Service object with the same name and ports.
+  - id: b
+    text: The remote backends answer.
+    explanation: The name must exist locally first.
+  - id: c
+    text: The mesh creates the Service.
+    explanation: Cilium does not create it for the annotation.
+  - id: d
+    text: The call uses the other cluster's DNS.
+    explanation: DNS stays local.
+  correct_option: a
+  explanation: Correct. Every cluster needs the Service object with the same name and ports.

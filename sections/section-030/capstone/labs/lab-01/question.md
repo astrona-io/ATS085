@@ -1,25 +1,11 @@
----
-draft: true
-exam_objectives:
-- Configuring Egress Gateways for Cluster Exit Traffic
----
 # Build An Egress Path For One Team
 
-Solve this question on: `terminal`
+The team in namespace `starfleet-085-030-cap-01` needs a fixed source address for the partner network `198.51.100.0/24`. The node `<cluster>-worker` is to be the gateway; no node is labelled and no egress policy exists yet. The Pod `dock` in namespace `harbor-085-030-cap-01` carries the same label `app=shuttle` as the team's Pod `shuttle`.
 
-The cluster has two worker nodes. The node `...-worker` is meant to be the egress gateway, and the node `...-worker2` runs three Pods: `shuttle` and `decoy` in the namespace `starfleet`, and `dock` in the namespace `harbor`. The Pods `shuttle` and `dock` both carry the label `app=shuttle`. Cilium has the egress gateway enabled, no node is labelled and no policy exists.
+1. Label the node `<cluster>-worker`, and only that node, with `egress-node=true`.
+2. Create a `CiliumEgressGatewayPolicy` named `starfleet-egress` that selects the Pods labelled `app=shuttle` in namespace `starfleet-085-030-cap-01` only.
+3. The policy sends `198.51.100.0/24` through the gateway, except `198.51.100.0/28`, which must leave from the node of the Pod.
+4. The gateway is the nodes labelled `egress-node=true`, with the source address of the interface `eth0`.
+5. The egress table on `<cluster>-worker2` has a row for `shuttle` that names `<cluster>-worker`, and no row for `decoy` or `dock`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-030-cap-01)"
-```
-
-Build the egress path for the team in `starfleet`:
-
-1. Label the node `...-worker` with `egress-node=true`.
-2. Create a `CiliumEgressGatewayPolicy` named `starfleet-egress` that selects the Pods with the label `app=shuttle` in the namespace `starfleet` only.
-3. The policy sends traffic to `198.51.100.0/24` through the gateway, except traffic to `198.51.100.0/28`, which must leave from the node of the Pod.
-4. The gateway is the node with the label `egress-node=true`, and the source address comes from the interface `eth0`.
-
-When you finish, the agent on `...-worker2` must list an entry for `shuttle` that names `...-worker` as the gateway. `decoy` and `dock` must have no entry. Do not change the Pods.
+`<cluster>` is the prefix of the node names. Do not change the Pods.
