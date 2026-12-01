@@ -1,26 +1,12 @@
 #!/usr/bin/env bash
 # Reference solution. Run only by `astrona test`.
 set -euo pipefail
-kubectl label node astro-ats-085-lab-030-cap-01-worker egress-node=true --overwrite
-kubectl apply -f - <<'POLICY'
-apiVersion: cilium.io/v2
-kind: CiliumEgressGatewayPolicy
-metadata:
-  name: starfleet-egress
-spec:
-  selectors:
-  - podSelector:
-      matchLabels:
-        app: shuttle
-        io.kubernetes.pod.namespace: starfleet
-  destinationCIDRs:
-  - 198.51.100.0/24
-  excludedCIDRs:
-  - 198.51.100.0/28
-  egressGateway:
-    nodeSelector:
-      matchLabels:
-        egress-node: "true"
-    interface: eth0
-POLICY
-sleep 15
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-030-cap-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+CLUSTER=$(kubectl get nodes -o name | sed -n 's|^node/\(.*\)-control-plane$|\1|p')
+kubectl label node "$CLUSTER-worker" egress-node=true --overwrite
+kubectl apply -f "$solution_directory/egress-policy.yaml"

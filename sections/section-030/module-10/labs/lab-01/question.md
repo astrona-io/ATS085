@@ -1,19 +1,12 @@
 # Send A Pod Through The Egress Gateway
 
-Solve this question on: `terminal`
+In namespace `starfleet-085-030-01-01`, the Pod `shuttle` must reach the partner network `198.51.100.0/24` from the address of the gateway node, which carries the label `egress-node=true`.
 
-The cluster has the gateway node `...-worker`, which carries the label `egress-node=true`, and the node `...-worker2`, which runs two Pods in the namespace `starfleet`: `shuttle` with the label `app=shuttle`, and `decoy` with the label `app=decoy`. Cilium has the egress gateway enabled, and no policy exists.
+Create a `CiliumEgressGatewayPolicy` named `starfleet-egress` that:
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+1. selects the Pods labelled `app=shuttle` in namespace `starfleet-085-030-01-01` only;
+2. sends traffic to `198.51.100.0/24`, and nothing else, through the gateway;
+3. uses the nodes labelled `egress-node=true` as gateway and the interface `eth0` for the source address;
+4. gives `shuttle` an egress entry on its node that names the gateway node, while the Pod `decoy` gets none.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-030-01-01)"
-```
-
-Create a `CiliumEgressGatewayPolicy` named `starfleet-egress` with these properties:
-
-1. It selects the Pods with the label `app=shuttle` in the namespace `starfleet` only.
-2. Its destination is the CIDR `198.51.100.0/24`.
-3. Its gateway is the node with the label `egress-node=true`, and it uses the interface `eth0` for the source address.
-
-When you finish, the agent on `...-worker2` must list an egress entry for `shuttle` that names the gateway node, and `decoy` must have no entry. Do not change the Pods or the node labels.
+Do not change the Pods or the node labels.

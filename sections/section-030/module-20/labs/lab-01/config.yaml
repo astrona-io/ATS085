@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Narrow An Egress Policy (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-030-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -21,46 +21,43 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "The policy starfleet-egress is too wide: it selects every Pod in starfleet and every destination."
+    description: "The node <cluster>-worker is labelled egress-node=true. The policy starfleet-egress sends every Pod of starfleet-085-030-02-01 to 0.0.0.0/0 through it. shuttle and decoy run on <cluster>-worker2."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: policy-selector
-    description: "The policy selects egress=required in the namespace starfleet"
+    description: "starfleet-egress selects only the Pods labelled egress=required in starfleet-085-030-02-01"
     type: file
     source: validation/validate-policy-selector.sh
-    hint: "Use podSelector.matchLabels with egress and io.kubernetes.pod.namespace."
+    points: 1
   - name: policy-destination
-    description: "The destination is only 198.51.100.0/24"
+    description: "The destination is only 198.51.100.0/24 and 198.51.100.0/28 is excluded"
     type: file
     source: validation/validate-policy-destination.sh
-    hint: "Replace 0.0.0.0/0."
-  - name: policy-excluded
-    description: "The range 198.51.100.0/28 is excluded"
+    points: 1
+  - name: shuttle-narrow
+    description: "The egress table has a 198.51.100.0/24 row for shuttle and no 0.0.0.0/0 row"
     type: file
-    source: validation/validate-policy-excluded.sh
-    hint: "Add excludedCIDRs."
-  - name: policy-gateway-kept
-    description: "The gateway selector and the interface are unchanged"
+    source: validation/validate-shuttle-narrow.sh
+    points: 1
+  - name: decoy-released
+    description: "decoy has no row in the egress table"
     type: file
-    source: validation/validate-policy-gateway-kept.sh
-    hint: "Keep egress-node=true and eth0."
-  - name: shuttle-has-entry
-    description: "The agent lists an entry for shuttle with the destination 198.51.100.0/24"
-    type: file
-    source: validation/validate-shuttle-has-entry.sh
-    hint: "Wait a few seconds after applying."
-  - name: decoy-has-no-entry
-    description: "The Pod decoy has no egress entry"
-    type: file
-    source: validation/validate-decoy-has-no-entry.sh
-    hint: "Select only egress=required."
-teardown:
-  keepCluster: false
+    source: validation/validate-decoy-released.sh
+    points: 1

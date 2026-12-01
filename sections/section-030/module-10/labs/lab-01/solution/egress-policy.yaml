@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: starfleet-egress
+spec:
+  selectors:
+  - podSelector:
+      matchLabels:
+        app: shuttle
+        io.kubernetes.pod.namespace: starfleet-085-030-01-01
+  destinationCIDRs:
+  - 198.51.100.0/24
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        egress-node: "true"
+    interface: eth0

@@ -548,13 +548,12 @@ modules:
     title: Send A Pod Through The Egress Gateway
     path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: egress-gateway
     task_kind: build
     learning_goals:
-    - The policy selects the Pods with app=shuttle in the namespace starfleet
-    - The policy sends 198.51.100.0/24 through the gateway
-    - The gateway selects egress-node=true and uses the interface eth0
+    - Write a CiliumEgressGatewayPolicy that selects one Pod by label in one namespace and sends one destination range through a labelled gateway node
+    - Read the egress table with cilium-dbg bpf egress list on the node of the Pod
     tags:
     - ckne
     - advanced-traffic-management
@@ -579,13 +578,12 @@ modules:
     title: Combine A Wide Egress Policy With A Specific One
     path: sections/section-030/module-10/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: egress-gateway
     task_kind: build
     learning_goals:
-    - Write a wide policy that excludes internal networks
-    - Write a specific policy for a second Pod
-    - Verify both entries in the egress table
+    - Send all traffic of one Pod through the gateway and exclude the Pod, Service and node networks with excludedCIDRs
+    - Give a second Pod its own narrow policy and prove from the egress table which Pod uses which destination
     tags:
     - ckne
     - advanced-traffic-management
@@ -624,13 +622,12 @@ modules:
     title: Narrow An Egress Policy
     path: sections/section-030/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: egress-gateway
     task_kind: build
     learning_goals:
-    - The policy selects egress=required in the namespace starfleet
-    - The destination is only 198.51.100.0/24
-    - The range 198.51.100.0/28 is excluded
+    - Narrow an existing egress policy by Pod label and destination range and take a smaller range back out with excludedCIDRs
+    - Prove from the egress table that the old wide rows are gone
     tags:
     - ckne
     - advanced-traffic-management
@@ -655,13 +652,12 @@ modules:
     title: Move The Gateway Node By Changing Labels
     path: sections/section-030/module-20/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: egress-gateway
     task_kind: migration
     learning_goals:
-    - Move the gateway role to another node with node labels only
-    - Keep the policy unchanged
-    - Verify the new gateway address in the egress table
+    - Move the egress gateway to another node by changing node labels only
+    - Confirm from the egress table that the rows name the new gateway address
     tags:
     - ckne
     - advanced-traffic-management
@@ -691,7 +687,7 @@ modules:
     title: Build An Egress Path For One Team
     path: sections/section-030/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 30m
     topic: egress-gateway
     task_kind: build
     learning_goals:

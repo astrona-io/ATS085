@@ -1,24 +1,30 @@
-# Combine A Wide Egress Policy With A Specific One: Solution
+# Combine A Wide Egress Policy With A Specific One — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with two CiliumEgressGatewayPolicy objects. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-030-01-02)"
-```
-
-## Step 1: Read the addresses
+## Step 1: look at the starting state
 
 ```sh
-kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.addresses[?(@.type=="InternalIP")].address}{"\n"}{end}'
+kubectl get nodes -L egress-node -o wide
+kubectl -n starfleet-085-030-01-02 get pods -o wide --show-labels
+kubectl get ciliumegressgatewaypolicy
 ```
 
-Note the network of the node addresses. A kind cluster usually uses one `/16` network for the nodes.
+The `INTERNAL-IP` column shows the node addresses. All nodes sit in one container network, so one range covers them all.
 
-## Step 2: Write the two policies
+## Step 2: write the wide policy for shuttle (check `wide-policy`)
 
-Save this as `egress-policies.yaml`. Replace `<NODE_NETWORK>` with the node network in CIDR form, for example the first two numbers of the node address followed by `.0.0/16`:
+`0.0.0.0/0` matches every address, also the addresses of other Pods, Services and nodes. Traffic inside the cluster must not take the detour through the gateway, so `excludedCIDRs` lists those networks: the Pod network `10.244.0.0/16`, the Service network `10.96.0.0/12` and the `/16` around the node addresses.
 
-```yaml
+## Step 3: write the specific policy for decoy (check `specific-policy`)
+
+`decoy-partner` selects a different Pod and names only the partner network. Each policy selects one Pod, so they do not overlap.
+
+The script below reads the network of the node addresses into `NODE_NETWORK`, writes both policies to `egress-policies.yaml` and applies them:
+
+```sh
+NODE_NETWORK=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}' | sed 's|\.[0-9]*\.[0-9]*$|.0.0/16|')
+cat > egress-policies.yaml <<EOF
 apiVersion: cilium.io/v2
 kind: CiliumEgressGatewayPolicy
 metadata:
@@ -28,13 +34,13 @@ spec:
   - podSelector:
       matchLabels:
         app: shuttle
-        io.kubernetes.pod.namespace: starfleet
+        io.kubernetes.pod.namespace: starfleet-085-030-01-02
   destinationCIDRs:
   - 0.0.0.0/0
   excludedCIDRs:
   - 10.244.0.0/16
   - 10.96.0.0/12
-  - <NODE_NETWORK>
+  - $NODE_NETWORK
   egressGateway:
     nodeSelector:
       matchLabels:
@@ -50,7 +56,7 @@ spec:
   - podSelector:
       matchLabels:
         app: decoy
-        io.kubernetes.pod.namespace: starfleet
+        io.kubernetes.pod.namespace: starfleet-085-030-01-02
   destinationCIDRs:
   - 198.51.100.0/24
   egressGateway:
@@ -58,28 +64,32 @@ spec:
       matchLabels:
         egress-node: "true"
     interface: eth0
-```
-
-Apply it:
-
-```sh
+EOF
 kubectl apply -f egress-policies.yaml
 ```
 
-## Step 3: Check
+## Step 4: read the egress table (checks `shuttle-uses-wide` and `decoy-uses-specific`)
+
+Read the table on the node of the Pods:
 
 ```sh
-kubectl get ciliumegressgatewaypolicy
-NODE=$(kubectl -n starfleet get pod shuttle -o jsonpath='{.spec.nodeName}')
+NODE=$(kubectl -n starfleet-085-030-01-02 get pod shuttle -o jsonpath='{.spec.nodeName}')
 AGENT=$(kubectl -n kube-system get pod -l k8s-app=cilium --field-selector spec.nodeName=$NODE -o jsonpath='{.items[0].metadata.name}')
 kubectl -n kube-system exec $AGENT -c cilium-agent -- cilium-dbg bpf egress list
+kubectl -n starfleet-085-030-01-02 get pod shuttle decoy -o custom-columns=NAME:.metadata.name,IP:.status.podIP
 ```
 
-The table has one line for each Pod: `shuttle` with `0.0.0.0/0` and `decoy` with `198.51.100.0/24`. The agent needs some seconds to write the lines.
+The address of `shuttle` must appear with `0.0.0.0/0`, and the address of `decoy` with `198.51.100.0/24` only. If the table is empty, wait a few seconds and read it again.
 
-Submit with `astrona submit -c sections/section-030/module-10/labs/lab-02`, then remove the environment with `astrona destroy ats-085-lab-030-01-02`.
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Leaving out the namespace label in a `podSelector` also selects Pods of other namespaces. A wide destination without `excludedCIDRs` sends node and Pod traffic to the gateway. Two policies with the same destination for the same Pod have no defined winner.
+> A `0.0.0.0/0` policy without `excludedCIDRs` also sends traffic to other Pods, Services and nodes through the gateway. Exclude all three networks.
+>
+> Put `io.kubernetes.pod.namespace` in both pod selectors, or the policies also match Pods with the same label in other namespaces.
+>
+> Do not select `decoy` in `shuttle-wide`. A Pod selected by both policies gets a `0.0.0.0/0` row too.

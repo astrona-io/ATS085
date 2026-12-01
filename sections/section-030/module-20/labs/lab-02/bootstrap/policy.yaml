@@ -7,7 +7,7 @@ spec:
   - podSelector:
       matchLabels:
         app: shuttle
-        io.kubernetes.pod.namespace: starfleet
+        io.kubernetes.pod.namespace: starfleet-085-030-02-02
   destinationCIDRs:
   - 198.51.100.0/24
   egressGateway:

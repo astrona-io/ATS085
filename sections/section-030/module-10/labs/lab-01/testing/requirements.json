@@ -1,0 +1,38 @@
+{
+  "context": "kind-astro-ats-085-lab-030-01-01",
+  "cluster": "astro-ats-085-lab-030-01-01",
+  "namespace": "starfleet-085-030-01-01",
+  "resources": [
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-085-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-085-030-01-01",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "decoy",
+      "namespace": "starfleet-085-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "decoy",
+          "namespace": "starfleet-085-030-01-01",
+          "labels": {
+            "app": "decoy"
+          }
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

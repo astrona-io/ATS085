@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Move The Gateway Node By Changing Labels (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-030-02-02
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -21,31 +21,38 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "The policy starfleet-egress selects shuttle for 198.51.100.0/24 and uses the node ...-worker as gateway through the label egress-node=true."
+    description: "The node <cluster>-worker is labelled egress-node=true and the policy starfleet-egress sends shuttle in starfleet-085-030-02-02 to 198.51.100.0/24 through it. shuttle runs on <cluster>-worker2."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: label-on-worker2
-    description: "Only the node ...-worker2 has the label egress-node=true"
-    type: file
-    source: validation/validate-label-on-worker2.sh
-    hint: "Label worker2 and remove the label from worker."
-  - name: policy-unchanged
-    description: "The policy starfleet-egress still selects the gateway by the label egress-node=true"
-    type: file
-    source: validation/validate-policy-unchanged.sh
-    hint: "Move the label. Do not edit the policy."
-  - name: entry-names-worker2
-    description: "The egress entry for shuttle names the address of worker2 as gateway"
-    type: file
-    source: validation/validate-entry-names-worker2.sh
-    hint: "Wait for the agent to reconcile, then read cilium-dbg bpf egress list."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: new-gateway-labelled
+    description: "The node <cluster>-worker2 carries egress-node=true and the policy is unchanged"
+    type: file
+    source: validation/validate-new-gateway-labelled.sh
+    points: 1
+  - name: old-gateway-released
+    description: "Only <cluster>-worker2 carries egress-node=true"
+    type: file
+    source: validation/validate-old-gateway-released.sh
+    points: 1
+  - name: entry-names-new-gateway
+    description: "The egress row for shuttle names the address of <cluster>-worker2 as gateway"
+    type: file
+    source: validation/validate-entry-names-new-gateway.sh
+    points: 1

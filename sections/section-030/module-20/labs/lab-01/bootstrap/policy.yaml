@@ -6,7 +6,7 @@ spec:
   selectors:
   - podSelector:
       matchLabels:
-        io.kubernetes.pod.namespace: starfleet
+        io.kubernetes.pod.namespace: starfleet-085-030-02-01
   destinationCIDRs:
   - 0.0.0.0/0
   egressGateway:

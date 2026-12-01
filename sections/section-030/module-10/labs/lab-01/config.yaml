@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Send A Pod Through The Egress Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-030-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -21,41 +21,43 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "The gateway node is labelled and the Pods shuttle and decoy run on the other worker. No egress policy exists."
+    description: "The node <cluster>-worker is labelled egress-node=true and the Pods shuttle and decoy run in starfleet-085-030-01-01 on <cluster>-worker2. No egress policy exists."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: policy-selectors
-    description: "The policy selects the Pods with app=shuttle in the namespace starfleet"
-    type: file
-    source: validation/validate-policy-selectors.sh
-    hint: "Use podSelector.matchLabels with app and io.kubernetes.pod.namespace."
-  - name: policy-destination
-    description: "The policy sends 198.51.100.0/24 through the gateway"
-    type: file
-    source: validation/validate-policy-destination.sh
-    hint: "Set destinationCIDRs to the documentation range."
-  - name: policy-gateway
-    description: "The gateway selects egress-node=true and uses the interface eth0"
-    type: file
-    source: validation/validate-policy-gateway.sh
-    hint: "Set egressGateway.nodeSelector and interface."
-  - name: shuttle-has-entry
-    description: "The agent on the node of shuttle lists an egress entry for shuttle"
-    type: file
-    source: validation/validate-shuttle-has-entry.sh
-    hint: "Wait a few seconds and check that the selector matches the Pod labels."
-  - name: decoy-has-no-entry
-    description: "The Pod decoy has no egress entry"
-    type: file
-    source: validation/validate-decoy-has-no-entry.sh
-    hint: "Select only app=shuttle."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: policy-selector
+    description: "The policy starfleet-egress selects the Pods labelled app=shuttle in starfleet-085-030-01-01 only"
+    type: file
+    source: validation/validate-policy-selector.sh
+    points: 1
+  - name: policy-destination
+    description: "The policy sends only 198.51.100.0/24 through the gateway"
+    type: file
+    source: validation/validate-policy-destination.sh
+    points: 1
+  - name: policy-gateway
+    description: "The gateway is the nodes labelled egress-node=true with the interface eth0"
+    type: file
+    source: validation/validate-policy-gateway.sh
+    points: 1
+  - name: shuttle-routed
+    description: "The agent on the node of shuttle lists a row for shuttle that names the gateway node, and none for decoy"
+    type: file
+    source: validation/validate-shuttle-routed.sh
+    points: 1

@@ -1,18 +1,11 @@
 # Move The Gateway Node By Changing Labels
 
-Solve this question on: `terminal`
+The policy `starfleet-egress` sends the traffic of the Pod `shuttle` (namespace `starfleet-085-030-02-02`) to `198.51.100.0/24` through the node `<cluster>-worker`, which carries the label `egress-node=true`. That node must go out of service. The partner firewall already allows the address of `<cluster>-worker2`.
 
-The policy `starfleet-egress` sends the traffic of `shuttle` to `198.51.100.0/24` through the gateway node `...-worker`, which carries the label `egress-node=true`. The node `...-worker` must be taken out of service. The Pod `shuttle` runs on `...-worker2`. The partner firewall already allows the address of `...-worker2`.
+Move the gateway role with node labels only:
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+1. label the node `<cluster>-worker2` with `egress-node=true`;
+2. remove the label `egress-node` from `<cluster>-worker`, so only `<cluster>-worker2` carries it;
+3. the egress row for `shuttle` and `198.51.100.0/24` names the address of `<cluster>-worker2` as the gateway.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-030-02-02)"
-```
-
-Move the gateway role from `...-worker` to `...-worker2` with node labels only:
-
-1. Label `...-worker2` with `egress-node=true`.
-2. Remove the label `egress-node` from `...-worker`.
-
-Do not edit or delete the policy. When you finish, the agent on `...-worker2` must list an entry for `shuttle` and `198.51.100.0/24` that names the address of `...-worker2` as the gateway.
+`<cluster>` is the prefix of the node names. Do not edit or delete the policy, and do not change the Pod.
