@@ -12,12 +12,14 @@ A Service becomes visible to the other clusters only when someone exports it. Th
 A `ServiceExport` has the name and namespace of the Service and nothing else. Save this as `serviceexport-probe.yaml`:
 
 ```yaml
-apiVersion: multicluster.x-k8s.io/v1alpha1
+apiVersion: multicluster.x-k8s.io/v1beta1
 kind: ServiceExport
 metadata:
   name: probe
   namespace: starfleet
 ```
+
+The API group is `multicluster.x-k8s.io`. Version `v1beta1` came with mcs-api v0.5.0 and is the one the Cilium 1.20 documentation uses; older guides show `v1alpha1`. Check what your cluster serves with `kubectl api-resources --api-group=multicluster.x-k8s.io`.
 
 Apply it in `west`:
 

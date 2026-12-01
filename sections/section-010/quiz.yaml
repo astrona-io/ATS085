@@ -443,10 +443,10 @@ questions:
         text: "`selector`."
         explanation: "An objective names a pool, not a pod selector."
       - id: d
-        text: "`poolRef`."
-        explanation: "Correct. The objective names the pool it applies to in `poolRef`."
+        text: "`poolRefs`."
+        explanation: "Correct. The objective names the pool it applies to in `poolRefs`."
     correct_option: d
-    explanation: "Correct. The objective names the pool it applies to in `poolRef`."
+    explanation: "Correct. The objective names the pool it applies to in `poolRefs`."
 
   - id: ats085-010-q20
     type: single_choice

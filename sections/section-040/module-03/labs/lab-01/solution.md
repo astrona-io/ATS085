@@ -33,7 +33,7 @@ No export or import exists. Every answer is `probe from west`.
 Save this as `serviceexport-probe.yaml`:
 
 ```yaml
-apiVersion: multicluster.x-k8s.io/v1alpha1
+apiVersion: multicluster.x-k8s.io/v1beta1
 kind: ServiceExport
 metadata:
   name: probe

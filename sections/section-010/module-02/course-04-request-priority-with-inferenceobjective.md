@@ -11,16 +11,16 @@ A pool has a fixed capacity. When it is full, some requests must wait or fail, a
 
 Without priorities, every request has the same value. A batch job that sends thousands of summaries can fill the queues, and a person who waits for a chat answer waits behind them. With priorities, the picker sheds the requests of low priority first when the pool is saturated, and it keeps room for the requests of high priority.
 
-The request says which objective it belongs to. The client sets the header `x-gateway-inference-objective` to the name of an objective, and the picker looks up the priority of that objective.
+The request says which objective it belongs to. The client sets the header `x-llm-d-inference-objective` to the name of an objective, and the picker looks up the priority of that objective. The picker still accepts the old header name `x-gateway-inference-objective` as an alias.
 
 ## The InferenceObjective object
 
-An `InferenceObjective` belongs to one pool and has an integer `priority`. A higher number means a more important request. Look at what exists in the playground.
+An `InferenceObjective` has an integer `priority` and names the pools it applies to. A higher number means a more important request, and a request with no objective counts as priority `0`. The object used to ship with the Gateway API Inference Extension, but since extension v1.6.0 it belongs to the llm-d project: its API group is `llm-d.ai`, its version is `v1`, and the pools are listed in `poolRefs` (or chosen by label with `poolSelector`). Older guides show `inference.networking.x-k8s.io/v1alpha2` with a single `poolRef`; that version is gone from the extension. Look at what exists in the playground.
 
 <!-- astrona:playground:renew -->
 
 ```sh
-kubectl api-resources --api-group=inference.networking.x-k8s.io
+kubectl api-resources --api-group=llm-d.ai
 kubectl -n starfleet get inferenceobjectives
 ```
 
@@ -29,15 +29,15 @@ The first command lists the resource kinds that the extension installed. The sec
 Save this as `inferenceobjective-chat.yaml`:
 
 ```yaml
-apiVersion: inference.networking.x-k8s.io/v1alpha2
+apiVersion: llm-d.ai/v1
 kind: InferenceObjective
 metadata:
   name: chat
   namespace: starfleet
 spec:
   priority: 10
-  poolRef:
-    group: inference.networking.k8s.io
+  poolRefs:
+  - group: inference.networking.k8s.io
     kind: InferencePool
     name: llama-pool
 ```
@@ -51,15 +51,15 @@ kubectl apply -f inferenceobjective-chat.yaml
 Save this as `inferenceobjective-batch.yaml`:
 
 ```yaml
-apiVersion: inference.networking.x-k8s.io/v1alpha2
+apiVersion: llm-d.ai/v1
 kind: InferenceObjective
 metadata:
   name: batch
   namespace: starfleet
 spec:
   priority: -5
-  poolRef:
-    group: inference.networking.k8s.io
+  poolRefs:
+  - group: inference.networking.k8s.io
     kind: InferencePool
     name: llama-pool
 ```
@@ -70,7 +70,7 @@ Apply it:
 kubectl apply -f inferenceobjective-batch.yaml
 ```
 
-The `poolRef` ties the objective to the pool, and the priority of `chat` is higher than the priority of `batch`. Then check that both exist and read their status:
+The `poolRefs` list ties the objective to the pool, and the priority of `chat` is higher than the priority of `batch`. Then check that both exist and read their status:
 
 ```sh
 kubectl -n starfleet get inferenceobjectives
@@ -82,8 +82,8 @@ The client chooses the objective with a header. Send one request for each.
 
 ```sh
 GATEWAY_SERVICE=$(kubectl -n starfleet get svc -l gateway.envoyproxy.io/owning-gateway-name=starfleet-gateway -o jsonpath='{.items[0].metadata.name}')
-kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'x-gateway-inference-objective: chat' -H 'Content-Type: application/json' -d '{"model":"starfleet-llama","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
-kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'x-gateway-inference-objective: batch' -H 'Content-Type: application/json' -d '{"model":"starfleet-llama","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
+kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'x-llm-d-inference-objective: chat' -H 'Content-Type: application/json' -d '{"model":"starfleet-llama","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
+kubectl -n starfleet exec shuttle -- curl -s -o /dev/null -w '%{http_code}\n' -H 'x-llm-d-inference-objective: batch' -H 'Content-Type: application/json' -d '{"model":"starfleet-llama","messages":[{"role":"user","content":"Hello"}]}' http://$GATEWAY_SERVICE.starfleet:80/v1/chat/completions
 ```
 
 Both requests return a code. The difference shows only under load: when the pool is saturated, the picker rejects requests of the lower priority first, usually with a `429` or `503` response. A single request to an idle pool never shows it.
@@ -110,7 +110,7 @@ An empty answer means the default. Choose `FailOpen` when availability matters m
 
 ## What to remember
 
-An `InferenceObjective` gives a class of requests a number for its priority and attaches it to a pool with `poolRef`. The client names the class with the header `x-gateway-inference-objective`, and the picker sheds low priorities first when the pool is full. The `failureMode` of the picker reference decides between an error and a plain balanced choice when the picker is down. Together with the scoring of pods, these settings define how an inference pool behaves under load and under failure.
+An `InferenceObjective` gives a class of requests a number for its priority and attaches it to a pool with `poolRefs`. The client names the class with the header `x-llm-d-inference-objective`, and the picker sheds low priorities first when the pool is full. The `failureMode` of the picker reference decides between an error and a plain balanced choice when the picker is down. Together with the scoring of pods, these settings define how an inference pool behaves under load and under failure.
 
 ## Common pitfalls
 

@@ -157,7 +157,7 @@ modules:
     task_kind: build
     learning_goals:
     - Create InferenceObjective objects with different priorities
-    - Attach each objective to the InferencePool with poolRef
+    - Attach each objective to the InferencePool with poolRefs
     - Route requests to the pool with an HTTPRoute
     tags:
     - ckne

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs Gateway API Inference Extension CRDs, Envoy AI Gateway and Envoy Gateway,
-# then creates the starting state. Versions: GAIE CRDs v1.6.2, AI Gateway v1.2.0, Envoy Gateway v1.9.2.
+# then creates the starting state. Versions: GAIE CRDs v1.6.2, llm-d-router CRDs v1.0.0, AI Gateway v1.2.0, Envoy Gateway v1.9.2.
 # UNTESTED: static checks only.
 set -euo pipefail
 if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-lab-010-cap-01" ]]; then
@@ -9,6 +9,8 @@ if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-lab-010-cap-01"
 fi
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.6.2/manifests.yaml
+# InferenceObjective and InferenceModelRewrite moved from the extension to llm-d in v1.6.0.
+kubectl apply --server-side -f https://github.com/llm-d/llm-d-router/releases/download/v1.0.0/manifests.yaml
 helm upgrade --install aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.2.0 --namespace envoy-ai-gateway-system --create-namespace
 helm upgrade --install aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.2.0 --namespace envoy-ai-gateway-system --create-namespace
 kubectl wait --timeout=3m -n envoy-ai-gateway-system deployment/ai-gateway-controller --for=condition=Available

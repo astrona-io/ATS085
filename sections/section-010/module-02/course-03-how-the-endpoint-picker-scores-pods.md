@@ -51,7 +51,7 @@ The arguments name the pool and its namespace. The log lines depend on the versi
 The picker reads a configuration file of the kind `EndpointPickerConfig`. The file lists plugins and a scheduling profile that sets which plugins run and with which weights. Plugin names differ between versions, so read the documentation of the picker version that you deploy. A configuration looks like this in shape:
 
 ```yaml
-apiVersion: inference.networking.x-k8s.io/v1alpha1
+apiVersion: llm-d.ai/v1
 kind: EndpointPickerConfig
 plugins:
 - type: queue-scorer

@@ -44,11 +44,11 @@ validation:
     description: "An InferenceObjective named chat with priority 10 targets llama-pool"
     type: file
     source: validation/validate-chat-objective.sh
-    hint: "Use spec.priority 10 and spec.poolRef with the kind InferencePool and the name llama-pool."
+    hint: "Use spec.priority 10 and spec.poolRefs with the kind InferencePool and the name llama-pool."
   - name: batch-objective
     description: "An InferenceObjective named batch with priority -5 targets llama-pool"
     type: file
     source: validation/validate-batch-objective.sh
-    hint: "Use spec.priority -5 and the same poolRef."
+    hint: "Use spec.priority -5 and the same poolRefs."
 teardown:
   keepCluster: false

@@ -25,15 +25,15 @@ The pool and the route exist. The custom resource definition for `InferenceObjec
 Save this as `inferenceobjective-chat.yaml`:
 
 ```yaml
-apiVersion: inference.networking.x-k8s.io/v1alpha2
+apiVersion: llm-d.ai/v1
 kind: InferenceObjective
 metadata:
   name: chat
   namespace: starfleet
 spec:
   priority: 10
-  poolRef:
-    group: inference.networking.k8s.io
+  poolRefs:
+  - group: inference.networking.k8s.io
     kind: InferencePool
     name: llama-pool
 ```
@@ -41,15 +41,15 @@ spec:
 Save this as `inferenceobjective-batch.yaml`:
 
 ```yaml
-apiVersion: inference.networking.x-k8s.io/v1alpha2
+apiVersion: llm-d.ai/v1
 kind: InferenceObjective
 metadata:
   name: batch
   namespace: starfleet
 spec:
   priority: -5
-  poolRef:
-    group: inference.networking.k8s.io
+  poolRefs:
+  - group: inference.networking.k8s.io
     kind: InferencePool
     name: llama-pool
 ```
@@ -68,7 +68,7 @@ kubectl -n starfleet get inferenceobjective
 kubectl -n starfleet get httproute llama-route -o jsonpath='{range .status.parents[0].conditions[*]}{.type}={.status}{"\n"}{end}'
 ```
 
-Both objectives are listed, and the route conditions are still `True`. A client selects an objective with the request header `x-gateway-inference-objective`.
+Both objectives are listed, and the route conditions are still `True`. A client selects an objective with the request header `x-llm-d-inference-objective`.
 
 Submit with `astrona submit -c sections/section-010/module-02/labs/lab-02`, then remove the environment with `astrona destroy ats-085-lab-010-02-02`.
 

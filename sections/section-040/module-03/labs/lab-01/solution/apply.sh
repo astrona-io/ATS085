@@ -8,7 +8,7 @@ fi
 WEST_CONTEXT="$(kubectl config current-context)"
 for context in "$WEST_CONTEXT" "$EAST_CONTEXT"; do
   kubectl --context "$context" apply -f - <<'EXPORT'
-apiVersion: multicluster.x-k8s.io/v1alpha1
+apiVersion: multicluster.x-k8s.io/v1beta1
 kind: ServiceExport
 metadata:
   name: probe

@@ -15,7 +15,7 @@ Connect to the cluster first. A kubeconfig is the file that tells `kubectl` whic
 export KUBECONFIG="$(astrona kubeconfig ats-085-lab-010-02-02)"
 ```
 
-Create two `InferenceObjective` objects in `starfleet`, both with the pool `llama-pool` as `poolRef`:
+Create two `InferenceObjective` objects in `starfleet`, both with the pool `llama-pool` in `poolRefs`:
 
 1. `chat` with priority `10`.
 2. `batch` with priority `-5`.
