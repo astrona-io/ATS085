@@ -1,8 +1,16 @@
+---
+exam_objectives:
+- Implementing Routing to Expose Networks
+---
 # Prerequisites
 
-- The `astrona` command-line tool, installed and working.
-- A container engine that kind can use (Podman or Docker) with about 4 GiB of free memory.
-- `kubectl` and `helm`.
-- Basic knowledge of Pods, Deployments, Services and namespaces.
+Use a host shell with astrona and kubectl.
 
-The environment starts a kind cluster (Kubernetes v1.35.0) without a network plugin, removes kube-proxy and installs Cilium 1.20.4 with Helm. The Gateway API custom resource definitions (v1.6.3) are installed before Cilium so that Cilium can serve the Gateway API when it is enabled. The example workloads run in the namespace `starfleet`.
+Use a host shell with this lab's private kubeconfig. A kubeconfig is the file that tells kubectl, the Kubernetes command-line tool, which cluster to use and with which credentials. This lab runs in its own cluster, separate from the playground.
+
+```sh
+export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-cap-01)"
+test "$(kubectl config current-context)" = "kind-astro-ats-085-lab-020-cap-01" || exit 1
+```
+
+Keep this connection for the whole task. Every script of the lab refuses to run against another context.

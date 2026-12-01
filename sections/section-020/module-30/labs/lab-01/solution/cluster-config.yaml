@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumBGPClusterConfig
+metadata:
+  name: starfleet-bgp
+spec:
+  nodeSelector:
+    matchLabels:
+      bgp: enabled
+  bgpInstances:
+  - name: instance-65001
+    localASN: 65001
+    peers:
+    - name: router
+      peerASN: 65000
+      peerAddress: ROUTER_ADDRESS
+      peerConfigRef:
+        name: router

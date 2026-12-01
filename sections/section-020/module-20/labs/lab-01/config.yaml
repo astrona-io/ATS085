@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Give A Service An Address And Announce It (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-020-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -22,42 +21,49 @@ runtime:
       - registry.k8s.io/e2e-test-images/agnhost:2.66.1
 bootstrap:
   init:
-  - name: start-state
-    description: "The Service bridge is of type LoadBalancer and its address is pending. No pool and no announcement policy exist."
+  - name: seed-lab
+    description: "Cilium 1.20.4 without kube-proxy, with L2 announcements on. The LoadBalancer Service bridge has the label pool=starfleet and no address. No pool and no announcement policy exist."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: pool-spec
-    description: "The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220 and selects pool=starfleet"
+    description: "The pool starfleet-pool has one block from 192.168.250.200 to 192.168.250.220 and selects only Services with pool=starfleet"
     type: file
     source: validation/validate-pool-spec.sh
-    hint: "Put start and stop in one block and add a serviceSelector with matchLabels."
+    points: 1
   - name: service-has-address
-    description: "The Service bridge has an address inside the range"
+    description: "The Service bridge has an external address inside the block"
     type: file
     source: validation/validate-service-has-address.sh
-    hint: "Read the Service condition io.cilium/lb-ipam-request-satisfied."
+    points: 1
   - name: policy-spec
-    description: "The announcement policy announces load balancer addresses of Services with pool=starfleet"
+    description: "The policy starfleet-l2 announces load balancer addresses of Services with pool=starfleet on interfaces matching ^eth[0-9]+"
     type: file
     source: validation/validate-policy-spec.sh
-    hint: "Set loadBalancerIPs to true and add a serviceSelector and interfaces."
+    points: 1
   - name: lease-exists
-    description: "A lease for the Service exists with the prefix cilium-l2announce-"
+    description: "A node holds the lease cilium-l2announce-<namespace>-bridge for the Service"
     type: file
     source: validation/validate-lease-exists.sh
-    hint: "The lease appears a few seconds after the policy. Check the selector and the node selector."
+    points: 1
   - name: service-answers
-    description: "shuttle receives the answer bridge from the address of the Service"
+    description: "shuttle receives the answer bridge from the external address of the Service"
     type: file
     source: validation/validate-service-answers.sh
-    hint: "Read the address from the Service status and send a request to it."
-teardown:
-  keepCluster: false
+    points: 1

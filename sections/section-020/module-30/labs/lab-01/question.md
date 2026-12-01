@@ -1,19 +1,11 @@
 # Peer A Cluster With A BGP Router And Advertise A Service
 
-Solve this question on: `terminal`
+The router in pod `frr` (namespace `bgp-085-020-03-01`, ASN 65000) runs on the node `<cluster>-worker2` and expects a neighbour with ASN 65001 at the node `<cluster>-worker` (label `bgp=enabled`). It must learn the address of the Service `bridge` in `starfleet-085-020-03-01`.
 
-The router in the Pod `frr` in the namespace `bgp` uses ASN 65000 and runs in the host network of the node `...-worker2`. It expects a neighbour with ASN 65001 at the address of the node `...-worker`, which has the label `bgp=enabled`. The Service `bridge` in `starfleet` has an address from the pool `starfleet-pool`, but the router has no route to it, because no Cilium BGP object exists.
+1. Create a `CiliumBGPPeerConfig` named `router` with the family IPv4 unicast that selects advertisements labelled `advertise: bgp`.
+2. Create a `CiliumBGPClusterConfig` named `starfleet-bgp` for the nodes with `bgp=enabled`: local ASN 65001, one peer with ASN 65000 at the InternalIP of `<cluster>-worker2`, using the peer config `router`.
+3. Create a `CiliumBGPAdvertisement` named `services`, labelled `advertise: bgp`, that announces the LoadBalancer address of `bridge`.
+4. The router shows its session with the node as `Established`.
+5. The router has a BGP route for the address of `bridge`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-03-01)"
-```
-
-Change the cluster so that:
-
-1. A `CiliumBGPPeerConfig` named `router` uses the address family IPv4 unicast and selects advertisements with the label `advertise: bgp`.
-2. A `CiliumBGPClusterConfig` named `starfleet-bgp` selects the nodes with `bgp=enabled`. Its instance uses the local ASN 65001, and its peer is the router with ASN 65000 at the address of the node `...-worker2`, using the peer configuration `router`.
-3. A `CiliumBGPAdvertisement` named `services` with the label `advertise: bgp` announces the LoadBalancer addresses of Services.
-
-When you finish, the session on the router must be `Established`, and the router must have a BGP route for the address of `bridge`. Do not change the router, the pool or the Service.
+Do not change the router, the pool, the node labels or the Service.

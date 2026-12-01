@@ -1,0 +1,14 @@
+{
+  "context": "kind-astro-ats-085-lab-020-04-01",
+  "cluster": "astro-ats-085-lab-020-04-01",
+  "namespace": "starfleet-085-020-04-01",
+  "resources": [
+    {"kind": "deployment", "name": "scout-v1", "namespace": "starfleet-085-020-04-01", "expected": {"spec": {"replicas": 2}}, "state": "deployment"},
+    {"kind": "deployment", "name": "scout-v2", "namespace": "starfleet-085-020-04-01", "expected": {"spec": {"replicas": 2}}, "state": "deployment"},
+    {"kind": "service", "name": "scout-v1", "namespace": "starfleet-085-020-04-01", "expected": {"spec": {"ports": [{"port": 80}]}}},
+    {"kind": "service", "name": "scout-v2", "namespace": "starfleet-085-020-04-01", "expected": {"spec": {"ports": [{"port": 80}]}}},
+    {"kind": "pod", "name": "shuttle", "namespace": "starfleet-085-020-04-01", "expected": {"metadata": {"name": "shuttle"}}, "state": "pod"},
+    {"kind": "ingressclass", "name": "cilium", "namespace": "", "expected": {"metadata": {"name": "cilium"}}}
+  ],
+  "behavior": []
+}

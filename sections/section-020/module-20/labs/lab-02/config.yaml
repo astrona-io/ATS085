@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Select Services And Share An Address (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-020-02-02
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -22,32 +21,44 @@ runtime:
       - registry.k8s.io/e2e-test-images/agnhost:2.66.1
 bootstrap:
   init:
-  - name: start-state
-    description: "The Services bridge and bridge-metrics are of type LoadBalancer with the label pool=starfleet and no address. No pool exists."
+  - name: seed-lab
+    description: "Cilium 1.20.4 without kube-proxy. The LoadBalancer Services bridge (port 80) and bridge-metrics (port 9090) have the label pool=starfleet and no address. No pool exists."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: pool-selector
-    description: "The pool starfleet-pool has the range 192.168.250.200-220 and selects the label pool=starfleet"
-    type: file
-    source: validation/validate-pool-selector.sh
-    hint: "Use a block with start and stop and a serviceSelector with matchLabels pool: starfleet."
-  - name: sharing-keys
-    description: "Both Services have the sharing key bridge-front"
-    type: file
-    source: validation/validate-sharing-keys.sh
-    hint: "Add the annotation lbipam.cilium.io/sharing-key with the value bridge-front to both Services."
-  - name: same-address
-    description: "Both Services have the same address from the range"
-    type: file
-    source: validation/validate-same-address.sh
-    hint: "Wait until the operator assigns the address; both Services get the same one."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: sharing-keys
+    description: "Both Services carry the annotation lbipam.cilium.io/sharing-key with the value bridge-front"
+    type: file
+    source: validation/validate-sharing-keys.sh
+    points: 1
+  - name: pool-selector
+    description: "The pool starfleet-pool has one block from 192.168.250.200 to 192.168.250.220 and selects only Services with pool=starfleet"
+    type: file
+    source: validation/validate-pool-selector.sh
+    points: 1
+  - name: same-address
+    description: "bridge and bridge-metrics have the same external address from the block"
+    type: file
+    source: validation/validate-same-address.sh
+    points: 1
+  - name: both-ports-answer
+    description: "shuttle receives bridge from the shared address on port 80 and on port 9090"
+    type: file
+    source: validation/validate-both-ports-answer.sh
+    points: 1

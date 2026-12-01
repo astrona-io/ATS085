@@ -1,19 +1,13 @@
 # Publish A Gateway On A Local Address
 
-Solve this question on: `terminal`
+In namespace `starfleet-085-020-cap-01`, the Gateway `starfleet-gateway` (class `cilium`) has no address. Make it reachable on the local network and route requests to the Services `scout-v1` and `scout-v2` (port 80).
 
-The namespace `starfleet` has a Gateway `starfleet-gateway` of class `cilium`, two Deployments with Services `scout-v1` and `scout-v2` (port 80), and a client Pod `shuttle`. The Gateway has no address, because the cluster has no address pool and nothing announces addresses on the network. Cilium is installed with the Gateway API and L2 announcements on.
+1. Create a `CiliumLoadBalancerIPPool` named `starfleet-pool`, with one block from `192.168.250.200` to `192.168.250.220`, that serves every Service.
+2. The Gateway gets an address from that block.
+3. Create a `CiliumL2AnnouncementPolicy` named `starfleet-l2` that announces the load balancer addresses of every Service on interfaces matching `^eth[0-9]+`.
+4. A node holds the announcement lease for the Gateway's Service in `kube-system`.
+5. Create an HTTPRoute named `scout-route` that attaches to `starfleet-gateway`; the Gateway accepts it and its backends resolve.
+6. A request from `shuttle` to the Gateway address for `/` is answered by `scout v1`.
+7. A request for the path prefix `/v2` is answered by `scout v2`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-cap-01)"
-```
-
-Make the Gateway reachable and route to the scouts:
-
-1. Create a `CiliumLoadBalancerIPPool` named `starfleet-pool` with one block from `192.168.250.200` to `192.168.250.220`.
-2. Create a `CiliumL2AnnouncementPolicy` named `starfleet-l2` that announces load balancer addresses on interfaces whose name matches `^eth[0-9]+`.
-3. Create an `HTTPRoute` named `scout-route` in the namespace `starfleet` that attaches to `starfleet-gateway`. Requests with the path prefix `/v2` must go to `scout-v2`, and all other requests must go to `scout-v1`.
-
-When you finish, the Gateway must have an address from the range, a lease with the prefix `cilium-l2announce-` must exist, and `shuttle` must receive `scout v1` from `/` and `scout v2` from `/v2` at the address of the Gateway. Do not change the Gateway or the Deployments.
+Do not change the Gateway, the Services or the Deployments.

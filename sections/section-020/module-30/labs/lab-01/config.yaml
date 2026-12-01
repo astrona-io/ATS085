@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Peer A Cluster With A BGP Router And Advertise A Service (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-020-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -23,42 +22,49 @@ runtime:
       - quay.io/frrouting/frr:10.3.1
 bootstrap:
   init:
-  - name: start-state
-    description: "Cilium 1.20.4 with the BGP control plane on, an FRRouting router (ASN 65000) on worker2, the node worker labelled bgp=enabled and the Service bridge with an address. No CiliumBGP objects exist."
+  - name: seed-lab
+    description: "Cilium 1.20.4 without kube-proxy and with the BGP control plane on. An FRRouting router (ASN 65000) runs in the host network of worker2, the node worker has the label bgp=enabled, and the Service bridge has an address from starfleet-pool. No CiliumBGP objects exist."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: peer-config
-    description: "The CiliumBGPPeerConfig router has IPv4 unicast and selects advertisements with the label advertise=bgp"
+    description: "The CiliumBGPPeerConfig router has the family IPv4 unicast and selects advertisements labelled advertise=bgp"
     type: file
     source: validation/validate-peer-config.sh
-    hint: "Add a family with afi ipv4 and safi unicast and an advertisements selector."
+    points: 1
   - name: cluster-config
-    description: "The CiliumBGPClusterConfig starfleet-bgp selects bgp=enabled nodes and peers with ASN 65000 at the address of worker2"
+    description: "The CiliumBGPClusterConfig starfleet-bgp selects bgp=enabled nodes and peers from ASN 65001 with ASN 65000 at the address of worker2 through the peer config router"
     type: file
     source: validation/validate-cluster-config.sh
-    hint: "Use localASN 65001, peerASN 65000, the InternalIP of the node worker2 and peerConfigRef router."
+    points: 1
   - name: advertisement
-    description: "A CiliumBGPAdvertisement with the label advertise=bgp announces LoadBalancer addresses of Services"
+    description: "The CiliumBGPAdvertisement services, labelled advertise=bgp, announces the LoadBalancer address of the Service bridge"
     type: file
     source: validation/validate-advertisement.sh
-    hint: "Use advertisementType Service, addresses LoadBalancerIP and a selector that matches bridge."
+    points: 1
   - name: session-established
-    description: "The router shows its session with the node as Established"
+    description: "The router shows its session with the node worker as Established"
     type: file
     source: validation/validate-session-established.sh
-    hint: "Read show bgp summary on the router. A session in Active has an address or ASN fault."
+    points: 1
   - name: route-learned
     description: "The router has a BGP route for the address of the Service bridge"
     type: file
     source: validation/validate-route-learned.sh
-    hint: "The session must be established and the advertisement must be selected by the peer configuration."
-teardown:
-  keepCluster: false
+    points: 1

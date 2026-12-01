@@ -1,24 +1,22 @@
-# Peer A Cluster With A BGP Router And Advertise A Service: Solution
+# Peer A Cluster With A BGP Router And Advertise A Service — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with three Cilium BGP objects. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-03-01)"
-```
-
-## Step 1: Read the start state
+## Step 1: look at the starting state
 
 ```sh
-kubectl get nodes -L bgp
-kubectl -n starfleet get svc bridge
-kubectl -n bgp exec frr -- vtysh -c 'show bgp summary'
+kubectl get nodes -L bgp -o wide
+kubectl -n starfleet-085-020-03-01 get service bridge
+kubectl -n bgp-085-020-03-01 exec frr -- vtysh -c 'show bgp summary'
 ```
 
-Only the node `...-worker` has the label. The Service has an address. The router lists the node as a neighbour in the state `Active`, because the agent does not speak BGP yet.
+The first command shows which node has `bgp=enabled` and the `INTERNAL-IP` of each node. Note the address of the node that ends in `-worker2`: the router listens there. The router lists one neighbour, the `-worker` node, and the session is not established, because Cilium does not speak BGP yet.
 
-## Step 2: Write the peer configuration
+## Step 2: describe the session settings (check `peer-config`)
 
-Save this as `bgppeerconfig-router.yaml`:
+A `CiliumBGPPeerConfig` holds the settings of a session: timers and the address families. The `advertisements` selector inside a family decides which `CiliumBGPAdvertisement` objects are sent over sessions that use this config.
+
+Save this as `peer-config.yaml`:
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -29,9 +27,6 @@ spec:
   timers:
     holdTimeSeconds: 9
     keepAliveTimeSeconds: 3
-  gracefulRestart:
-    enabled: true
-    restartTimeSeconds: 15
   families:
   - afi: ipv4
     safi: unicast
@@ -43,18 +38,19 @@ spec:
 Apply it:
 
 ```sh
-kubectl apply -f bgppeerconfig-router.yaml
+kubectl apply -f peer-config.yaml
 ```
 
-## Step 3: Write the cluster configuration
+## Step 3: start the BGP instance on the node (check `cluster-config`)
 
-Read the address of the node `...-worker2`:
+A `CiliumBGPClusterConfig` picks the nodes that run BGP with `nodeSelector`, gives them a local autonomous system number (ASN) and lists the peers. Read the router's address from the node:
 
 ```sh
-kubectl get node -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.addresses[?(@.type=="InternalIP")].address}{"\n"}{end}'
+ROUTER_NODE=$(kubectl get nodes -o name | grep -- '-worker2$' | cut -d/ -f2)
+kubectl get node "$ROUTER_NODE" -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}{"\n"}'
 ```
 
-Save this as `bgpclusterconfig-starfleet.yaml` and replace `<ROUTER_ADDRESS>` with that address:
+Save this as `cluster-config.yaml` and replace `ROUTER_ADDRESS` with the address the last command printed:
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -71,7 +67,7 @@ spec:
     peers:
     - name: router
       peerASN: 65000
-      peerAddress: <ROUTER_ADDRESS>
+      peerAddress: ROUTER_ADDRESS
       peerConfigRef:
         name: router
 ```
@@ -79,12 +75,14 @@ spec:
 Apply it:
 
 ```sh
-kubectl apply -f bgpclusterconfig-starfleet.yaml
+kubectl apply -f cluster-config.yaml
 ```
 
-## Step 4: Write the advertisement
+## Step 4: advertise the Service address (check `advertisement`)
 
-Save this as `bgpadvertisement-services.yaml`:
+A `CiliumBGPAdvertisement` says what to announce. The type `Service` with the address type `LoadBalancerIP` announces the external addresses of the Services its `selector` matches. Its label `advertise: bgp` is what the peer config selects.
+
+Save this as `advertisement.yaml`:
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -100,32 +98,44 @@ spec:
       addresses:
       - LoadBalancerIP
     selector:
-      matchExpressions:
-      - key: somekey
-        operator: NotIn
-        values:
-        - never-used-value
+      matchLabels:
+        pool: starfleet
 ```
 
 Apply it:
 
 ```sh
-kubectl apply -f bgpadvertisement-services.yaml
+kubectl apply -f advertisement.yaml
 ```
 
-## Step 5: Check
+## Step 5: read the session on the router (check `session-established`)
 
 ```sh
-cilium bgp peers
-kubectl -n bgp exec frr -- vtysh -c 'show bgp summary'
-kubectl -n bgp exec frr -- vtysh -c 'show bgp ipv4 unicast'
+kubectl -n bgp-085-020-03-01 exec frr -- vtysh -c 'show bgp summary'
 ```
 
-The session is `established`, and the router lists the address of `bridge` with a `/32` prefix. The session needs some seconds to start.
+The neighbour row for the `-worker` node now shows a number of received prefixes instead of a state such as `Active` or `Connect`. A session that stays in `Active` usually has a wrong peer address or ASN.
 
-Submit with `astrona submit -c sections/section-020/module-30/labs/lab-01`, then remove the environment with `astrona destroy ats-085-lab-020-03-01`.
+## Step 6: find the route (check `route-learned`)
+
+```sh
+ADDRESS=$(kubectl -n starfleet-085-020-03-01 get service bridge -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+kubectl -n bgp-085-020-03-01 exec frr -- vtysh -c 'show bgp ipv4 unicast' | grep "$ADDRESS/32"
+```
+
+The second command prints a line for `$ADDRESS/32` with the `-worker` node's address as the next hop.
+
+## Step 7: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A peer address that is not the address of the router, or a wrong `peerASN`, keeps the session out of `Established`. An advertisement without the label `advertise: bgp` is not selected by the peer configuration. An advertisement of the type `Service` without a selector announces nothing.
+> The local ASN is the cluster's (65001) and the peer ASN is the router's (65000). Swapping them keeps the session in `Active`.
+>
+> The peer address is the InternalIP of the `-worker2` node, not the address of the `frr` pod name or of the `-worker` node.
+>
+> An advertisement without the label `advertise: bgp` is never sent, because the peer config selects advertisements by that label.
+>
+> An advertisement without a `selector` announces no Service. Select `bridge` by its label.

@@ -1,0 +1,30 @@
+{
+  "context": "kind-astro-ats-085-lab-020-03-01",
+  "cluster": "astro-ats-085-lab-020-03-01",
+  "namespace": "starfleet-085-020-03-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "bridge",
+      "namespace": "starfleet-085-020-03-01",
+      "expected": {
+        "spec": {
+          "replicas": 2
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "frr",
+      "namespace": "bgp-085-020-03-01",
+      "expected": {
+        "spec": {
+          "hostNetwork": true
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

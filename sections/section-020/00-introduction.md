@@ -1,33 +1,33 @@
-# Local Addresses And Gateway API With Cilium
+# Implementing Routing to Expose Networks
 
-This section explains how a cluster without a cloud provider serves traffic from a stable address. It covers how Cilium implements the Gateway API, how LB IPAM gives addresses to Services and Gateways, and how L2 announcements make a local network deliver traffic for those addresses to a node.
+Picture a Kubernetes cluster in a data centre or on a laptop, with no cloud provider behind it. You create a Service of type `LoadBalancer`, and its external address stays `<pending>` forever. Nothing in Kubernetes itself hands out that address, and nothing tells the network where to send traffic for it.
 
-## Modules
+In a public cloud, the provider's controller does both jobs. Without one, the network plugin can take them over. Cilium, the network plugin used in this section, can hand out addresses from a pool you define (LB IPAM), answer for those addresses on the local network (L2 announcements), tell routers about them (BGP), and run the proxy that serves a Gateway or an Ingress behind them.
 
-**Gateway API Routing With Cilium**
+The basic Gateway API objects, a Gateway and its HTTPRoutes, are taught in the course on service networking. Here you take them as known and learn how to give them, and plain Services, an address that clients outside the cluster can reach.
 
-- Explain what Cilium creates for a Gateway.
-- Write an HTTPRoute with path, header and weight matches.
-- Read route conditions to find a fault.
+## What you will learn
 
-**Addresses For Services: LB IPAM And L2 Announcements**
+The section moves from the proxy to the network around it:
 
-- Explain why a LoadBalancer Service has no address without a provider.
-- Write a CiliumLoadBalancerIPPool and read the allocation condition.
-- Write a CiliumL2AnnouncementPolicy and verify the lease.
+- **Exposing A Gateway With Cilium.** What Cilium creates for a Gateway, how the Gateway gets its address from a pool, how to ask for a fixed address, and when to run the proxy in the host network instead of behind a `LoadBalancer` Service.
+- **Addresses For Services: LB IPAM And L2 Announcements.** Give `LoadBalancer` Services addresses from a pool, choose which Services a pool serves, let two Services share one address, and make one node answer for each address on the local network.
+- **BGP Routing With The Cilium BGP Control Plane.** Peer the cluster with a router, advertise Service addresses to it, and read the session and the learned routes on both sides.
+- **Ingress With Cilium And The Move To Gateway API.** Serve an Ingress with Cilium, write host and path rules and a default backend, and map an Ingress to Gateway API objects.
 
-**BGP Advertisement Of Service Addresses**
+## How this section works
 
-- Explain autonomous systems and eBGP sessions.
-- Write the cluster, peer and advertisement objects of the Cilium BGP control plane.
-- Verify the session and the learned route on a router.
+Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.35 with Cilium 1.20 in place of kube-proxy. Start it from the first page of the module and keep it running while you read, because the pages have commands to try.
 
-**Cilium Ingress**
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that combines the skills.
 
-- Create an Ingress of the class cilium and read the generated Service.
-- Write host and path rules, TLS and annotations.
-- Map an Ingress to the Gateway API.
+## By the end of this section
 
-## Labs and quiz
+You will be able to:
 
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+- explain why a `LoadBalancer` Service has no address without a provider, and which Cilium object hands one out;
+- write a `CiliumLoadBalancerIPPool` that serves only selected Services, and let two Services share one address;
+- write a `CiliumL2AnnouncementPolicy` and find the lease that shows which node answers for an address;
+- peer the cluster with a BGP router, advertise Service addresses, and prove that the router learned the route;
+- give a Gateway an address from a pool and reach it through an HTTPRoute;
+- serve an Ingress with Cilium, with host rules, path rules and a default backend.

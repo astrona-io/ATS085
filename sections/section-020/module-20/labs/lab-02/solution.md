@@ -1,23 +1,29 @@
-# Select Services And Share An Address: Solution
+# Select Services And Share An Address — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one annotation on two Services and one pool. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-085-lab-020-02-02)"
-```
-
-## Step 1: Read the start state
+## Step 1: look at the starting state
 
 ```sh
-kubectl -n starfleet get svc
+kubectl -n starfleet-085-020-02-02 get services --show-labels
 kubectl get ciliumloadbalancerippools
 ```
 
-Both Services show `<pending>` as the external address, and no pool exists.
+Both Services show `<pending>` as the external address, both carry `pool=starfleet`, and no pool exists.
 
-## Step 2: Create the pool
+## Step 2: set the sharing key (check `sharing-keys`)
 
-Save this as `pool-starfleet.yaml`:
+LB IPAM gives every Service its own address unless Services ask to share one. Services with the same value in the annotation `lbipam.cilium.io/sharing-key` may get the same address, as long as their ports do not clash. Here they use ports 80 and 9090, so they can share.
+
+Set the key before you create the pool, so the operator places both Services on one address in a single step:
+
+```sh
+kubectl -n starfleet-085-020-02-02 annotate service bridge bridge-metrics lbipam.cilium.io/sharing-key=bridge-front
+```
+
+## Step 3: create the pool (check `pool-selector`)
+
+Save this as `pool.yaml`:
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -36,26 +42,38 @@ spec:
 Apply it:
 
 ```sh
-kubectl apply -f pool-starfleet.yaml
+kubectl apply -f pool.yaml
 ```
 
-## Step 3: Set the sharing key
+## Step 4: compare the addresses (check `same-address`)
 
 ```sh
-kubectl -n starfleet annotate svc bridge bridge-metrics lbipam.cilium.io/sharing-key=bridge-front
+kubectl -n starfleet-085-020-02-02 get services
 ```
 
-## Step 4: Check
+Both rows show the same `EXTERNAL-IP` from the block. The operator needs a few seconds to assign it.
+
+## Step 5: test both ports (check `both-ports-answer`)
 
 ```sh
-kubectl -n starfleet get svc
+ADDRESS=$(kubectl -n starfleet-085-020-02-02 get service bridge -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+kubectl -n starfleet-085-020-02-02 exec shuttle -- curl -s -m 5 "http://$ADDRESS:80/"
+kubectl -n starfleet-085-020-02-02 exec shuttle -- curl -s -m 5 "http://$ADDRESS:9090/"
 ```
 
-Both Services show the same external address. The operator needs some seconds to assign it.
+Both commands print `bridge`. One address now carries two Services, told apart by the port.
 
-Submit with `astrona submit -c sections/section-020/module-20/labs/lab-02`, then remove the environment with `astrona destroy ats-085-lab-020-02-02`.
+## Step 6: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Services that share an address must use different ports. If the sharing key differs by a character, each Service gets its own address. A pool selector that does not match the Service labels leaves the address pending.
+> The sharing key must be the same string on both Services. If it differs by one character, each Service gets its own address.
+>
+> Services that share an address must use different ports. Two Services on port 80 with the same key cannot share.
+>
+> If you create the pool first, each Service may already hold its own address when you add the key. Set the key first, or check the addresses again after you add it.
+>
+> A pool selector that does not match `pool: starfleet` leaves both addresses `<pending>`.

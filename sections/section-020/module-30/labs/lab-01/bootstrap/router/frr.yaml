@@ -2,13 +2,13 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: frr
-  namespace: bgp
+  namespace: bgp-085-020-03-01
   labels:
     app: frr
 spec:
   hostNetwork: true
   nodeSelector:
-    kubernetes.io/hostname: astro-ats-085-lab-020-03-01-worker2
+    bgp-router: frr
   containers:
   - name: frr
     image: quay.io/frrouting/frr:10.3.1

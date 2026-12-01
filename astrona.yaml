@@ -330,14 +330,13 @@ modules:
     title: Give A Service An Address And Announce It
     path: sections/section-020/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220 and
-      selects pool=starfleet
-    - The Service bridge has an address inside the range
-    - The announcement policy announces load balancer addresses of Services with pool=starfleet
+    - Write a CiliumLoadBalancerIPPool that serves only Services with a given label
+    - Announce load balancer addresses with a CiliumL2AnnouncementPolicy
+    - Find the lease that shows which node answers for an address
     tags:
     - ckne
     - advanced-traffic-management
@@ -365,13 +364,12 @@ modules:
     title: Select Services And Share An Address
     path: sections/section-020/module-20/labs/lab-02
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - Select Services for a pool with a serviceSelector
-    - Share one address between Services with a sharing key
-    - Verify that both Services show the same address
+    - Limit a pool to selected Services with serviceSelector
+    - Let two Services share one address with lbipam.cilium.io/sharing-key
     tags:
     - ckne
     - advanced-traffic-management
@@ -416,13 +414,13 @@ modules:
     title: Peer A Cluster With A BGP Router And Advertise A Service
     path: sections/section-020/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - Write a peer configuration and a cluster configuration for a BGP session
+    - Peer selected nodes with a BGP router using CiliumBGPClusterConfig and CiliumBGPPeerConfig
     - Advertise LoadBalancer addresses with a CiliumBGPAdvertisement
-    - Verify the session and the learned route on the router
+    - Read the session state and the learned route on the router
     tags:
     - ckne
     - advanced-traffic-management
@@ -461,13 +459,13 @@ modules:
     title: Route Requests With An Ingress
     path: sections/section-020/module-40/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
     - Create an Ingress of the class cilium with host and path rules
-    - Set a default backend
-    - Verify each rule with requests
+    - Send unmatched requests to a default backend
+    - Test host-based routing with the Host header
     tags:
     - ckne
     - advanced-traffic-management
@@ -503,13 +501,13 @@ modules:
     title: Publish A Gateway On A Local Address
     path: sections/section-020/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 45m
     topic: gateway-api-and-lb-ipam
     task_kind: build
     learning_goals:
-    - The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220
-    - The Gateway has an address inside the range
-    - The policy announces load balancer addresses on ^eth[0-9]+
+    - Give a Gateway an address from a Cilium pool and announce it on the local network
+    - Attach an HTTPRoute with a path rule and a catch-all rule and read its conditions
+    - Prove the route end to end from a client pod
     tags:
     - ckne
     - advanced-traffic-management

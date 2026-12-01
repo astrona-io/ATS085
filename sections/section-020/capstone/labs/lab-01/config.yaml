@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Publish A Gateway On A Local Address (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-085-lab-020-cap-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -22,52 +21,59 @@ runtime:
       - registry.k8s.io/e2e-test-images/agnhost:2.66.1
 bootstrap:
   init:
-  - name: start-state
-    description: "The Gateway has no address. No pool, no announcement policy and no route exist."
+  - name: seed-lab
+    description: "Cilium 1.20.4 without kube-proxy, with the Gateway API and L2 announcements on. The Gateway starfleet-gateway (class cilium, listener http on port 80) has no address. No pool, no announcement policy and no HTTPRoute exist."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: pool-spec
-    description: "The pool starfleet-pool has the block 192.168.250.200 to 192.168.250.220"
+    description: "The pool starfleet-pool has one block from 192.168.250.200 to 192.168.250.220 and no Service selector"
     type: file
     source: validation/validate-pool-spec.sh
-    hint: "Put start and stop in one block."
+    points: 1
   - name: gateway-has-address
-    description: "The Gateway has an address inside the range"
+    description: "The Gateway starfleet-gateway has an address from the block"
     type: file
     source: validation/validate-gateway-has-address.sh
-    hint: "Create the pool and wait for the Service of the Gateway."
+    points: 1
   - name: policy-spec
-    description: "The policy announces load balancer addresses on ^eth[0-9]+"
+    description: "The policy starfleet-l2 announces load balancer addresses of every Service on the interfaces ^eth[0-9]+"
     type: file
     source: validation/validate-policy-spec.sh
-    hint: "Set loadBalancerIPs to true and add the interfaces list."
+    points: 1
   - name: lease-exists
-    description: "A lease with the prefix cilium-l2announce- exists"
+    description: "A node holds an announcement lease for a Service in the lab namespace"
     type: file
     source: validation/validate-lease-exists.sh
-    hint: "The lease appears a few seconds after the policy."
+    points: 1
   - name: route-accepted
-    description: "The route scout-route is Accepted and its references are resolved"
+    description: "The HTTPRoute scout-route is attached to starfleet-gateway, accepted and its backends resolve"
     type: file
     source: validation/validate-route-accepted.sh
-    hint: "Attach the route to starfleet-gateway and use the Service names and port 80."
+    points: 1
   - name: default-goes-to-v1
-    description: "A request for / returns scout v1"
+    description: "shuttle receives scout v1 from / at the Gateway address"
     type: file
     source: validation/validate-default-goes-to-v1.sh
-    hint: "The last rule has no match and catches the rest."
+    points: 1
   - name: v2-path-goes-to-v2
-    description: "A request for /v2 returns scout v2"
+    description: "shuttle receives scout v2 from /v2 at the Gateway address"
     type: file
     source: validation/validate-v2-path-goes-to-v2.sh
-    hint: "Use a PathPrefix match with the value /v2."
-teardown:
-  keepCluster: false
+    points: 1
