@@ -75,6 +75,9 @@ modules:
     - name: Envoy AI Gateway documentation
       url: https://aigateway.envoyproxy.io/docs/
   - type: reading
+    title: Route LLM Requests By Model Name — Solution
+    path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
     title: Counting Tokens And Limiting Usage
     path: sections/section-010/module-10/course-030-counting-tokens-and-limiting-usage.md
   - type: reading
@@ -105,6 +108,9 @@ modules:
     resources:
     - name: Envoy AI Gateway documentation
       url: https://aigateway.envoyproxy.io/docs/
+  - type: reading
+    title: Add Token Costs And A Provider Credential — Solution
+    path: sections/section-010/module-10/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-010/module-10/course-100-summary.md
@@ -145,6 +151,9 @@ modules:
     - name: Gateway API Inference Extension
       url: https://gateway-api-inference-extension.sigs.k8s.io/
   - type: reading
+    title: Serve A Model Through An InferencePool — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
     title: How The Endpoint Picker Scores Pods
     path: sections/section-010/module-20/course-030-how-the-endpoint-picker-scores-pods.md
   - type: reading
@@ -175,6 +184,9 @@ modules:
     resources:
     - name: Gateway API Inference Extension
       url: https://gateway-api-inference-extension.sigs.k8s.io/
+  - type: reading
+    title: Set Request Priority With InferenceObjective — Solution
+    path: sections/section-010/module-20/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-010/module-20/course-100-summary.md
@@ -217,6 +229,9 @@ modules:
   status: alpha
   content:
   - type: reading
+    title: Serve Two Models And A Pool Through One Gateway — Solution
+    path: sections/section-010/capstone/labs/lab-01/solution.md
+  - type: reading
     title: Implementing Routing to Expose Networks
     path: sections/section-020/00-introduction.md
   - type: reading
@@ -252,6 +267,9 @@ modules:
     - name: Cilium Gateway API
       url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
   - type: reading
+    title: Route Requests With An HTTPRoute — Solution
+    path: sections/section-020/module-10/labs/lab-01/solution.md
+  - type: reading
     title: TLS On A Gateway Listener
     path: sections/section-020/module-10/course-030-tls-on-a-gateway-listener.md
   - type: reading
@@ -282,6 +300,9 @@ modules:
     resources:
     - name: Cilium Gateway API
       url: https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
+  - type: reading
+    title: Serve HTTPS And Redirect HTTP On A Gateway — Solution
+    path: sections/section-020/module-10/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-020/module-10/course-100-summary.md
@@ -326,6 +347,9 @@ modules:
     - name: Cilium L2 announcements
       url: https://docs.cilium.io/en/stable/network/l2-announcements/
   - type: reading
+    title: Give A Service An Address And Announce It — Solution
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
     title: Selecting Services And Sharing Addresses
     path: sections/section-020/module-20/course-030-selecting-services-and-sharing-addresses.md
   - type: reading
@@ -356,6 +380,9 @@ modules:
     resources:
     - name: Cilium LB IPAM
       url: https://docs.cilium.io/en/stable/network/lb-ipam/
+  - type: reading
+    title: Select Services And Share An Address — Solution
+    path: sections/section-020/module-20/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-020/module-20/course-100-summary.md
@@ -405,6 +432,9 @@ modules:
     - name: Cilium BGP Control Plane
       url: https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/
   - type: reading
+    title: Peer A Cluster With A BGP Router And Advertise A Service — Solution
+    path: sections/section-020/module-30/labs/lab-01/solution.md
+  - type: reading
     title: Summary
     path: sections/section-020/module-30/course-100-summary.md
   - type: quiz
@@ -446,6 +476,9 @@ modules:
     resources:
     - name: Cilium Ingress
       url: https://docs.cilium.io/en/stable/network/servicemesh/ingress/
+  - type: reading
+    title: Route Requests With An Ingress — Solution
+    path: sections/section-020/module-40/labs/lab-01/solution.md
   - type: reading
     title: TLS And Load Balancer Annotations
     path: sections/section-020/module-40/course-030-tls-and-load-balancer-annotations.md
@@ -494,6 +527,9 @@ modules:
   status: alpha
   content:
   - type: reading
+    title: Publish A Gateway On A Local Address — Solution
+    path: sections/section-020/capstone/labs/lab-01/solution.md
+  - type: reading
     title: Configuring Egress Gateways for Cluster Exit Traffic
     path: sections/section-030/00-introduction.md
   - type: reading
@@ -528,6 +564,9 @@ modules:
     - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
   - type: reading
+    title: Send A Pod Through The Egress Gateway — Solution
+    path: sections/section-030/module-10/labs/lab-01/solution.md
+  - type: reading
     title: Excluded Destinations And Overlapping Policies
     path: sections/section-030/module-10/course-030-excluded-destinations-and-overlapping-policies.md
   - type: reading
@@ -558,6 +597,9 @@ modules:
     resources:
     - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
+  - type: reading
+    title: Combine A Wide Egress Policy With A Specific One — Solution
+    path: sections/section-030/module-10/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-030/module-10/course-100-summary.md
@@ -598,6 +640,9 @@ modules:
     - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
   - type: reading
+    title: Narrow An Egress Policy — Solution
+    path: sections/section-030/module-20/labs/lab-01/solution.md
+  - type: reading
     title: Gateway Node Changes Over Time
     path: sections/section-030/module-20/course-030-gateway-node-changes-over-time.md
   - type: reading
@@ -628,6 +673,9 @@ modules:
     resources:
     - name: Cilium egress gateway
       url: https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/
+  - type: reading
+    title: Move The Gateway Node By Changing Labels — Solution
+    path: sections/section-030/module-20/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-030/module-20/course-100-summary.md
@@ -666,6 +714,9 @@ modules:
   status: alpha
   content:
   - type: reading
+    title: Build An Egress Path For One Team — Solution
+    path: sections/section-030/capstone/labs/lab-01/solution.md
+  - type: reading
     title: Implementing Cross Cluster Service Discovery and Load Balancing
     path: sections/section-040/00-introduction.md
   - type: reading
@@ -702,6 +753,9 @@ modules:
     - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
   - type: reading
+    title: Make A Service Global In Two Clusters — Solution
+    path: sections/section-040/module-10/labs/lab-01/solution.md
+  - type: reading
     title: Network Policy Across Clusters
     path: sections/section-040/module-10/course-030-network-policy-across-clusters.md
   - type: reading
@@ -732,6 +786,9 @@ modules:
     resources:
     - name: Cilium Cluster Mesh
       url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
+  - type: reading
+    title: Allow Only One Cluster With A Network Policy — Solution
+    path: sections/section-040/module-10/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-040/module-10/course-100-summary.md
@@ -774,6 +831,9 @@ modules:
     - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
   - type: reading
+    title: Prefer Local Backends And Stop Offering One Service — Solution
+    path: sections/section-040/module-20/labs/lab-01/solution.md
+  - type: reading
     title: How Requests Spread Across Clusters
     path: sections/section-040/module-20/course-030-how-requests-spread-across-clusters.md
   - type: reading
@@ -804,6 +864,9 @@ modules:
     resources:
     - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
+  - type: reading
+    title: Find Why Global Services Do Not Merge — Solution
+    path: sections/section-040/module-20/labs/lab-02/solution.md
   - type: reading
     title: Summary
     path: sections/section-040/module-20/course-100-summary.md
@@ -850,6 +913,9 @@ modules:
     - name: Cilium multi-cluster Services API
       url: https://docs.cilium.io/en/stable/network/clustermesh/mcsapi/
   - type: reading
+    title: Export A Service With The MCS-API — Solution
+    path: sections/section-040/module-30/labs/lab-01/solution.md
+  - type: reading
     title: Conflicts, Removal And Choosing An Approach
     path: sections/section-040/module-30/course-040-conflicts-removal-and-choosing-an-approach.md
   - type: reading
@@ -884,6 +950,9 @@ modules:
       url: https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/
     - name: Cilium global services
       url: https://docs.cilium.io/en/stable/network/clustermesh/services/
+  - type: reading
+    title: Design The Traffic Between Two Clusters — Solution
+    path: sections/section-040/capstone/labs/lab-01/solution.md
   - type: quiz
     title: 'Final Knowledge Check: Advanced Traffic Management'
     path: sections/final-domain-quiz.yaml

@@ -8,7 +8,7 @@ import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-LAB = 'sections/section-050/module-20/labs/lab-01'
+LAB = 'sections/section-010/module-10/labs/lab-01'
 spec = importlib.util.spec_from_file_location('structure', Path(__file__).with_name('check-course-structure.py'))
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
