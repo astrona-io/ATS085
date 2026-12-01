@@ -13,6 +13,7 @@ runtime:
     image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     preloadImages:
       - docker.io/envoyproxy/gateway:v1.10.0
+      - docker.io/envoyproxy/envoy:distroless-v1.40.2
       - docker.io/envoyproxy/ai-gateway-controller:v1.3.0
       - docker.io/envoyproxy/ai-gateway-extproc:v1.3.0
       - curlimages/curl:8.22.0

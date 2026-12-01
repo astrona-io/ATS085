@@ -438,9 +438,13 @@ Cluster Mesh API server; the chart tarball stays checksummed. The lists:
   `clustermesh-apiserver` `v1.21.0-pre.4` on both clusters.
 - Section 010: `docker.io/envoyproxy/gateway:v1.10.0`,
   `ai-gateway-controller:v1.3.0` and `ai-gateway-extproc:v1.3.0` (from
-  `helm template` of the charts). Envoy Gateway v1.10.0 pins the Envoy proxy
-  image (`envoyproxy/envoy:distroless-v1.40.2`) by digest in its code, so it
-  is not preloaded.
+  `helm template` of the charts), and the Envoy proxy
+  `docker.io/envoyproxy/envoy:distroless-v1.40.2`. Envoy Gateway v1.10.0
+  pins that image by digest in its code (`sha256:09ca6f21...eded`, the same
+  image as the tag), so the bootstrap `EnvoyProxy` `starfleet-proxy` (the
+  Gateway's `spec.infrastructure.parametersRef`) sets
+  `envoyDeployment.container.image` to the tag, as ATS084 section 060 does.
+  Keep that in the bootstrap, never in what the student writes.
 - Plus the workload images of each environment (`curlimages/curl`,
   `llm-d-inference-sim`, the endpoint picker, `http-echo`, `agnhost`, FRR and
   so on). When you add or bump an image, update the list of every
