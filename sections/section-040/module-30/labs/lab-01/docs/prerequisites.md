@@ -16,4 +16,4 @@ kubectl config get-contexts -o name
 
 The current context is the cluster `west`. The list also shows a second context: that is the cluster `east`. Keep this connection for the whole task. Every script of the lab refuses to run against another current context.
 
-Starting the lab takes several minutes. It creates two single-node kind clusters (Kubernetes 1.35), installs Cilium 1.20.4 in both with one shared certificate authority and the Multi-Cluster Services API support, turns on Cluster Mesh, connects the clusters and deploys the example workloads.
+Starting the lab takes several minutes. It creates two single-node kind clusters (Kubernetes 1.37), installs Cilium 1.20.5 in both with one shared certificate authority and the Multi-Cluster Services API support, turns on Cluster Mesh, connects the clusters and deploys the example workloads.

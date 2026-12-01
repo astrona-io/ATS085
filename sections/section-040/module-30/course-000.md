@@ -20,7 +20,7 @@ After this module you can:
 
 You need to know how Cluster Mesh connects two clusters and what the global Service annotation does. Cluster Mesh joins clusters so that Cilium agents know the Pods and Services of every cluster.
 
-Your playground has two single-node kind clusters running Kubernetes 1.35, named `west` and `east`. Cilium 1.20.4 runs in both with Cluster Mesh and the MCS-API support turned on.
+Your playground has two single-node kind clusters running Kubernetes 1.37, named `west` and `east`. Cilium 1.20.5 runs in both with Cluster Mesh and the MCS-API support turned on.
 
 | Cluster | Namespace | Objects |
 | --- | --- | --- |

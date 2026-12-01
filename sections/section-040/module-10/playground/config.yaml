@@ -8,7 +8,7 @@ metadata:
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     preloadImages:
       - hashicorp/http-echo:1.0
       - curlimages/curl:8.22.0
@@ -18,7 +18,7 @@ runtime:
       serviceSubnet: 10.101.0.0/16
     clusters:
     - name: east
-      image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+      image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
       preloadImages:
         - hashicorp/http-echo:1.0
         - curlimages/curl:8.22.0
@@ -29,7 +29,7 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Two kind clusters, west and east, with Cilium 1.20.4 and Cluster Mesh connected. Both have the Services probe, bridge and scout in starfleet and a client Pod shuttle. No Service is global."
+    description: "Two kind clusters, west and east, with Cilium 1.20.5 and Cluster Mesh connected. Both have the Services probe, bridge and scout in starfleet and a client Pod shuttle. No Service is global."
     type: file
     source: bootstrap/setup.sh
 teardown:

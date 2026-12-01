@@ -22,7 +22,7 @@ After this module you can:
 
 You need to know that an IP address belongs to one network, and that on an Ethernet network a device finds the hardware address of a neighbour with ARP. A Service of type `LoadBalancer` is a Service that also asks for an external address.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35. Cilium 1.20.4 replaces kube-proxy, and its L2 announcement feature is on. There is no pool and no policy yet.
+Your playground is a two-node kind cluster running Kubernetes 1.37. Cilium 1.20.5 replaces kube-proxy, and its L2 announcement feature is on. There is no pool and no policy yet.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

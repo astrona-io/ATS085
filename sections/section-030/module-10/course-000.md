@@ -22,7 +22,7 @@ After this module you can:
 
 You need to know what a Pod IP address is, what a node is, and that a firewall can allow or deny a connection based on the source address of a packet. Network address translation (NAT) means that a device rewrites an address in a packet. Source NAT (SNAT) rewrites the source address.
 
-Your playground is a three-node kind cluster running Kubernetes 1.35 with one control-plane node and two workers. Cilium 1.20.4 replaces kube-proxy, and the egress gateway feature is on.
+Your playground is a three-node kind cluster running Kubernetes 1.37 with one control-plane node and two workers. Cilium 1.20.5 replaces kube-proxy, and the egress gateway feature is on.
 
 | Object | What it is |
 | --- | --- |

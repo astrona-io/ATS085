@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Two kind clusters: "west" (this environment) and "east" (the linked cluster).
-# Both run Cilium 1.20.4 with one shared certificate authority and are connected with Cluster Mesh.
+# Both run Cilium 1.20.5 with one shared certificate authority and are connected with Cluster Mesh.
 set -euo pipefail
 context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-085-lab-040-02-02}"
 if [[ "$(kubectl config current-context)" != "$context" ]]; then
@@ -13,7 +13,7 @@ if ! kubectl config get-contexts -o name | grep -qx "$EAST_CONTEXT"; then
 fi
 WEST_CONTEXT="$context"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CILIUM_VERSION="v1.20.4"
+CILIUM_VERSION="v1.20.5"
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 # One certificate authority for both clusters. Cluster Mesh needs every cluster to trust the certificates of the others.

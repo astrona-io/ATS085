@@ -3,7 +3,7 @@
 - **Slug:** ats-085-playground-040-01
 - **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.
 
-Two kind clusters, west and east, with Cilium 1.20.4 and Cluster Mesh connected. Both have the Services probe, bridge and scout in starfleet and a client Pod shuttle. No Service is global.
+Two kind clusters, west and east, with Cilium 1.20.5 and Cluster Mesh connected. Both have the Services probe, bridge and scout in starfleet and a client Pod shuttle. No Service is global.
 
 ## Run it
 

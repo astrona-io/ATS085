@@ -22,7 +22,7 @@ After this module you can:
 
 You need to know what a Service, a namespace and a Pod CIDR are. A Pod CIDR is the address range from which a cluster gives addresses to Pods. You need the `cilium` command-line tool installed, as the intro explains.
 
-Your playground has two single-node kind clusters running Kubernetes 1.35. Their names are `west` and `east`. Cilium 1.20.4 runs in both, and Cluster Mesh connects them. Your `kubectl` context points at `west`, and `east` is a second context.
+Your playground has two single-node kind clusters running Kubernetes 1.37. Their names are `west` and `east`. Cilium 1.20.5 runs in both, and Cluster Mesh connects them. Your `kubectl` context points at `west`, and `east` is a second context.
 
 | Cluster | Namespace | Objects |
 | --- | --- | --- |

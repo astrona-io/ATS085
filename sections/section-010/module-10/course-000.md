@@ -22,7 +22,7 @@ After this module you can:
 
 You need Kubernetes basics and the idea of the Gateway API: a Gateway is a listener that receives traffic, and a route attaches to it and says where the traffic goes.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35. It has Envoy Gateway 1.9.2, Envoy AI Gateway 1.2.0 and the Gateway API Inference Extension custom resource definitions. Two simulated model servers stand in for real models, so no graphics processing unit (GPU) is needed. A simulated server answers the same API as a real one, but it generates fixed text.
+Your playground is a two-node kind cluster running Kubernetes 1.37. It has Envoy Gateway 1.9.2, Envoy AI Gateway 1.2.0 and the Gateway API Inference Extension custom resource definitions. Two simulated model servers stand in for real models, so no graphics processing unit (GPU) is needed. A simulated server answers the same API as a real one, but it generates fixed text.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

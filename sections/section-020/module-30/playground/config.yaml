@@ -8,7 +8,7 @@ metadata:
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 2
     networking:
@@ -22,7 +22,7 @@ runtime:
 bootstrap:
   init:
   - name: start-state
-    description: "Three-node kind cluster with Cilium 1.20.4 (BGP control plane on), a pool, the Service bridge and an FRRouting router (ASN 65000) on the node worker2. No BGP configuration objects exist."
+    description: "Three-node kind cluster with Cilium 1.20.5 (BGP control plane on), a pool, the Service bridge and an FRRouting router (ASN 65000) on the node worker2. No BGP configuration objects exist."
     type: file
     source: bootstrap/setup.sh
 teardown:

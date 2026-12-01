@@ -339,21 +339,31 @@ what the reader needs and move on.
 
 ### Environments, versions and naming
 
-One kind cluster per lab or playground (`kindest/node:v1.35.0`, pinned by
+One kind cluster per lab or playground (`kindest/node:v1.37.0`, pinned by
 digest), unless stated:
 
-- Section 010: Envoy Gateway v1.9.2 with Envoy AI Gateway v1.2.0, the Gateway
+- Section 010: Envoy Gateway v1.10.0 with Envoy AI Gateway v1.3.0, the Gateway
   API Inference Extension CRDs v1.6.2 and the llm-d-router CRDs v1.0.0
   (`InferenceObjective` and `InferenceModelRewrite` moved there from the
   extension in v1.6.0), with the llm-d endpoint picker v1.0.0 and simulated
   model servers (no GPU).
-- Section 020: Cilium 1.20.4 without kube-proxy (Gateway API, LB IPAM, L2
+- Section 020: Cilium 1.20.5 without kube-proxy (Gateway API, LB IPAM, L2
   announcements, the BGP control plane against an FRR router container, and
   Ingress).
-- Section 030: the Cilium 1.20.4 egress gateway.
-- Section 040: Cilium 1.20.4 Cluster Mesh across two kind clusters, `west`
+- Section 030: the Cilium 1.20.5 egress gateway.
+- Section 040: Cilium 1.20.5 Cluster Mesh across two kind clusters, `west`
   and `east` (`runtime.kind.clusters`), and the Multi-Cluster Services API
   (`multicluster.x-k8s.io/v1beta1`).
+
+Kubernetes is 1.37, the version the CKNE exam uses, with the kind v0.33.0
+default node image
+`kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5`.
+Envoy Gateway v1.10 lists Kubernetes 1.37 as supported; Envoy AI Gateway
+v1.3.0 needs Envoy Gateway v1.10. Cilium 1.20.5 is the latest stable release,
+but its tested list stops at Kubernetes 1.36 (1.37 is first listed for 1.21).
+Move every Cilium pin (the Helm chart URL and its SHA-256, `values.yaml`
+comments, `CILIUM_VERSION` in section 040, and the page text) to 1.21 once it
+is released.
 
 Record exact versions in each `bootstrap/` script and verify tool syntax
 against the official documentation before use.

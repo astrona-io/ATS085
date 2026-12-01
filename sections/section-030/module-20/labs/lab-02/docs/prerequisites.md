@@ -15,4 +15,4 @@ test "$(kubectl config current-context)" = "kind-astro-ats-085-lab-030-02-02" ||
 
 Keep this connection for the whole task. Every script of the lab refuses to run against another context.
 
-The cluster runs Kubernetes v1.35.0 with Cilium 1.20.4 in place of kube-proxy. The egress gateway is switched on with the Helm values `egressGateway.enabled=true` and `bpf.masquerade=true`. It has two worker nodes: `<cluster>-worker` is the gateway candidate and `<cluster>-worker2` runs the example Pods.
+The cluster runs Kubernetes v1.37.0 with Cilium 1.20.5 in place of kube-proxy. The egress gateway is switched on with the Helm values `egressGateway.enabled=true` and `bpf.masquerade=true`. It has two worker nodes: `<cluster>-worker` is the gateway candidate and `<cluster>-worker2` runs the example Pods.

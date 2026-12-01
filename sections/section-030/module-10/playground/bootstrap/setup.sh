@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes kube-proxy, installs Cilium 1.20.4 with Helm and creates the starting state.
+# Removes kube-proxy, installs Cilium 1.20.5 with Helm and creates the starting state.
 # UNTESTED: static checks only.
 set -euo pipefail
 if [[ "$(kubectl config current-context)" != "kind-astro-ats-085-playground-030-01" ]]; then
@@ -11,8 +11,8 @@ kubectl -n kube-system delete daemonset kube-proxy --ignore-not-found
 kubectl -n kube-system delete configmap kube-proxy --ignore-not-found
 chart_path="$(mktemp)"
 trap 'rm -f "$chart_path"' EXIT
-curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.4.tgz -o "$chart_path"
-echo "505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed  $chart_path" | shasum -a 256 -c -
+curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.5.tgz -o "$chart_path"
+echo "0c7592eb75179ecf46dd3ec22145916f0164c4401214ea15afb5b230b1d11a21  $chart_path" | shasum -a 256 -c -
 helm upgrade --install cilium "$chart_path" --namespace kube-system --values "$bootstrap_directory/values.yaml" --wait --timeout 300s
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s

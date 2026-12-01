@@ -1,4 +1,4 @@
-# Vendored from Envoy AI Gateway v1.2.0 examples/inference-pool/envoy-gateway-values-addon.yaml
+# Vendored from Envoy AI Gateway v1.3.0 examples/inference-pool/envoy-gateway-values-addon.yaml
 # Copyright Envoy AI Gateway Authors
 # SPDX-License-Identifier: Apache-2.0
 # The full text of the Apache license is available in the LICENSE file at
@@ -18,7 +18,6 @@
 #   -f ../../manifests/envoy-gateway-values.yaml \
 #   -f ../token_ratelimit/envoy-gateway-values-addon.yaml \
 #   -f envoy-gateway-values-addon.yaml
-
 config:
   envoyGateway:
     # GAIE conformance test required Envoy Gateway namespaced mode

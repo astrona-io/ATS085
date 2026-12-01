@@ -1,4 +1,4 @@
-# Cilium Helm values for this environment (chart 1.20.4).
+# Cilium Helm values for this environment (chart 1.20.5).
 # setup.sh sets k8sServiceHost to the control plane of the lab cluster.
 operator:
   replicas: 1

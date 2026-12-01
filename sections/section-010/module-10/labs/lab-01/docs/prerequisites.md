@@ -15,4 +15,4 @@ test "$(kubectl config current-context)" = "kind-astro-ats-085-lab-010-01-01" ||
 
 Keep this connection for the whole task. Every script of the lab refuses to run against another context.
 
-The cluster is a kind cluster with Kubernetes v1.35.0. It runs Envoy Gateway v1.9.2 and Envoy AI Gateway v1.2.0, installed with Helm. Simulated model servers (llm-d-inference-sim v0.4.0) stand in for real models, so no GPU is needed.
+The cluster is a kind cluster with Kubernetes v1.37.0. It runs Envoy Gateway v1.10.0 and Envoy AI Gateway v1.3.0, installed with Helm. Simulated model servers (llm-d-inference-sim v0.4.0) stand in for real models, so no GPU is needed.

@@ -20,7 +20,7 @@ After this module you can:
 
 You need to know what a Service and a Secret are, and how a LoadBalancer Service gets an address from a Cilium pool. A pool gives addresses to Services that ask for them.
 
-Your playground is a three-node kind cluster running Kubernetes 1.35 with Cilium 1.20.4. The Ingress controller is on, kube-proxy is replaced, and an address pool exists.
+Your playground is a three-node kind cluster running Kubernetes 1.37 with Cilium 1.20.5. The Ingress controller is on, kube-proxy is replaced, and an address pool exists.
 
 | Object | What it is |
 | --- | --- |

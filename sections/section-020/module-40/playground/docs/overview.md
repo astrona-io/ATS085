@@ -1,6 +1,6 @@
 # Overview: Ingress With Cilium (Playground)
 
-This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.35.0) with Cilium 1.20.4 as the network plugin. The Cilium Ingress controller and the Gateway API are on. There is no task, no `astrona submit` and no pass or fail.
+This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.37.0) with Cilium 1.20.5 as the network plugin. The Cilium Ingress controller and the Gateway API are on. There is no task, no `astrona submit` and no pass or fail.
 
 Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
 
