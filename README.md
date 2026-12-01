@@ -4,44 +4,50 @@
   </a>
 </p>
 
-# ATS085 — CKNE: Advanced Traffic Management
+# Certified Kubernetes Network Engineer (CKNE) - Advanced Traffic Management (ATS085)
 
-Certified Kubernetes Network Engineer (CKNE): Advanced Traffic Management, worth 20% of the published curriculum. This repository belongs to the [ATP017 training path](https://github.com/astrona-io/ATP017).
+Learn to steer traffic into, out of and between Kubernetes clusters. This course covers the Advanced Traffic Management domain of the Certified Kubernetes Network Engineer (CKNE) exam, which is 20% of the score.
 
-**Status:** Under development. CKNE is under development, so the curriculum is provisional.
+You read how each piece works, try it in your own playground, and then prove it in a graded lab. Take the course on [Astrona](https://astrona.io/courses/certified-kubernetes-network-engineer-ckne).
 
-Each section has two to four modules. A module has a landing page, four reading parts and a summary. Each module has a private playground and one or two graded labs. Each section ends with a capstone lab and a quiz, and the course ends with a final domain quiz. Technical content is draft. All playgrounds and labs are **UNTESTED**: they passed static checks only (`astrona validate`, `bash -n`, a YAML parse) and have not been run.
+## What you will learn
 
-## Course Outline
+**LLM traffic.** Route requests to large language models by model name with Envoy AI Gateway, and balance them over model servers with the Gateway API Inference Extension.
 
-| Section | Official objective | Modules |
-| --- | --- | --- |
-| 010 | Optimizing LLM Traffic | 2 |
-| 020 | Implementing Routing to Expose Networks | 4 |
-| 030 | Configuring Egress Gateways for Cluster Exit Traffic | 2 |
-| 040 | Implementing Cross Cluster Service Discovery and Load Balancing | 3 |
+- LLM Traffic And Model-Based Routing
+- Inference-Aware Load Balancing
 
-## Labs
+**Routing to expose networks.** Give a Gateway or a Service an address, announce it on the local network or over BGP, and serve an Ingress with Cilium.
 
-| Section / module | Module | Labs |
-| --- | --- | --- |
-| 010 / 01 | LLM Traffic And Model-Based Routing | Route LLM Requests By Model Name; Add Token Costs And A Provider Credential |
-| 010 / 02 | Inference-Aware Load Balancing | Serve A Model Through An InferencePool; Set Request Priority With InferenceObjective |
-| 010 / cap | Capstone | LLM Traffic Capstone |
-| 020 / 01 | Exposing Services With Gateway API | Route Requests With An HTTPRoute; Serve HTTPS And Redirect HTTP On A Gateway |
-| 020 / 02 | LoadBalancer Addresses And Layer 2 Announcements | Give A Service An Address And Announce It; Select Services And Share An Address |
-| 020 / 03 | BGP Advertisement Of Service Addresses | Peer A Cluster With A BGP Router And Advertise A Service |
-| 020 / 04 | Cilium Ingress | Route Requests With An Ingress |
-| 020 / cap | Capstone | Routing To Expose Networks Capstone |
-| 030 / 01 | Controlling What Leaves The Cluster | Send A Pod Through The Egress Gateway; Combine A Wide Egress Policy With A Specific One |
-| 030 / 02 | Egress Gateway With A Fixed Source Address | Narrow An Egress Policy; Move The Gateway Node By Changing Labels |
-| 030 / cap | Capstone | Egress Gateways Capstone |
-| 040 / 01 | Service Discovery Across Clusters | Make A Service Global In Two Clusters; Allow Only One Cluster With A Network Policy |
-| 040 / 02 | Load Balancing And Failover Across Clusters | Prefer Local Backends And Stop Offering One Service; Find Why Global Services Do Not Merge |
-| 040 / 03 | Multi-Cluster Services API | Export A Service With The MCS-API |
-| 040 / cap | Capstone | Cross Cluster Capstone |
+- Exposing A Gateway With Cilium
+- Addresses For Services: LB IPAM And L2 Announcements
+- BGP Routing With The Cilium BGP Control Plane
+- Ingress With Cilium And The Move To Gateway API
 
-See [CURRICULUM.md](CURRICULUM.md) for the objective map, [AUTHORING.yaml](AUTHORING.yaml) for the build plan, [astrona.yaml](astrona.yaml) for the course manifest and [CLAUDE.md](CLAUDE.md) for writing and environment rules.
+**Egress gateways.** Send the traffic of chosen pods out of the cluster through one node, with a source address that a firewall can trust.
 
-Curriculum source: [official CKNE page](https://training.linuxfoundation.org/kubernetes-network-engineer-program/), checked 2026-10-10.
-License: [Apache-2.0](LICENSE). Curriculum objectives retain attribution to The Linux Foundation and CNCF; see [CNCF curriculum licensing](https://github.com/cncf/curriculum).
+- A Stable Source Address With An Egress Gateway
+- Selecting Pods, Destinations And Gateways, And What Can Fail
+
+**Cross-cluster services.** Connect clusters with Cilium Cluster Mesh, share and fail over Services, and export them with the Multi-Cluster Services API.
+
+- Connecting Clusters And Discovering Global Services
+- Failover, Affinity And Shared Services
+- Multi-Cluster Services API
+
+## How the course works
+
+- **Reading pages** explain one idea at a time, with real commands and output.
+- **Playgrounds** are private, ungraded environments for following along. They run on kind (Kubernetes in Docker) with Cilium as the network plugin; the cross-cluster modules start two connected clusters.
+- **Labs** give you an exam-style task in a fresh environment and grade the result. Each section ends with a longer capstone lab.
+- **Knowledge checks** close each module with a short quiz.
+
+You start playgrounds and labs with the `astrona` CLI, and work in a browser workspace with a terminal ready to use.
+
+## Contributing
+
+Found a mistake or want to improve something? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Created by Astrona.io. Course content is licensed under [CC BY-NC-SA 4.0](LICENSE-CONTENT), and code under [AGPL v3](LICENSE). See [NOTICE](NOTICE) for details.
