@@ -39,7 +39,7 @@ You read how each piece works, try it in your own playground, and then prove it 
 
 - **Reading pages** explain one idea at a time, with real commands and output.
 - **Playgrounds** are private, ungraded environments for following along. They run on kind (Kubernetes in Docker) with Cilium as the network plugin; the cross-cluster modules start two connected clusters.
-- **Labs** give you an exam-style task in a fresh environment and grade the result. Each section ends with a longer capstone lab.
+- **Labs** give you an exam-style task in a fresh environment and grade the result.
 - **Knowledge checks** close each module with a short quiz.
 
 You start playgrounds and labs with the `astrona` CLI, and work in a browser workspace with a terminal ready to use.

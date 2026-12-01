@@ -4,7 +4,7 @@ A gateway is only useful when clients outside the cluster can reach it. That mea
 
 Keep one sentence in mind: **a Cilium Gateway is reached through a Service that Cilium creates for it, and the address of that Service decides where clients send their requests.**
 
-The rules inside a gateway, such as `HTTPRoute` matches, weights and filters, are taught in the course on Service networking (ATS084). Certificates for HTTPS listeners are taught in the course on network security (ATS086). This module uses a ready-made route and does not explain it again.
+The rules inside a gateway, such as `HTTPRoute` matches, weights and filters, are taught in the course on Service networking (ATS084). Certificates for HTTPS listeners are taught in the course on network security (ATS086). This module shows how a route attaches to a Cilium gateway and how you read its status, and uses one path match without explaining the others.
 
 ## Learning objectives
 
@@ -17,6 +17,7 @@ After this module you can:
 - Explain why the `io.cilium/lb-ipam-ips` annotation wins over `spec.addresses`, and why you should move away from it.
 - Keep the addresses of two teams apart with a pool that serves only one namespace.
 - Describe host network mode, when to use it and what it changes.
+- Attach an `HTTPRoute` to a Cilium gateway and read its `Accepted` and `ResolvedRefs` conditions.
 
 ## Before you start
 

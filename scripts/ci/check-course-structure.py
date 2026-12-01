@@ -16,15 +16,13 @@ SHARED_FILES = {
 }
 LIFECYCLE = ['testing/verify-start.sh', 'solution/apply.sh', 'testing/wait-solved.sh']
 MAX_MINUTES = 20
-# A section capstone combines the skills of the whole section in one task.
-MAX_CAPSTONE_MINUTES = 60
 DESTROY = '<!-- astrona:playground:destroy -->'
 
 
 def lab_suffix(name):
-    match = re.fullmatch(r'ats-085-lab-(\d{3})-(\d{2}|cap)-(\d{2})', name)
+    match = re.fullmatch(r'ats-085-lab-(\d{3})-(\d{2})-(\d{2})', name)
     if not match:
-        raise ValueError(f'{name}: lab name must be ats-085-lab-<section>-<module|cap>-<lab>')
+        raise ValueError(f'{name}: lab name must be ats-085-lab-<section>-<module>-<lab>')
     return '085-' + '-'.join(match.groups())
 
 
@@ -86,7 +84,7 @@ def check_lab(root, lab, entry):
     for script in ['validate.sh', 'solution/apply.sh']:
         if 'ASTRONA_KUBE_CONTEXT' not in (directory / script).read_text():
             raise ValueError(f'{lab}: {script} needs the context guard')
-    limit = MAX_CAPSTONE_MINUTES if '/capstone/' in lab else MAX_MINUTES
+    limit = MAX_MINUTES
     minutes = re.fullmatch(r'(\d+)m', str(entry.get('estimated_duration', '')))
     if not minutes or int(minutes.group(1)) > limit:
         raise ValueError(f'{lab}: astrona.yaml needs estimated_duration Nm with N <= {limit}')
